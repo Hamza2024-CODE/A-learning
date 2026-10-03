@@ -1,45 +1,73 @@
+import { PropsWithChildren, ReactNode, useState } from 'react';
 import Dropdown from '@/Components/Dropdown';
-import InstitutionalLogo from '@/Components/InstitutionalLogo';
 import NavLink from '@/Components/NavLink';
 import ResponsiveNavLink from '@/Components/ResponsiveNavLink';
+import InstitutionalLogo from '@/Components/InstitutionalLogo';
 import { Link, usePage } from '@inertiajs/react';
-import { PropsWithChildren, ReactNode, useState } from 'react';
-import { User, LogOut, LayoutDashboard, ChevronDown } from 'lucide-react';
 import { PageProps } from '@/Types';
+import { LayoutDashboard, LogOut, User, ChevronDown, Users, UserPlus } from 'lucide-react';
 
-export default function Authenticated({
+export default function AuthenticatedLayout({
     header,
     children,
 }: PropsWithChildren<{ header?: ReactNode }>) {
     const user = usePage<PageProps>().props.auth.user;
     const [showingNavigationDropdown, setShowingNavigationDropdown] = useState(false);
 
+    const isTrainee = user.role === 'TRAINEE';
+    const canCreateTrainee = user.role ? ['SUPER_ADMIN', 'MINISTRY_ADMIN', 'INSTITUTION_ADMIN'].includes(user.role) : false;
+
     return (
-        <div className="min-h-screen bg-slate-100/70 dark:bg-slate-950 text-slate-800 dark:text-slate-100 flex flex-col font-sans">
-            {/* Top Institutional Header */}
-            <div className="bg-emerald-800 text-emerald-100 text-[11px] py-1 px-4 sm:px-6 lg:px-8 flex justify-between items-center border-b border-emerald-900/40">
-                <span className="font-medium">الجمهورية الجزائرية الديمقراطية الشعبية — وزارة التكوين والتعليم المهنيين</span>
-                <span className="hidden sm:inline-block font-semibold">بوابة المتابعة والتسيير الرسمية</span>
+        <div className="min-h-screen bg-slate-50 dark:bg-[#0F0B1A] text-zinc-900 dark:text-[#F8FAFC] flex flex-col font-sans" dir="rtl">
+            {/* Top Official Banner */}
+            <div className="bg-brand-900 text-brand-100 text-[11px] py-1.5 px-4 text-center border-b border-brand-800 flex items-center justify-between">
+                <span>الجمهورية الجزائرية الديمقراطية الشعبية — وزارة التكوين والتعليم المهنيين</span>
+                <span className="hidden sm:inline-block font-semibold">بوابة المتابعة والتسيير الرسمية لمتربصي دولة النيجر</span>
             </div>
 
             {/* Main Navbar */}
-            <nav className="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 sticky top-0 z-40 shadow-xs">
+            <nav className="bg-white dark:bg-[#171226] border-b border-zinc-200 dark:border-[#2D2247] sticky top-0 z-40 shadow-xs">
                 <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                     <div className="flex h-16 justify-between items-center">
-                        <div className="flex items-center gap-8">
-                            <Link href="/dashboard" className="shrink-0">
+                        <div className="flex items-center gap-6">
+                            <Link href="/dashboard" className="shrink-0 flex items-center gap-2">
                                 <InstitutionalLogo className="w-9 h-9" />
+                                <span className="font-bold text-sm tracking-tight text-brand-700 dark:text-brand-300 hidden md:inline">
+                                    منصة التكوين المهني
+                                </span>
                             </Link>
 
-                            <div className="hidden sm:flex items-center gap-2">
+                            <div className="hidden sm:flex items-center gap-3">
                                 <NavLink
                                     href={route('dashboard')}
-                                    active={route().current('dashboard')}
+                                    active={route().current('dashboard') || route().current('admin.dashboard') || route().current('ministry.dashboard') || route().current('directorate.dashboard') || route().current('institution.dashboard') || route().current('trainee.dashboard')}
                                     className="gap-2 font-bold text-sm"
                                 >
                                     <LayoutDashboard className="w-4 h-4" />
                                     <span>لوحة القيادة</span>
                                 </NavLink>
+
+                                {!isTrainee && (
+                                    <NavLink
+                                        href={route('trainees.index')}
+                                        active={route().current('trainees.index')}
+                                        className="gap-2 font-bold text-sm"
+                                    >
+                                        <Users className="w-4 h-4" />
+                                        <span>سجل المتربصين</span>
+                                    </NavLink>
+                                )}
+
+                                {canCreateTrainee && (
+                                    <NavLink
+                                        href={route('trainees.create')}
+                                        active={route().current('trainees.create')}
+                                        className="gap-2 font-bold text-sm"
+                                    >
+                                        <UserPlus className="w-4 h-4" />
+                                        <span>تسجيل متربص</span>
+                                    </NavLink>
+                                )}
                             </div>
                         </div>
 
@@ -49,20 +77,20 @@ export default function Authenticated({
                                     <Dropdown.Trigger>
                                         <button
                                             type="button"
-                                            className="inline-flex items-center gap-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-1.5 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition"
+                                            className="inline-flex items-center gap-2 rounded-xl border border-zinc-200 dark:border-[#2D2247] bg-zinc-50 dark:bg-[#0F0B1A] px-3.5 py-1.5 text-xs font-bold text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-[#1E1733] transition"
                                         >
-                                            <div className="w-6 h-6 rounded-full bg-emerald-600 text-white flex items-center justify-center text-xs">
+                                            <div className="w-6 h-6 rounded-full bg-brand-600 text-white flex items-center justify-center text-xs">
                                                 <User className="w-3.5 h-3.5" />
                                             </div>
                                             <span>{user.name}</span>
-                                            <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
+                                            <ChevronDown className="w-3.5 h-3.5 text-zinc-400" />
                                         </button>
                                     </Dropdown.Trigger>
 
-                                    <Dropdown.Content align="left" contentClasses="py-1 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-lg">
-                                        <div className="px-4 py-2 border-b border-slate-100 dark:border-slate-700 text-xs">
-                                            <p className="font-bold text-slate-800 dark:text-slate-100">{user.name}</p>
-                                            <p className="text-slate-500 text-[11px] truncate">{user.email || user.username || 'مستخدم معتمد'}</p>
+                                    <Dropdown.Content align="left" contentClasses="py-1 bg-white dark:bg-[#171226] border border-zinc-200 dark:border-[#2D2247] rounded-xl shadow-lg">
+                                        <div className="px-4 py-2 border-b border-zinc-100 dark:border-[#2D2247] text-xs">
+                                            <p className="font-bold text-zinc-800 dark:text-zinc-100">{user.name}</p>
+                                            <p className="text-zinc-500 dark:text-zinc-400 text-[11px] truncate">{user.email || user.username || 'مستخدم معتمد'}</p>
                                         </div>
 
                                         <Dropdown.Link
@@ -91,7 +119,7 @@ export default function Authenticated({
                         <div className="flex items-center sm:hidden">
                             <button
                                 onClick={() => setShowingNavigationDropdown((prev) => !prev)}
-                                className="p-2 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 focus:outline-none"
+                                className="p-2 rounded-lg text-zinc-500 hover:bg-zinc-100 dark:hover:bg-[#171226] focus:outline-none"
                             >
                                 <svg className="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24">
                                     <path
@@ -116,10 +144,20 @@ export default function Authenticated({
 
                 {/* Mobile Menu */}
                 {showingNavigationDropdown && (
-                    <div className="sm:hidden border-t border-slate-200 dark:border-slate-800 px-4 pt-2 pb-4 space-y-2 bg-white dark:bg-slate-900">
+                    <div className="sm:hidden border-t border-zinc-200 dark:border-[#2D2247] px-4 pt-2 pb-4 space-y-2 bg-white dark:bg-[#171226]">
                         <ResponsiveNavLink href={route('dashboard')} active={route().current('dashboard')}>
                             لوحة القيادة
                         </ResponsiveNavLink>
+                        {!isTrainee && (
+                            <ResponsiveNavLink href={route('trainees.index')} active={route().current('trainees.index')}>
+                                سجل المتربصين
+                            </ResponsiveNavLink>
+                        )}
+                        {canCreateTrainee && (
+                            <ResponsiveNavLink href={route('trainees.create')} active={route().current('trainees.create')}>
+                                تسجيل متربص
+                            </ResponsiveNavLink>
+                        )}
                         <ResponsiveNavLink href={route('profile.edit')}>
                             الملف الشخصي
                         </ResponsiveNavLink>
@@ -131,7 +169,7 @@ export default function Authenticated({
             </nav>
 
             {header && (
-                <header className="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 py-4 shadow-2xs">
+                <header className="bg-white dark:bg-[#171226] border-b border-zinc-200 dark:border-[#2D2247] py-4 shadow-2xs">
                     <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                         {header}
                     </div>
@@ -144,7 +182,7 @@ export default function Authenticated({
                 </div>
             </main>
 
-            <footer className="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 py-4 text-center text-xs text-slate-500">
+            <footer className="bg-white dark:bg-[#171226] border-t border-zinc-200 dark:border-[#2D2247] py-4 text-center text-xs text-zinc-500 dark:text-zinc-400">
                 <span>جميع الحقوق محفوظة © {new Date().getFullYear()} وزارة التكوين والتعليم المهنيين — الجمهورية الجزائرية الديمقراطية الشعبية</span>
             </footer>
         </div>

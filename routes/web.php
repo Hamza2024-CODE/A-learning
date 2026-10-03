@@ -7,6 +7,7 @@ use App\Http\Controllers\Institution\InstitutionDashboardController;
 use App\Http\Controllers\Ministry\MinistryDashboardController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Trainee\TraineeDashboardController;
+use App\Http\Controllers\TraineeController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -33,6 +34,20 @@ Route::middleware('auth')->group(function () {
 Route::get('/dashboard', function () {
     return redirect()->route(auth()->user()->dashboardRoute());
 })->middleware(['auth', 'must.change.password'])->name('dashboard');
+
+// Protected Trainees Management Routes (Scoped by TraineePolicy)
+Route::middleware(['auth', 'must.change.password'])->group(function () {
+    Route::get('/trainees', [TraineeController::class, 'index'])->name('trainees.index');
+    Route::get('/trainees/create', [TraineeController::class, 'create'])->name('trainees.create');
+    Route::post('/trainees', [TraineeController::class, 'store'])->name('trainees.store');
+    Route::get('/trainees/{trainee}', [TraineeController::class, 'show'])->name('trainees.show');
+    Route::get('/trainees/{trainee}/document/{type}', [TraineeController::class, 'document'])->name('trainees.document');
+    Route::get('/trainees/{trainee}/receipt', [TraineeController::class, 'receipt'])->name('trainees.receipt');
+
+    // Dynamic Wilaya -> Etablissements helper API
+    Route::get('/api/wilayas/{wilaya}/etablissements', [TraineeController::class, 'getEtablissementsByWilaya'])
+        ->name('api.wilayas.etablissements');
+});
 
 // 1. Super Admin Area
 Route::middleware(['auth', 'must.change.password', 'role:SUPER_ADMIN'])->prefix('admin')->group(function () {

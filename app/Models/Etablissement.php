@@ -16,6 +16,16 @@ class Etablissement extends Model
 
     protected $guarded = [];
 
+    protected $appends = ['NomAr'];
+
+    /**
+     * Virtual attribute alias to Arabic name column 'Nom'
+     */
+    public function getNomArAttribute(): string
+    {
+        return $this->Nom ?? $this->NomFr ?? '';
+    }
+
     /**
      * The Wilaya / DFEP this etablissement belongs to
      */

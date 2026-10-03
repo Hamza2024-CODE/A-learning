@@ -15,6 +15,16 @@ class Wilaya extends Model
 
     protected $guarded = [];
 
+    protected $appends = ['Wilayaa'];
+
+    /**
+     * Virtual attribute mapping to Arabic / official name
+     */
+    public function getWilayaaAttribute(): string
+    {
+        return $this->Nom ?? $this->NomFr ?? (string) $this->IDWilayaa;
+    }
+
     /**
      * Etablissements in this wilaya (matched via IDDFEP -> IDWilayaa)
      */
