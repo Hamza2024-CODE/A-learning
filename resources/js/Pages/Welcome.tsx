@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Head, Link } from '@inertiajs/react';
 import InstitutionalHeader from '@/Components/InstitutionalHeader';
 import AnimatedCounter from '@/Components/AnimatedCounter';
@@ -10,25 +10,14 @@ import {
     LogIn, 
     Laptop, 
     LayoutDashboard,
-    ArrowLeft,
     QrCode,
     BarChart3,
-    Award,
-    Volume2,
-    VolumeX,
-    Play,
-    Pause,
-    Compass,
-    Sparkles,
-    ShieldCheck
+    Compass
 } from 'lucide-react';
 
 export default function Welcome({
     auth,
 }: PageProps<{ laravelVersion: string; phpVersion: string }>) {
-    const [isMuted, setIsMuted] = useState(true);
-    const [isPlaying, setIsPlaying] = useState(true);
-
     return (
         <div className="min-h-screen bg-slate-50 dark:bg-[#0F0B1A] text-zinc-900 dark:text-zinc-100 flex flex-col font-sans selection:bg-brand-500 selection:text-white" dir="rtl">
             <Head title="المنظومة الوطنية لمتابعة متربصي دولة النيجر — وزارة التكوين والتعليم المهنيين" />
@@ -37,44 +26,35 @@ export default function Welcome({
             <InstitutionalHeader />
 
             <main className="flex-1">
-                {/* WorldSkills-Style Full Video Hero Section */}
-                <section className="relative min-h-[92vh] sm:min-h-screen flex items-center justify-center overflow-hidden pt-28 pb-20">
+                {/* WorldSkills-Style Full Video Hero Section with Permanent Dark Theme */}
+                <section className="relative min-h-[90vh] sm:min-h-screen flex items-center justify-center overflow-hidden bg-[#0F0B1A] pt-24 pb-20">
                     
-                    {/* Background Fullscreen Video Container */}
-                    <div className="absolute inset-0 -z-10 w-full h-full overflow-hidden bg-black">
-                        {/* Fallback generated background image */}
+                    {/* Background Fullscreen YouTube Video covering 100% of viewport */}
+                    <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
+                        {/* Fallback image */}
                         <img 
                             src="/images/hero-bg.jpg" 
                             alt="خلفية المنظومة" 
-                            className="absolute inset-0 w-full h-full object-cover filter blur-[2px] opacity-40 scale-105"
+                            className="absolute inset-0 w-full h-full object-cover filter blur-[1px] opacity-40 scale-105"
                         />
 
-                        {/* YouTube Background Video Player */}
-                        <div className="absolute inset-0 w-full h-full pointer-events-none overflow-hidden">
-                            <iframe
-                                src={`https://www.youtube.com/embed/OPcOsILLigk?autoplay=1&mute=${isMuted ? '1' : '0'}&loop=1&playlist=OPcOsILLigk&controls=0&showinfo=0&rel=0&modestbranding=1&enablejsapi=1`}
-                                title="فيديو الافتتاح — كلمة السيدة الوزيرة"
-                                className="absolute top-1/2 left-1/2 w-[160vw] h-[160vh] -translate-x-1/2 -translate-y-1/2 min-w-full min-h-full object-cover opacity-75"
-                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                            />
-                        </div>
-
-                        {/* WorldSkills-Style Dark Cinematic Overlay */}
-                        <div className="absolute inset-0 bg-gradient-to-t from-[#0F0B1A] via-black/60 to-black/45 backdrop-blur-[0.5px]" />
-                        <div className="absolute inset-0 bg-radial from-brand-900/20 via-transparent to-black/60 pointer-events-none" />
+                        {/* YouTube Background Video with 16:9 Aspect Math to Fill Screen without Letterbox */}
+                        <iframe
+                            src="https://www.youtube-nocookie.com/embed/OPcOsILLigk?autoplay=1&mute=1&controls=0&loop=1&playlist=OPcOsILLigk&playsinline=1&rel=0&showinfo=0&modestbranding=1"
+                            title="فيديو الافتتاح — كلمة السيدة الوزيرة"
+                            className="w-[100vw] h-[56.25vw] min-h-[100vh] min-w-[177.77vh] absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-75"
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                            allowFullScreen
+                        />
                     </div>
 
-                    {/* Hero Content Over Video (WorldSkills Typography & Action Layout) */}
-                    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative z-20 text-center text-white">
-                        
-                        {/* Glowing Accent Tagline (like Towards: Vocational Excel) */}
-                        <div className="inline-flex items-center gap-2 mb-6 px-4 py-1.5 rounded-full bg-white/10 dark:bg-black/40 border border-white/20 backdrop-blur-md text-xs sm:text-sm font-black shadow-lg">
-                            <span className="text-zinc-300">تحت الرعاية السامية لـ:</span>
-                            <span className="text-brand-300 pe-1 font-extrabold border-e-2 border-brand-400 ps-1">
-                                وزارة التكوين والتعليم المهنيين
-                            </span>
-                        </div>
+                    {/* Dark Cinematic Vignette & Overlay */}
+                    <div className="absolute inset-0 z-1 bg-gradient-to-t from-[#0F0B1A] via-[#0F0B1A]/65 to-[#0F0B1A]/40 pointer-events-none" />
+                    <div className="absolute inset-0 z-1 bg-radial from-brand-900/25 via-transparent to-black/60 pointer-events-none" />
 
+                    {/* Hero Content Over Video (Clean, Bold, Zero Clutter) */}
+                    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center text-white">
+                        
                         {/* Monumental Headline */}
                         <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-[1.25] sm:leading-[1.18] drop-shadow-2xl max-w-4xl mx-auto">
                             المنظومة الرقمية الوطنية لمتابعة وتقييم متربصي{' '}
@@ -86,7 +66,7 @@ export default function Welcome({
 
                         {/* Subtitle Description */}
                         <p className="mt-6 text-sm sm:text-lg text-zinc-200 leading-relaxed font-normal max-w-2xl mx-auto drop-shadow-md">
-                            البوابة السيادية المعتمدة رسمياً لتسجيل المتربصين، المصادقة القانونية الإلزامية للمؤسسات التكوينية، وتوليد بطاقات المتابعة برمز QR، مع فضاء متكامل للاختبارات التقييمية المؤتمتة.
+                            البوابة السيادية المعتمدة رسمياً لتسجيل المتربصين، المصادقة القانونية الإلزامية للمؤسسات التكوينية، وتوليد بطاقات المتابعة برمز QR، مع فضاء متكامل للاختبارات التقييمية الإلكترونية المؤتمتة.
                         </p>
 
                         {/* Action Buttons Directly Over Video (WorldSkills Style) */}
@@ -120,33 +100,10 @@ export default function Welcome({
                             )}
                         </div>
 
-                        {/* Audio / Video Controls Bar Over Video */}
-                        <div className="mt-10 inline-flex items-center gap-3 px-4 py-2 rounded-full bg-black/40 border border-white/20 backdrop-blur-md text-xs text-zinc-300">
-                            <span className="w-2.5 h-2.5 rounded-full bg-red-500 animate-ping" />
-                            <span className="font-bold">كلمة السيدة الوزيرة نسيمة أرحاب</span>
-                            <span className="text-zinc-500">|</span>
-                            <button
-                                onClick={() => setIsMuted(!isMuted)}
-                                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 hover:bg-white/30 text-white font-bold transition-colors"
-                            >
-                                {isMuted ? (
-                                    <>
-                                        <VolumeX className="w-3.5 h-3.5" />
-                                        <span>تشغيل الصوت</span>
-                                    </>
-                                ) : (
-                                    <>
-                                        <Volume2 className="w-3.5 h-3.5 text-brand-300" />
-                                        <span>كتم الصوت</span>
-                                    </>
-                                )}
-                            </button>
-                        </div>
-
                     </div>
 
                     {/* WorldSkills Iconic Bottom Organic Wave Curve */}
-                    <div className="absolute bottom-0 left-0 right-0 overflow-hidden leading-none z-20 pointer-events-none">
+                    <div className="absolute bottom-0 left-0 right-0 z-10 overflow-hidden leading-none pointer-events-none">
                         <svg 
                             className="relative block w-full h-14 sm:h-20 text-slate-50 dark:text-[#0F0B1A] transition-colors" 
                             viewBox="0 0 1200 120" 
