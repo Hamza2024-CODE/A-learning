@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Head, Link } from '@inertiajs/react';
 import InstitutionalHeader from '@/Components/InstitutionalHeader';
 import AnimatedCounter from '@/Components/AnimatedCounter';
@@ -13,129 +13,155 @@ import {
     ArrowLeft,
     QrCode,
     BarChart3,
-    Award
+    Award,
+    Volume2,
+    VolumeX,
+    Play,
+    Pause,
+    Compass,
+    Sparkles,
+    ShieldCheck
 } from 'lucide-react';
 
 export default function Welcome({
     auth,
 }: PageProps<{ laravelVersion: string; phpVersion: string }>) {
+    const [isMuted, setIsMuted] = useState(true);
+    const [isPlaying, setIsPlaying] = useState(true);
+
     return (
         <div className="min-h-screen bg-slate-50 dark:bg-[#0F0B1A] text-zinc-900 dark:text-zinc-100 flex flex-col font-sans selection:bg-brand-500 selection:text-white" dir="rtl">
             <Head title="المنظومة الوطنية لمتابعة متربصي دولة النيجر — وزارة التكوين والتعليم المهنيين" />
 
-            {/* Official Institutional Header with Live Clock & Logo */}
+            {/* WorldSkills Floating Pill Header */}
             <InstitutionalHeader />
 
             <main className="flex-1">
-                {/* Hero Section: Centered Typography with Video Directly Underneath */}
-                <section className="relative overflow-hidden pt-10 pb-16 lg:pt-14 lg:pb-20 border-b border-zinc-200/80 dark:border-white/10">
+                {/* WorldSkills-Style Full Video Hero Section */}
+                <section className="relative min-h-[92vh] sm:min-h-screen flex items-center justify-center overflow-hidden pt-28 pb-20">
                     
-                    {/* Background Generated Institutional Command Center Backdrop with Glassmorphic Overlay */}
-                    <div className="absolute inset-0 -z-10 overflow-hidden">
+                    {/* Background Fullscreen Video Container */}
+                    <div className="absolute inset-0 -z-10 w-full h-full overflow-hidden bg-black">
+                        {/* Fallback generated background image */}
                         <img 
                             src="/images/hero-bg.jpg" 
-                            alt="قاعة العمليات والرقمنة لوزارة التكوين المهني" 
-                            className="w-full h-full object-cover object-center filter blur-xs scale-105 opacity-20 dark:opacity-15"
+                            alt="خلفية المنظومة" 
+                            className="absolute inset-0 w-full h-full object-cover filter blur-[2px] opacity-40 scale-105"
                         />
-                        <div className="absolute inset-0 bg-gradient-to-b from-white/95 via-white/85 to-slate-50 dark:from-[#0F0B1A]/95 dark:via-[#171226]/90 dark:to-[#0F0B1A]" />
-                        <div className="absolute top-1/4 right-1/3 w-96 h-96 bg-brand-600/15 rounded-full blur-3xl pointer-events-none animate-pulse-glow" />
-                        <div className="absolute bottom-10 left-1/3 w-96 h-96 bg-purple-700/15 rounded-full blur-3xl pointer-events-none" />
+
+                        {/* YouTube Background Video Player */}
+                        <div className="absolute inset-0 w-full h-full pointer-events-none overflow-hidden">
+                            <iframe
+                                src={`https://www.youtube.com/embed/OPcOsILLigk?autoplay=1&mute=${isMuted ? '1' : '0'}&loop=1&playlist=OPcOsILLigk&controls=0&showinfo=0&rel=0&modestbranding=1&enablejsapi=1`}
+                                title="فيديو الافتتاح — كلمة السيدة الوزيرة"
+                                className="absolute top-1/2 left-1/2 w-[160vw] h-[160vh] -translate-x-1/2 -translate-y-1/2 min-w-full min-h-full object-cover opacity-75"
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                            />
+                        </div>
+
+                        {/* WorldSkills-Style Dark Cinematic Overlay */}
+                        <div className="absolute inset-0 bg-gradient-to-t from-[#0F0B1A] via-black/60 to-black/45 backdrop-blur-[0.5px]" />
+                        <div className="absolute inset-0 bg-radial from-brand-900/20 via-transparent to-black/60 pointer-events-none" />
                     </div>
 
-                    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
+                    {/* Hero Content Over Video (WorldSkills Typography & Action Layout) */}
+                    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative z-20 text-center text-white">
                         
-                        {/* Main Headline */}
-                        <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black text-zinc-900 dark:text-white tracking-tight leading-[1.25] sm:leading-[1.2] max-w-4xl mx-auto">
+                        {/* Glowing Accent Tagline (like Towards: Vocational Excel) */}
+                        <div className="inline-flex items-center gap-2 mb-6 px-4 py-1.5 rounded-full bg-white/10 dark:bg-black/40 border border-white/20 backdrop-blur-md text-xs sm:text-sm font-black shadow-lg">
+                            <span className="text-zinc-300">تحت الرعاية السامية لـ:</span>
+                            <span className="text-brand-300 pe-1 font-extrabold border-e-2 border-brand-400 ps-1">
+                                وزارة التكوين والتعليم المهنيين
+                            </span>
+                        </div>
+
+                        {/* Monumental Headline */}
+                        <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-[1.25] sm:leading-[1.18] drop-shadow-2xl max-w-4xl mx-auto">
                             المنظومة الرقمية الوطنية لمتابعة وتقييم متربصي{' '}
-                            <span className="text-transparent bg-clip-text bg-gradient-to-r from-brand-600 via-purple-500 to-brand-400 dark:from-brand-400 dark:via-purple-300 dark:to-brand-200">
+                            <span className="text-transparent bg-clip-text bg-gradient-to-r from-brand-300 via-purple-200 to-white">
                                 دولة النيجر
                             </span>{' '}
                             الشقيقة
                         </h1>
 
-                        {/* Subtitle */}
-                        <p className="mt-5 text-sm sm:text-lg text-zinc-600 dark:text-zinc-300 leading-relaxed font-normal max-w-3xl mx-auto">
-                            البوابة السيادية الموحدة لوزارة التكوين والتعليم المهنيين لتسجيل المتربصين، المصادقة القانونية المعتمدة للمؤسسات، وتوليد بطاقات المتابعة برمز QR، مع فضاء متكامل للاختبارات التقييمية الإلكترونية المؤتمتة.
+                        {/* Subtitle Description */}
+                        <p className="mt-6 text-sm sm:text-lg text-zinc-200 leading-relaxed font-normal max-w-2xl mx-auto drop-shadow-md">
+                            البوابة السيادية المعتمدة رسمياً لتسجيل المتربصين، المصادقة القانونية الإلزامية للمؤسسات التكوينية، وتوليد بطاقات المتابعة برمز QR، مع فضاء متكامل للاختبارات التقييمية المؤتمتة.
                         </p>
 
-                        {/* CTA Buttons Directly Above the Video */}
-                        <div className="mt-7 flex flex-wrap justify-center items-center gap-4">
+                        {/* Action Buttons Directly Over Video (WorldSkills Style) */}
+                        <div className="mt-9 flex flex-wrap justify-center items-center gap-4">
                             {auth && auth.user ? (
                                 <Link
                                     href="/dashboard"
-                                    className="inline-flex items-center justify-center gap-2.5 px-8 py-3.5 rounded-2xl bg-gradient-to-r from-brand-600 to-brand-700 hover:from-brand-700 hover:to-brand-800 text-white font-black text-sm sm:text-base shadow-xl shadow-brand-600/30 hover:shadow-brand-600/50 hover:-translate-y-0.5 transition-all duration-200"
+                                    className="inline-flex items-center gap-2.5 px-8 py-3.5 rounded-full bg-brand-600 hover:bg-brand-700 text-white font-black text-sm sm:text-base shadow-xl shadow-brand-600/40 hover:scale-105 active:scale-95 transition-all duration-200"
                                 >
                                     <LayoutDashboard className="w-5 h-5" />
-                                    <span>الانتقال إلى لوحة القيادة ({auth.user.name})</span>
-                                    <ArrowLeft className="w-4 h-4" />
+                                    <span>لوحة القيادة ({auth.user.name})</span>
                                 </Link>
                             ) : (
-                                <Link
-                                    href="/login"
-                                    className="inline-flex items-center justify-center gap-2.5 px-8 py-3.5 rounded-2xl bg-gradient-to-r from-brand-600 via-purple-600 to-brand-700 hover:from-brand-700 hover:to-brand-800 text-white font-black text-sm sm:text-base shadow-xl shadow-brand-600/30 hover:shadow-brand-600/50 hover:-translate-y-0.5 transition-all duration-200"
-                                >
-                                    <LogIn className="w-5 h-5" />
-                                    <span>تسجيل الدخول للمنظومة الموحدة</span>
-                                    <ArrowLeft className="w-4 h-4" />
-                                </Link>
+                                <>
+                                    <a
+                                        href="#features"
+                                        className="inline-flex items-center gap-2 px-8 py-3.5 rounded-full bg-brand-600 hover:bg-brand-700 text-white font-black text-sm sm:text-base shadow-xl shadow-brand-600/40 hover:scale-105 active:scale-95 transition-all duration-200"
+                                    >
+                                        <Compass className="w-4 h-4" />
+                                        <span>استكشاف الخدمات</span>
+                                    </a>
+
+                                    <Link
+                                        href="/login"
+                                        className="inline-flex items-center gap-2 px-8 py-3.5 rounded-full bg-white hover:bg-zinc-100 text-zinc-900 font-black text-sm sm:text-base shadow-xl hover:scale-105 active:scale-95 transition-all duration-200"
+                                    >
+                                        <LogIn className="w-4 h-4 text-brand-600" />
+                                        <span>تسجيل الدخول للمنظومة</span>
+                                    </Link>
+                                </>
                             )}
+                        </div>
 
-                            <a
-                                href="#stats-counter"
-                                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-white/80 dark:bg-white/10 hover:bg-white dark:hover:bg-white/15 text-zinc-800 dark:text-white font-bold text-sm sm:text-base border border-white/60 dark:border-white/15 shadow-lg shadow-brand-950/5 backdrop-blur-xl transition-all duration-200"
+                        {/* Audio / Video Controls Bar Over Video */}
+                        <div className="mt-10 inline-flex items-center gap-3 px-4 py-2 rounded-full bg-black/40 border border-white/20 backdrop-blur-md text-xs text-zinc-300">
+                            <span className="w-2.5 h-2.5 rounded-full bg-red-500 animate-ping" />
+                            <span className="font-bold">كلمة السيدة الوزيرة نسيمة أرحاب</span>
+                            <span className="text-zinc-500">|</span>
+                            <button
+                                onClick={() => setIsMuted(!isMuted)}
+                                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 hover:bg-white/30 text-white font-bold transition-colors"
                             >
-                                <span>المؤشرات والأرقام الرسمية</span>
-                            </a>
+                                {isMuted ? (
+                                    <>
+                                        <VolumeX className="w-3.5 h-3.5" />
+                                        <span>تشغيل الصوت</span>
+                                    </>
+                                ) : (
+                                    <>
+                                        <Volume2 className="w-3.5 h-3.5 text-brand-300" />
+                                        <span>كتم الصوت</span>
+                                    </>
+                                )}
+                            </button>
                         </div>
 
-                        {/* Video Directly Under the Text: Chrome Glass Frame */}
-                        <div id="minister-video" className="mt-10 max-w-4xl mx-auto">
-                            <div className="relative rounded-3xl p-3 sm:p-4 bg-gradient-to-b from-white/90 via-white/50 to-white/30 dark:from-white/20 dark:via-white/5 dark:to-white/5 border border-white/80 dark:border-white/20 shadow-2xl shadow-brand-950/20 backdrop-blur-2xl">
-                                
-                                {/* Video Chrome Header Bar */}
-                                <div className="flex items-center justify-between px-4 py-2.5 mb-2.5 bg-brand-950/85 dark:bg-black/60 rounded-2xl text-white text-xs border border-white/15 backdrop-blur-md">
-                                    <div className="flex items-center gap-2.5">
-                                        <span className="w-2.5 h-2.5 rounded-full bg-red-500 animate-ping inline-block" />
-                                        <span className="font-black text-xs sm:text-sm text-brand-200">
-                                            كلمة السيدة نسيمة أرحاب — وزيرة التكوين والتعليم المهنيين
-                                        </span>
-                                    </div>
-                                    <span className="text-[11px] text-zinc-300 font-semibold hidden sm:inline">
-                                        دورة 2025 / 2026
-                                    </span>
-                                </div>
+                    </div>
 
-                                {/* 16:9 Responsive Video Player */}
-                                <div className="relative aspect-video rounded-2xl overflow-hidden bg-black shadow-inner border border-white/10">
-                                    <iframe
-                                        src="https://www.youtube.com/embed/OPcOsILLigk?rel=0&modestbranding=1"
-                                        title="كلمة السيدة نسيمة أرحاب وزيرة التكوين والتعليم المهنيين"
-                                        className="w-full h-full object-cover"
-                                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                                        allowFullScreen
-                                    />
-                                </div>
-
-                                {/* Video Chrome Footer */}
-                                <div className="mt-3 px-4 py-2.5 rounded-xl bg-white/70 dark:bg-white/5 border border-white/50 dark:border-white/10 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-zinc-700 dark:text-zinc-300">
-                                    <div className="flex items-center gap-2">
-                                        <Award className="w-4 h-4 text-brand-600 dark:text-brand-400 shrink-0" />
-                                        <span className="font-extrabold">
-                                            برنامج التعاون والتبادل التكويني بين الجمهورية الجزائرية ودولة النيجر
-                                        </span>
-                                    </div>
-                                    <span className="text-[11px] text-brand-600 dark:text-brand-400 font-bold">
-                                        القناة الرسمية لوزارة التكوين والتعليم المهنيين
-                                    </span>
-                                </div>
-                            </div>
-                        </div>
-
+                    {/* WorldSkills Iconic Bottom Organic Wave Curve */}
+                    <div className="absolute bottom-0 left-0 right-0 overflow-hidden leading-none z-20 pointer-events-none">
+                        <svg 
+                            className="relative block w-full h-14 sm:h-20 text-slate-50 dark:text-[#0F0B1A] transition-colors" 
+                            viewBox="0 0 1200 120" 
+                            preserveAspectRatio="none"
+                        >
+                            <path 
+                                d="M0,0 C150,90 350,-40 500,45 C650,130 900,10 1200,60 L1200,120 L0,120 Z" 
+                                fill="currentColor"
+                            />
+                        </svg>
                     </div>
                 </section>
 
                 {/* Animated Dynamic Counters Section */}
-                <section id="stats-counter" className="py-16 bg-white/60 dark:bg-[#171226]/60 border-b border-zinc-200/80 dark:border-white/10 backdrop-blur-md relative">
+                <section id="stats-counter" className="py-16 bg-slate-50 dark:bg-[#0F0B1A] border-b border-zinc-200/80 dark:border-white/10 relative">
                     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                         <div className="text-center max-w-2xl mx-auto mb-12">
                             <span className="text-xs font-black text-brand-600 dark:text-brand-400 tracking-wider uppercase px-3 py-1 rounded-full bg-brand-500/10 border border-brand-500/20">
@@ -153,7 +179,7 @@ export default function Welcome({
                         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
                             
                             {/* Stat 1: 58 Wilayas */}
-                            <div className="group p-6 rounded-3xl bg-white/80 dark:bg-white/5 border border-white/60 dark:border-white/10 shadow-xl shadow-brand-950/5 dark:shadow-black/40 backdrop-blur-xl text-center hover:border-brand-500/60 hover:-translate-y-1 transition-all duration-300">
+                            <div className="group p-6 rounded-3xl bg-white dark:bg-white/5 border border-zinc-200/80 dark:border-white/10 shadow-xl shadow-brand-950/5 dark:shadow-black/40 backdrop-blur-xl text-center hover:border-brand-500/60 hover:-translate-y-1 transition-all duration-300">
                                 <div className="w-12 h-12 rounded-2xl bg-brand-500/15 text-brand-600 dark:text-brand-400 flex items-center justify-center mx-auto mb-3 group-hover:scale-110 transition-transform">
                                     <MapPin className="w-6 h-6" />
                                 </div>
@@ -165,7 +191,7 @@ export default function Welcome({
                             </div>
 
                             {/* Stat 2: 2,046 Establishments */}
-                            <div className="group p-6 rounded-3xl bg-white/80 dark:bg-white/5 border border-white/60 dark:border-white/10 shadow-xl shadow-brand-950/5 dark:shadow-black/40 backdrop-blur-xl text-center hover:border-brand-500/60 hover:-translate-y-1 transition-all duration-300">
+                            <div className="group p-6 rounded-3xl bg-white dark:bg-white/5 border border-zinc-200/80 dark:border-white/10 shadow-xl shadow-brand-950/5 dark:shadow-black/40 backdrop-blur-xl text-center hover:border-brand-500/60 hover:-translate-y-1 transition-all duration-300">
                                 <div className="w-12 h-12 rounded-2xl bg-brand-500/15 text-brand-600 dark:text-brand-400 flex items-center justify-center mx-auto mb-3 group-hover:scale-110 transition-transform">
                                     <Building2 className="w-6 h-6" />
                                 </div>
@@ -177,7 +203,7 @@ export default function Welcome({
                             </div>
 
                             {/* Stat 3: 100% Certified */}
-                            <div className="group p-6 rounded-3xl bg-white/80 dark:bg-white/5 border border-white/60 dark:border-white/10 shadow-xl shadow-brand-950/5 dark:shadow-black/40 backdrop-blur-xl text-center hover:border-brand-500/60 hover:-translate-y-1 transition-all duration-300">
+                            <div className="group p-6 rounded-3xl bg-white dark:bg-white/5 border border-zinc-200/80 dark:border-white/10 shadow-xl shadow-brand-950/5 dark:shadow-black/40 backdrop-blur-xl text-center hover:border-brand-500/60 hover:-translate-y-1 transition-all duration-300">
                                 <div className="w-12 h-12 rounded-2xl bg-brand-500/15 text-brand-600 dark:text-brand-400 flex items-center justify-center mx-auto mb-3 group-hover:scale-110 transition-transform">
                                     <QrCode className="w-6 h-6" />
                                 </div>
@@ -189,7 +215,7 @@ export default function Welcome({
                             </div>
 
                             {/* Stat 4: Automated Evaluation */}
-                            <div className="group p-6 rounded-3xl bg-white/80 dark:bg-white/5 border border-white/60 dark:border-white/10 shadow-xl shadow-brand-950/5 dark:shadow-black/40 backdrop-blur-xl text-center hover:border-brand-500/60 hover:-translate-y-1 transition-all duration-300">
+                            <div className="group p-6 rounded-3xl bg-white dark:bg-white/5 border border-zinc-200/80 dark:border-white/10 shadow-xl shadow-brand-950/5 dark:shadow-black/40 backdrop-blur-xl text-center hover:border-brand-500/60 hover:-translate-y-1 transition-all duration-300">
                                 <div className="w-12 h-12 rounded-2xl bg-brand-500/15 text-brand-600 dark:text-brand-400 flex items-center justify-center mx-auto mb-3 group-hover:scale-110 transition-transform">
                                     <Laptop className="w-6 h-6" />
                                 </div>
@@ -203,7 +229,7 @@ export default function Welcome({
                     </div>
                 </section>
 
-                {/* Features Section with Chrome Styling */}
+                {/* Features Section */}
                 <section id="features" className="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                     <div className="text-center max-w-2xl mx-auto mb-16">
                         <span className="text-xs font-black text-brand-600 dark:text-brand-400 tracking-wider uppercase px-3 py-1 rounded-full bg-brand-500/10 border border-brand-500/20">
@@ -219,7 +245,7 @@ export default function Welcome({
 
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                         {/* Feature 1 */}
-                        <div className="group p-7 rounded-3xl bg-white/90 dark:bg-white/5 border border-white/60 dark:border-white/10 shadow-xl shadow-brand-950/5 dark:shadow-black/40 backdrop-blur-xl hover:border-brand-500 hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between">
+                        <div className="group p-7 rounded-3xl bg-white dark:bg-white/5 border border-zinc-200/80 dark:border-white/10 shadow-xl shadow-brand-950/5 dark:shadow-black/40 backdrop-blur-xl hover:border-brand-500 hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between">
                             <div>
                                 <div className="w-12 h-12 rounded-2xl bg-brand-500/15 text-brand-600 dark:text-brand-400 flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
                                     <FileCheck2 className="w-6 h-6" />
@@ -237,7 +263,7 @@ export default function Welcome({
                         </div>
 
                         {/* Feature 2 */}
-                        <div className="group p-7 rounded-3xl bg-white/90 dark:bg-white/5 border border-white/60 dark:border-white/10 shadow-xl shadow-brand-950/5 dark:shadow-black/40 backdrop-blur-xl hover:border-brand-500 hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between">
+                        <div className="group p-7 rounded-3xl bg-white dark:bg-white/5 border border-zinc-200/80 dark:border-white/10 shadow-xl shadow-brand-950/5 dark:shadow-black/40 backdrop-blur-xl hover:border-brand-500 hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between">
                             <div>
                                 <div className="w-12 h-12 rounded-2xl bg-brand-500/15 text-brand-600 dark:text-brand-400 flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
                                     <QrCode className="w-6 h-6" />
@@ -255,7 +281,7 @@ export default function Welcome({
                         </div>
 
                         {/* Feature 3 */}
-                        <div className="group p-7 rounded-3xl bg-white/90 dark:bg-white/5 border border-white/60 dark:border-white/10 shadow-xl shadow-brand-950/5 dark:shadow-black/40 backdrop-blur-xl hover:border-brand-500 hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between">
+                        <div className="group p-7 rounded-3xl bg-white dark:bg-white/5 border border-zinc-200/80 dark:border-white/10 shadow-xl shadow-brand-950/5 dark:shadow-black/40 backdrop-blur-xl hover:border-brand-500 hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between">
                             <div>
                                 <div className="w-12 h-12 rounded-2xl bg-brand-500/15 text-brand-600 dark:text-brand-400 flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
                                     <Laptop className="w-6 h-6" />
@@ -273,7 +299,7 @@ export default function Welcome({
                         </div>
 
                         {/* Feature 4 */}
-                        <div className="group p-7 rounded-3xl bg-white/90 dark:bg-white/5 border border-white/60 dark:border-white/10 shadow-xl shadow-brand-950/5 dark:shadow-black/40 backdrop-blur-xl hover:border-brand-500 hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between">
+                        <div className="group p-7 rounded-3xl bg-white dark:bg-white/5 border border-zinc-200/80 dark:border-white/10 shadow-xl shadow-brand-950/5 dark:shadow-black/40 backdrop-blur-xl hover:border-brand-500 hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between">
                             <div>
                                 <div className="w-12 h-12 rounded-2xl bg-brand-500/15 text-brand-600 dark:text-brand-400 flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
                                     <BarChart3 className="w-6 h-6" />
@@ -292,7 +318,7 @@ export default function Welcome({
                     </div>
                 </section>
 
-                {/* Institutional CTA Banner with Chrome Sheen */}
+                {/* Institutional CTA Banner */}
                 <section className="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                     <div className="rounded-3xl bg-gradient-to-r from-brand-950 via-brand-900 to-purple-950 p-8 sm:p-14 text-white relative overflow-hidden shadow-2xl border border-white/20">
                         <div className="relative z-10 max-w-2xl text-right">
@@ -333,8 +359,6 @@ export default function Welcome({
                         </div>
                         <div className="flex items-center gap-4 text-xs font-bold text-zinc-500">
                             <Link href="/login" className="hover:text-brand-600">تسجيل الدخول</Link>
-                            <span>•</span>
-                            <a href="#minister-video" className="hover:text-brand-600">كلمة الوزيرة</a>
                             <span>•</span>
                             <a href="#stats-counter" className="hover:text-brand-600">المؤشرات الحية</a>
                             <span>•</span>
