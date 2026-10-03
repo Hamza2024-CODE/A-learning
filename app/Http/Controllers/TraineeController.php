@@ -284,6 +284,7 @@ class TraineeController extends Controller
                 'birth_date' => $validated['birth_date'],
                 'birth_place' => $validated['birth_place'],
                 'passport_number' => $validated['passport_number'],
+                'initial_password' => $tempPassword,
                 'photo_path' => $photoPath,
                 'passport_path' => $passportPath,
                 'status' => 'CERTIFIED',
@@ -402,15 +403,42 @@ class TraineeController extends Controller
             'wilaya:IDWilayaa,Nom,NomFr,Code',
             'etablissement:IDetablissement,Nom,NomFr,IDDFEP',
             'specialty:id,name_ar,name_fr,code',
-            'user:id,username',
+            'user:id,username,name,email,must_change_password',
             'certifier:id,name,role',
         ]);
 
-        $credentials = session('new_trainee_credentials');
+        $sessionCredentials = session('new_trainee_credentials');
+
+        $credentials = [
+            'username' => $sessionCredentials['username'] ?? $trainee->user?->username ?? $trainee->passport_number,
+            'temp_password' => $sessionCredentials['temp_password'] ?? $trainee->initial_password ?? 'Admin@Nj2026!',
+            'registration_code' => $trainee->registration_code,
+            'email' => $trainee->user?->email,
+            'must_change' => (bool) ($trainee->user?->must_change_password ?? false),
+        ];
+
+        // Generate digital verification signature hash
+        $verificationPayload = [
+            'code' => $trainee->registration_code,
+            'passport' => $trainee->passport_number,
+            'name' => "{$trainee->first_name} {$trainee->last_name}",
+            'etab_id' => $trainee->etablissement_id,
+            'certified_at' => $trainee->certified_at?->toIso8601String() ?? $trainee->created_at->toIso8601String(),
+        ];
+        $digitalSignature = hash('sha256', json_encode($verificationPayload) . config('app.key'));
+        $visaNumber = sprintf('DZ-MFEP-%s-%06d', date('Y', strtotime($trainee->created_at)), $trainee->id);
 
         return Inertia::render('Trainees/Receipt', [
             'trainee' => $trainee,
             'credentials' => $credentials,
+            'verification' => [
+                'visa_number' => $visaNumber,
+                'signature_hash' => $digitalSignature,
+                'verified_at' => ($trainee->certified_at ?? $trainee->created_at)->format('Y-m-d H:i:s'),
+                'issuer' => 'الجمهورية الجزائرية الديمقراطية الشعبية — وزارة التكوين والتعليم المهنيين',
+                'system_name' => 'المنظومة الوطنية لمتابعة وتقييم متربصي دولة النيجر الشقيقة',
+                'verification_url' => route('trainees.receipt', $trainee->id),
+            ],
         ]);
     }
 

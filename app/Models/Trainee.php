@@ -22,6 +22,7 @@ class Trainee extends Model
         'birth_date',
         'birth_place',
         'passport_number',
+        'initial_password',
         'photo_path',
         'passport_path',
         'status',

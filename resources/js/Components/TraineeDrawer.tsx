@@ -40,6 +40,8 @@ export interface TraineeDetail {
     wilaya?: {
         IDWilayaa: number;
         Wilayaa: string;
+        NomFr?: string;
+        Code?: string | number;
     };
     etablissement?: {
         IDetablissement: number;
@@ -49,6 +51,7 @@ export interface TraineeDetail {
     specialty?: {
         id: number;
         name_ar: string;
+        name_fr?: string;
         code: string;
         description?: string;
     };
