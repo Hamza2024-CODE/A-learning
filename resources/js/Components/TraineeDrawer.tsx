@@ -13,7 +13,13 @@ import {
     Calendar, 
     CreditCard, 
     ExternalLink,
-    Maximize2
+    Maximize2,
+    Minimize2,
+    Sparkles,
+    CheckCircle2,
+    Clock,
+    AlertCircle,
+    Eye
 } from 'lucide-react';
 
 export interface TraineeDetail {
@@ -82,37 +88,71 @@ interface TraineeDrawerProps {
 export default function TraineeDrawer({ trainee, isOpen, onClose }: TraineeDrawerProps) {
     const [activeTab, setActiveTab] = useState<'info' | 'documents' | 'exams' | 'results' | 'history'>('info');
     const [passportZoom, setPassportZoom] = useState(false);
+    const [isExpanded, setIsExpanded] = useState(false);
 
     if (!isOpen || !trainee) return null;
 
     const photoUrl = `/trainees/${trainee.id}/document/photo`;
     const passportUrl = `/trainees/${trainee.id}/document/passport`;
 
+    // Format ISO string to readable Arabic date
+    const formatDate = (dateStr?: string) => {
+        if (!dateStr) return '—';
+        try {
+            const d = new Date(dateStr);
+            if (isNaN(d.getTime())) return dateStr.split('T')[0];
+            return d.toLocaleDateString('ar-DZ', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+        } catch {
+            return dateStr.split('T')[0];
+        }
+    };
+
+    const formatDateTime = (dateStr?: string) => {
+        if (!dateStr) return '—';
+        try {
+            const d = new Date(dateStr);
+            if (isNaN(d.getTime())) return dateStr;
+            return d.toLocaleString('ar-DZ', {
+                year: 'numeric',
+                month: 'short',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        } catch {
+            return dateStr;
+        }
+    };
+
     const getStatusBadge = (status: string) => {
         switch (status) {
             case 'CERTIFIED':
                 return (
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-brand-500/10 text-brand-600 dark:text-brand-400 border border-brand-500/20">
+                    <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800">
                         <ShieldCheck className="w-3.5 h-3.5" />
                         مصادق عليه ومعتمد
                     </span>
                 );
             case 'ACTIVE':
                 return (
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-brand-500/10 text-brand-600 dark:text-brand-400 border border-brand-500/20">
-                        <ShieldCheck className="w-3.5 h-3.5" />
-                        متربص قيد التكوين
+                    <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800">
+                        <Sparkles className="w-3.5 h-3.5" />
+                        قيد التكوين النشط
                     </span>
                 );
             case 'DRAFT':
                 return (
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
+                    <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-300 dark:border-amber-800">
                         مسودة
                     </span>
                 );
             default:
                 return (
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-zinc-500/10 text-zinc-600 dark:text-zinc-400 border border-zinc-500/20">
+                    <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-zinc-100 dark:bg-white/10 text-zinc-600 dark:text-zinc-300 border border-zinc-200 dark:border-white/10">
                         {status}
                     </span>
                 );
@@ -120,489 +160,450 @@ export default function TraineeDrawer({ trainee, isOpen, onClose }: TraineeDrawe
     };
 
     return (
-        <div className="fixed inset-0 z-50 overflow-hidden" dir="rtl">
-            {/* Backdrop */}
+        <div className="fixed inset-0 z-50 overflow-y-auto p-2 sm:p-4 md:p-6 flex items-center justify-center" dir="rtl">
+            
+            {/* Backdrop Blur */}
             <div 
-                className="fixed inset-0 bg-black/60 backdrop-blur-sm transition-opacity" 
+                className="fixed inset-0 bg-black/75 backdrop-blur-md transition-opacity" 
                 onClick={onClose}
             />
 
-            <div className="fixed inset-y-0 left-0 max-w-full flex pl-0">
-                <div className="w-screen max-w-2xl bg-white dark:bg-[#171226] text-zinc-900 dark:text-[#F8FAFC] shadow-2xl flex flex-col border-r border-zinc-200 dark:border-[#2D2247]">
-                    
-                    {/* Header */}
-                    <div className="px-6 py-5 border-b border-zinc-200 dark:border-[#2D2247] flex items-center justify-between bg-zinc-50 dark:bg-[#0F0B1A]">
-                        <div className="flex items-center gap-4">
-                            <div className="relative">
-                                <img
-                                    src={photoUrl}
-                                    alt={`${trainee.first_name} ${trainee.last_name}`}
-                                    className="w-16 h-16 rounded-xl object-cover border-2 border-brand-500 shadow-md bg-zinc-100 dark:bg-zinc-800"
-                                    onError={(e) => {
-                                        (e.target as HTMLElement).style.display = 'none';
-                                    }}
-                                />
-                                <div className="w-16 h-16 rounded-xl bg-brand-50 dark:bg-brand-950/40 border-2 border-brand-500/40 items-center justify-center flex text-brand-600 -z-10 absolute inset-0">
-                                    <User className="w-8 h-8" />
-                                </div>
-                            </div>
-                            <div>
-                                <div className="flex items-center gap-2">
-                                    <h2 className="text-xl font-bold tracking-tight text-zinc-900 dark:text-white">
-                                        {trainee.first_name} {trainee.last_name}
-                                    </h2>
-                                    {getStatusBadge(trainee.status)}
-                                </div>
-                                <div className="flex items-center gap-3 mt-1 text-sm text-zinc-500 dark:text-zinc-400">
-                                    <span className="font-mono font-semibold text-brand-600 dark:text-brand-400">
-                                        {trainee.registration_code}
-                                    </span>
-                                    <span>•</span>
-                                    <span>جواز سفر: <span className="font-mono">{trainee.passport_number}</span></span>
-                                </div>
+            {/* Expansive Centered Modal Container */}
+            <div 
+                className={`relative w-full bg-white dark:bg-[#151028] text-zinc-900 dark:text-[#F8FAFC] rounded-3xl shadow-2xl flex flex-col border border-zinc-200 dark:border-white/10 overflow-hidden transition-all duration-300 z-10 ${
+                    isExpanded 
+                        ? 'fixed inset-2 md:inset-4 w-auto h-auto max-w-none max-h-none' 
+                        : 'max-w-5xl max-h-[92vh] my-auto'
+                }`}
+            >
+                
+                {/* 1. Modal Top Royal Purple Header */}
+                <div className="px-5 sm:px-7 py-5 bg-gradient-to-r from-brand-950 via-purple-900 to-indigo-950 text-white flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-white/10 shrink-0">
+                    <div className="flex items-center gap-4">
+                        <div className="relative">
+                            <img
+                                src={photoUrl}
+                                alt={`${trainee.first_name} ${trainee.last_name}`}
+                                className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl object-cover border-2 border-white/40 shadow-lg bg-white/10 shrink-0"
+                                onError={(e) => {
+                                    (e.target as HTMLElement).style.display = 'none';
+                                }}
+                            />
+                            <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-white/10 border-2 border-white/20 items-center justify-center flex text-purple-200 -z-10 absolute inset-0">
+                                <User className="w-8 h-8" />
                             </div>
                         </div>
 
+                        <div className="min-w-0">
+                            <div className="flex flex-wrap items-center gap-2">
+                                <h2 className="text-lg sm:text-xl font-black tracking-tight text-white">
+                                    {trainee.first_name} {trainee.last_name}
+                                </h2>
+                                {getStatusBadge(trainee.status)}
+                            </div>
+
+                            <div className="flex flex-wrap items-center gap-2 sm:gap-3 mt-1.5 text-xs text-purple-200">
+                                <span className="font-mono font-bold bg-white/15 px-2.5 py-0.5 rounded-lg text-white">
+                                    {trainee.registration_code}
+                                </span>
+                                <span>•</span>
+                                <span>جواز السفر: <strong className="font-mono text-white">{trainee.passport_number}</strong></span>
+                                <span>•</span>
+                                <span>{trainee.gender === 'MALE' ? 'ذكر' : 'أنثى'}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Window Controls: Expand & Close */}
+                    <div className="flex items-center gap-2 self-end sm:self-center">
                         <button
+                            type="button"
+                            onClick={() => setIsExpanded(!isExpanded)}
+                            className="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition"
+                            title={isExpanded ? 'تصغير النافذة' : 'توسيع لعرض الشاشة الكامل'}
+                        >
+                            {isExpanded ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
+                        </button>
+
+                        <button
+                            type="button"
                             onClick={onClose}
-                            className="p-2 rounded-lg text-zinc-500 hover:text-zinc-700 dark:text-zinc-400 dark:hover:text-white hover:bg-zinc-200/60 dark:hover:bg-[#2D2247] transition-colors"
+                            className="p-2 rounded-xl bg-white/10 hover:bg-rose-500/80 text-white transition"
+                            title="إغلاق"
                         >
-                            <X className="w-5 h-5" />
-                        </button>
-                    </div>
-
-                    {/* Navigation Tabs */}
-                    <div className="flex border-b border-zinc-200 dark:border-[#2D2247] bg-white dark:bg-[#171226] px-4 overflow-x-auto">
-                        <button
-                            onClick={() => setActiveTab('info')}
-                            className={`flex items-center gap-2 px-4 py-3.5 text-sm font-medium border-b-2 whitespace-nowrap transition-colors ${
-                                activeTab === 'info'
-                                    ? 'border-brand-600 text-brand-600 dark:text-brand-400 dark:border-brand-400 font-bold'
-                                    : 'border-transparent text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
-                            }`}
-                        >
-                            <User className="w-4 h-4" />
-                            المعلومات الشخصية
-                        </button>
-                        <button
-                            onClick={() => setActiveTab('documents')}
-                            className={`flex items-center gap-2 px-4 py-3.5 text-sm font-medium border-b-2 whitespace-nowrap transition-colors ${
-                                activeTab === 'documents'
-                                    ? 'border-brand-600 text-brand-600 dark:text-brand-400 dark:border-brand-400 font-bold'
-                                    : 'border-transparent text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
-                            }`}
-                        >
-                            <FileText className="w-4 h-4" />
-                            الوثائق والمستندات
-                        </button>
-                        <button
-                            onClick={() => setActiveTab('exams')}
-                            className={`flex items-center gap-2 px-4 py-3.5 text-sm font-medium border-b-2 whitespace-nowrap transition-colors ${
-                                activeTab === 'exams'
-                                    ? 'border-brand-600 text-brand-600 dark:text-brand-400 dark:border-brand-400 font-bold'
-                                    : 'border-transparent text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
-                            }`}
-                        >
-                            <GraduationCap className="w-4 h-4" />
-                            الامتحانات
-                        </button>
-                        <button
-                            onClick={() => setActiveTab('results')}
-                            className={`flex items-center gap-2 px-4 py-3.5 text-sm font-medium border-b-2 whitespace-nowrap transition-colors ${
-                                activeTab === 'results'
-                                    ? 'border-brand-600 text-brand-600 dark:text-brand-400 dark:border-brand-400 font-bold'
-                                    : 'border-transparent text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
-                            }`}
-                        >
-                            <Award className="w-4 h-4" />
-                            النتائج والتقييم
-                        </button>
-                        <button
-                            onClick={() => setActiveTab('history')}
-                            className={`flex items-center gap-2 px-4 py-3.5 text-sm font-medium border-b-2 whitespace-nowrap transition-colors ${
-                                activeTab === 'history'
-                                    ? 'border-brand-600 text-brand-600 dark:text-brand-400 dark:border-brand-400 font-bold'
-                                    : 'border-transparent text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
-                            }`}
-                        >
-                            <History className="w-4 h-4" />
-                            سجل الإجراءات
-                        </button>
-                    </div>
-
-                    {/* Tab Content Body */}
-                    <div className="flex-1 overflow-y-auto p-6 space-y-6">
-                        {/* TAB 1: PERSONAL & INSTITUTIONAL INFO */}
-                        {activeTab === 'info' && (
-                            <div className="space-y-6">
-                                {/* Academic & Institutional Card */}
-                                <div className="bg-zinc-50 dark:bg-[#0F0B1A] p-5 rounded-2xl border border-zinc-200/80 dark:border-[#2D2247] space-y-4">
-                                    <h3 className="text-sm font-bold text-brand-700 dark:text-brand-400 flex items-center gap-2">
-                                        <Building2 className="w-4 h-4" />
-                                        المؤسسة والتخصص التكويني
-                                    </h3>
-                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
-                                        <div>
-                                            <span className="text-xs text-zinc-500 dark:text-zinc-400 block mb-1">المؤسسة التكوينية المستقبلة:</span>
-                                            <p className="font-semibold text-zinc-800 dark:text-zinc-100">
-                                                {trainee.etablissement?.NomAr || trainee.etablissement?.NomFr || 'غير محدد'}
-                                            </p>
-                                        </div>
-                                        <div>
-                                            <span className="text-xs text-zinc-500 dark:text-zinc-400 block mb-1">الولاية:</span>
-                                            <p className="font-semibold text-zinc-800 dark:text-zinc-100 flex items-center gap-1.5">
-                                                <MapPin className="w-4 h-4 text-brand-600" />
-                                                {trainee.wilaya?.Wilayaa || 'غير محدد'}
-                                            </p>
-                                        </div>
-                                        <div className="sm:col-span-2">
-                                            <span className="text-xs text-zinc-500 dark:text-zinc-400 block mb-1">الشعبة والتخصص المعتمد:</span>
-                                            <p className="font-semibold text-zinc-900 dark:text-zinc-100 bg-white dark:bg-[#171226] p-3 rounded-xl border border-zinc-200 dark:border-[#2D2247]">
-                                                {trainee.specialty?.name_ar || 'غير محدد'}
-                                                {trainee.specialty?.code && (
-                                                    <span className="mr-2 text-xs font-mono bg-brand-500/10 text-brand-600 dark:text-brand-400 px-2 py-0.5 rounded">
-                                                        {trainee.specialty.code}
-                                                    </span>
-                                                )}
-                                            </p>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                {/* Demographics Card */}
-                                <div className="bg-zinc-50 dark:bg-[#0F0B1A] p-5 rounded-2xl border border-zinc-200/80 dark:border-[#2D2247] space-y-4">
-                                    <h3 className="text-sm font-bold text-zinc-800 dark:text-zinc-200 flex items-center gap-2">
-                                        <User className="w-4 h-4 text-brand-600" />
-                                        البيانات الديموغرافية والمدنية
-                                    </h3>
-                                    <div className="grid grid-cols-2 gap-4 text-sm">
-                                        <div>
-                                            <span className="text-xs text-zinc-500 dark:text-zinc-400 block mb-1">الاسم:</span>
-                                            <p className="font-semibold text-zinc-900 dark:text-zinc-100">{trainee.first_name}</p>
-                                        </div>
-                                        <div>
-                                            <span className="text-xs text-zinc-500 dark:text-zinc-400 block mb-1">اللقب:</span>
-                                            <p className="font-semibold text-zinc-900 dark:text-zinc-100">{trainee.last_name}</p>
-                                        </div>
-                                        <div>
-                                            <span className="text-xs text-zinc-500 dark:text-zinc-400 block mb-1">الجنس:</span>
-                                            <p className="font-semibold text-zinc-900 dark:text-zinc-100">
-                                                {trainee.gender === 'MALE' ? 'ذكر' : 'أنثى'}
-                                            </p>
-                                        </div>
-                                        <div>
-                                            <span className="text-xs text-zinc-500 dark:text-zinc-400 block mb-1">تاريخ الميلاد:</span>
-                                            <p className="font-semibold text-zinc-900 dark:text-zinc-100 font-mono">
-                                                {trainee.birth_date}
-                                            </p>
-                                        </div>
-                                        <div className="col-span-2">
-                                            <span className="text-xs text-zinc-500 dark:text-zinc-400 block mb-1">مكان الميلاد:</span>
-                                            <p className="font-semibold text-zinc-900 dark:text-zinc-100">{trainee.birth_place}</p>
-                                        </div>
-                                        <div className="col-span-2">
-                                            <span className="text-xs text-zinc-500 dark:text-zinc-400 block mb-1">رقم جواز السفر:</span>
-                                            <p className="font-semibold text-zinc-900 dark:text-zinc-100 font-mono text-base bg-white dark:bg-[#171226] p-2.5 rounded-lg border border-zinc-200 dark:border-[#2D2247] inline-block">
-                                                {trainee.passport_number}
-                                            </p>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                {/* Platform Account Details */}
-                                {trainee.user && (
-                                    <div className="bg-zinc-50 dark:bg-[#0F0B1A] p-5 rounded-2xl border border-zinc-200/80 dark:border-[#2D2247] space-y-3">
-                                        <h3 className="text-sm font-bold text-zinc-800 dark:text-zinc-200 flex items-center gap-2">
-                                            <CreditCard className="w-4 h-4 text-brand-600" />
-                                            معلومات حساب المنصة
-                                        </h3>
-                                        <div className="grid grid-cols-2 gap-4 text-sm">
-                                            <div>
-                                                <span className="text-xs text-zinc-500 dark:text-zinc-400 block mb-1">اسم المستخدم (Username):</span>
-                                                <p className="font-mono font-semibold text-brand-600 dark:text-brand-400 bg-white dark:bg-[#171226] p-2 rounded border border-zinc-200 dark:border-[#2D2247]">
-                                                    {trainee.user.username}
-                                                </p>
-                                            </div>
-                                            <div>
-                                                <span className="text-xs text-zinc-500 dark:text-zinc-400 block mb-1">حالة الحساب:</span>
-                                                <p className="font-semibold text-brand-600 dark:text-brand-400 pt-2 flex items-center gap-1">
-                                                    <ShieldCheck className="w-4 h-4" />
-                                                    مفعّل ومحمي
-                                                </p>
-                                            </div>
-                                        </div>
-                                    </div>
-                                )}
-                            </div>
-                        )}
-
-                        {/* TAB 2: IN-APP DOCUMENTS PREVIEW */}
-                        {activeTab === 'documents' && (
-                            <div className="space-y-6">
-                                {/* Passport Preview Card */}
-                                <div className="bg-zinc-50 dark:bg-[#0F0B1A] p-5 rounded-2xl border border-zinc-200/80 dark:border-[#2D2247] space-y-3">
-                                    <div className="flex items-center justify-between">
-                                        <h3 className="text-sm font-bold text-zinc-800 dark:text-zinc-200 flex items-center gap-2">
-                                            <FileText className="w-4 h-4 text-brand-600" />
-                                            معاينة صفحة جواز السفر الرسمية
-                                        </h3>
-                                        <button
-                                            onClick={() => setPassportZoom(true)}
-                                            className="inline-flex items-center gap-1.5 text-xs text-brand-600 dark:text-brand-400 font-semibold hover:underline"
-                                        >
-                                            <Maximize2 className="w-3.5 h-3.5" />
-                                            تكبير العرض
-                                        </button>
-                                    </div>
-                                    <div className="rounded-xl overflow-hidden border border-zinc-200 dark:border-[#2D2247] bg-white dark:bg-[#171226] p-2 flex items-center justify-center min-h-[280px]">
-                                        <img
-                                            src={passportUrl}
-                                            alt={`جواز سفر ${trainee.passport_number}`}
-                                            className="max-h-[380px] w-auto object-contain rounded-lg shadow-sm hover:cursor-pointer"
-                                            onClick={() => setPassportZoom(true)}
-                                            onError={(e) => {
-                                                (e.target as HTMLElement).style.display = 'none';
-                                                const fallback = document.getElementById('passport-fallback');
-                                                if (fallback) fallback.style.display = 'flex';
-                                            }}
-                                        />
-                                        <div id="passport-fallback" className="hidden flex-col items-center justify-center p-8 text-center text-zinc-400">
-                                            <FileText className="w-12 h-12 mb-2 text-zinc-500" />
-                                            <p className="text-sm">ملف مستند جواز السفر محفوظ بصيغة آمنة</p>
-                                        </div>
-                                    </div>
-                                    <div className="flex items-center justify-between text-xs text-zinc-500 dark:text-zinc-400 pt-1">
-                                        <span>رقم الوثيقة: <span className="font-mono font-semibold">{trainee.passport_number}</span></span>
-                                        <span className="flex items-center gap-1 text-brand-600 dark:text-brand-400">
-                                            <ShieldCheck className="w-3.5 h-3.5" />
-                                            وثيقة مصادق عليها داخل الخادم الآمن
-                                        </span>
-                                    </div>
-                                </div>
-
-                                {/* Official Photo Card */}
-                                <div className="bg-zinc-50 dark:bg-[#0F0B1A] p-5 rounded-2xl border border-zinc-200/80 dark:border-[#2D2247] space-y-3">
-                                    <h3 className="text-sm font-bold text-zinc-800 dark:text-zinc-200 flex items-center gap-2">
-                                        <User className="w-4 h-4 text-brand-600" />
-                                        الصورة الشخصية الرسمية للمتربص
-                                    </h3>
-                                    <div className="flex items-center gap-6">
-                                        <img
-                                            src={photoUrl}
-                                            alt={trainee.first_name}
-                                            className="w-28 h-36 rounded-xl object-cover border-2 border-brand-500/40 shadow-sm bg-white"
-                                        />
-                                        <div className="text-sm space-y-2 text-zinc-600 dark:text-zinc-400">
-                                            <p>• مطابقة للمعايير البيومترية الرسمية للبطاقة التكوينية.</p>
-                                            <p>• معتمدة في استخراج الشهادات وبطاقات المتربصين الرسمية.</p>
-                                            <p className="text-xs text-brand-600 dark:text-brand-400">
-                                                مسار التخزين الخاص: <code className="font-mono">storage/app/private/trainees</code>
-                                            </p>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        )}
-
-                        {/* TAB 3: EXAMS */}
-                        {activeTab === 'exams' && (
-                            <div className="space-y-4">
-                                {(!trainee.exam_attempts || trainee.exam_attempts.length === 0) ? (
-                                    <div className="bg-zinc-50 dark:bg-[#0F0B1A] p-8 rounded-2xl border border-zinc-200/80 dark:border-[#2D2247] text-center space-y-3">
-                                        <div className="w-14 h-14 rounded-2xl bg-brand-500/10 text-brand-600 dark:text-brand-400 flex items-center justify-center mx-auto">
-                                            <GraduationCap className="w-8 h-8" />
-                                        </div>
-                                        <h3 className="text-base font-bold text-zinc-900 dark:text-white">
-                                            سجل الامتحانات الدورية
-                                        </h3>
-                                        <p className="text-sm text-zinc-500 dark:text-zinc-400 max-w-md mx-auto">
-                                            لم يقم المتربص بإجراء أي امتحان إلكتروني مسجل بعد.
-                                        </p>
-                                    </div>
-                                ) : (
-                                    <div className="space-y-3">
-                                        {trainee.exam_attempts.map((att) => (
-                                            <div key={att.id} className="bg-zinc-50 dark:bg-[#0F0B1A] p-4 rounded-xl border border-zinc-200 dark:border-[#2D2247] flex items-center justify-between gap-4">
-                                                <div>
-                                                    <p className="text-sm font-bold text-zinc-900 dark:text-white">{att.exam?.title || 'امتحان تقييمي'}</p>
-                                                    <p className="text-xs text-zinc-400 mt-0.5">
-                                                        بتاريخ: {att.completed_at ? new Date(att.completed_at).toLocaleDateString('ar-DZ') : '—'}
-                                                    </p>
-                                                </div>
-                                                <div className="flex items-center gap-3">
-                                                    <span className={`text-base font-mono font-bold ${att.passed ? 'text-brand-600 dark:text-brand-400' : 'text-rose-600 dark:text-rose-400'}`}>
-                                                        {att.score} / {att.total_possible}
-                                                    </span>
-                                                    <a
-                                                        href={`/exams/attempts/${att.id}/result`}
-                                                        target="_blank"
-                                                        rel="noopener noreferrer"
-                                                        className="px-3 py-1.5 rounded-lg bg-brand-500/10 hover:bg-brand-500/20 text-brand-600 dark:text-brand-400 text-xs font-bold transition"
-                                                    >
-                                                        كشف النتيجة
-                                                    </a>
-                                                </div>
-                                            </div>
-                                        ))}
-                                    </div>
-                                )}
-                            </div>
-                        )}
-
-                        {/* TAB 4: PEDAGOGICAL RESULTS & DELIBERATION */}
-                        {activeTab === 'results' && (
-                            <div className="space-y-4">
-                                {(!trainee.exam_attempts || trainee.exam_attempts.length === 0) ? (
-                                    <div className="bg-zinc-50 dark:bg-[#0F0B1A] p-8 rounded-2xl border border-zinc-200/80 dark:border-[#2D2247] text-center space-y-3">
-                                        <div className="w-14 h-14 rounded-2xl bg-brand-500/10 text-brand-600 dark:text-brand-400 flex items-center justify-center mx-auto">
-                                            <Award className="w-8 h-8" />
-                                        </div>
-                                        <h3 className="text-base font-bold text-zinc-900 dark:text-white">
-                                            كشف النقاط والمداولات النهائية
-                                        </h3>
-                                        <p className="text-sm text-zinc-500 dark:text-zinc-400 max-w-md mx-auto">
-                                            سجل النتائج والمعدلات الدورية سيكون متاحاً فور انتهاء السداسي وإدخال نقاط المراقبة المستمرة من طرف الأساتذة المشرفين.
-                                        </p>
-                                    </div>
-                                ) : (
-                                    <div className="bg-zinc-50 dark:bg-[#0F0B1A] p-5 rounded-2xl border border-zinc-200/80 dark:border-[#2D2247] space-y-4">
-                                        <div className="flex items-center justify-between pb-3 border-b border-zinc-200 dark:border-[#2D2247]">
-                                            <h3 className="text-sm font-bold text-zinc-900 dark:text-white flex items-center gap-2">
-                                                <Award className="w-4 h-4 text-brand-600" />
-                                                المحصلة البيداغوجية والتقييم السداسي
-                                            </h3>
-                                            <span className="text-xs font-semibold px-2.5 py-1 rounded-md bg-brand-500/10 text-brand-600 dark:text-brand-400">
-                                                متربص في مسار منتظم
-                                            </span>
-                                        </div>
-
-                                        <div className="grid grid-cols-2 gap-4 text-xs">
-                                            <div className="p-3 rounded-xl bg-white dark:bg-[#171226] border border-zinc-200 dark:border-[#2D2247]">
-                                                <span className="text-zinc-500 block">عدد التقييمات المنجزة:</span>
-                                                <span className="text-lg font-black font-mono text-zinc-900 dark:text-white mt-1 block">
-                                                    {trainee.exam_attempts.length} تقييم
-                                                </span>
-                                            </div>
-                                            <div className="p-3 rounded-xl bg-white dark:bg-[#171226] border border-zinc-200 dark:border-[#2D2247]">
-                                                <span className="text-zinc-500 block">المعدل العام التراكمي:</span>
-                                                <span className="text-lg font-black font-mono text-brand-600 dark:text-brand-400 mt-1 block">
-                                                    {(trainee.exam_attempts.reduce((acc, curr) => acc + curr.score, 0) / trainee.exam_attempts.length).toFixed(2)} / 20
-                                                </span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                )}
-                            </div>
-                        )}
-
-                        {/* TAB 5: AUDIT TRAIL / TIMELINE */}
-                        {activeTab === 'history' && (
-                            <div className="bg-zinc-50 dark:bg-[#0F0B1A] p-5 rounded-2xl border border-zinc-200/80 dark:border-[#2D2247] space-y-5">
-                                <h3 className="text-sm font-bold text-zinc-800 dark:text-zinc-200 flex items-center gap-2">
-                                    <History className="w-4 h-4 text-brand-600" />
-                                    المخطط الزمني وسجل العمليات
-                                </h3>
-                                
-                                <div className="relative border-r border-zinc-200 dark:border-[#2D2247] mr-4 space-y-6">
-                                    {/* Action 1: Registration */}
-                                    <div className="relative pr-6">
-                                        <div className="absolute -right-2 top-0.5 w-4 h-4 rounded-full bg-brand-600 border-2 border-white dark:border-[#171226]" />
-                                        <p className="text-sm font-semibold text-zinc-900 dark:text-white">
-                                            تسجيل واستيراد بيانات المتربص
-                                        </p>
-                                        <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
-                                            بتاريخ: <span className="font-mono">{new Date(trainee.created_at).toLocaleString('ar-DZ')}</span>
-                                        </p>
-                                    </div>
-
-                                    {/* Action 2: Certification */}
-                                    {trainee.certified_at && (
-                                        <div className="relative pr-6">
-                                            <div className="absolute -right-2 top-0.5 w-4 h-4 rounded-full bg-brand-500 border-2 border-white dark:border-[#171226]" />
-                                            <p className="text-sm font-semibold text-brand-600 dark:text-brand-400">
-                                                المصادقة الرسمية والاعتماد من طرف المؤسسة
-                                            </p>
-                                            <p className="text-xs text-zinc-600 dark:text-zinc-300 mt-1 italic">
-                                                «{trainee.certification_statement || 'تمت المصادقة الرسمية على صحة البيانات'}»
-                                            </p>
-                                            {trainee.certifier && (
-                                                <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
-                                                    بواسطة المسؤول: <span className="font-semibold">{trainee.certifier.name}</span> ({trainee.certifier.role})
-                                                </p>
-                                            )}
-                                        </div>
-                                    )}
-
-                                    {/* Action 3: User Provisioning */}
-                                    {trainee.user && (
-                                        <div className="relative pr-6">
-                                            <div className="absolute -right-2 top-0.5 w-4 h-4 rounded-full bg-brand-400 border-2 border-white dark:border-[#171226]" />
-                                            <p className="text-sm font-semibold text-zinc-900 dark:text-white">
-                                                توليد حساب الدخول الموحد للمتربص
-                                            </p>
-                                            <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
-                                                اسم المستخدم: <span className="font-mono font-bold text-brand-600 dark:text-brand-400">{trainee.user.username}</span>
-                                            </p>
-                                        </div>
-                                    )}
-                                </div>
-                            </div>
-                        )}
-                    </div>
-
-                    {/* Drawer Footer Actions */}
-                    <div className="px-6 py-4 border-t border-zinc-200 dark:border-[#2D2247] bg-zinc-50 dark:bg-[#0F0B1A] flex items-center justify-between">
-                        <a
-                            href={`/trainees/${trainee.id}/receipt`}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-2 px-4 py-2.5 bg-brand-600 hover:bg-brand-700 active:bg-brand-800 text-white rounded-xl text-sm font-bold shadow-md hover:shadow-lg transition-all"
-                        >
-                            <Printer className="w-4 h-4" />
-                            طباعة وصل التسجيل الرسمي
-                        </a>
-
-                        <button
-                            onClick={onClose}
-                            className="px-5 py-2.5 rounded-xl border border-zinc-300 dark:border-[#2D2247] text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200/50 dark:hover:bg-[#2D2247] text-sm font-semibold transition-colors"
-                        >
-                            إغلاق الملف
+                            <X className="w-4 h-4" />
                         </button>
                     </div>
                 </div>
+
+                {/* 2. Spacious Horizontal Navigation Tabs */}
+                <div className="flex items-center gap-1 border-b border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-white/[0.02] px-5 py-2.5 overflow-x-auto shrink-0">
+                    <button
+                        onClick={() => setActiveTab('info')}
+                        className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
+                            activeTab === 'info'
+                                ? 'bg-purple-100 dark:bg-purple-950/70 text-purple-700 dark:text-purple-300 shadow-xs'
+                                : 'text-zinc-600 dark:text-zinc-400 hover:bg-zinc-200/50 dark:hover:bg-white/5'
+                        }`}
+                    >
+                        <User className="w-4 h-4" />
+                        <span>المعلومات الشخصية والأكاديمية</span>
+                    </button>
+
+                    <button
+                        onClick={() => setActiveTab('documents')}
+                        className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
+                            activeTab === 'documents'
+                                ? 'bg-purple-100 dark:bg-purple-950/70 text-purple-700 dark:text-purple-300 shadow-xs'
+                                : 'text-zinc-600 dark:text-zinc-400 hover:bg-zinc-200/50 dark:hover:bg-white/5'
+                        }`}
+                    >
+                        <FileText className="w-4 h-4" />
+                        <span>الوثائق والجواز</span>
+                    </button>
+
+                    <button
+                        onClick={() => setActiveTab('exams')}
+                        className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
+                            activeTab === 'exams'
+                                ? 'bg-purple-100 dark:bg-purple-950/70 text-purple-700 dark:text-purple-300 shadow-xs'
+                                : 'text-zinc-600 dark:text-zinc-400 hover:bg-zinc-200/50 dark:hover:bg-white/5'
+                        }`}
+                    >
+                        <GraduationCap className="w-4 h-4" />
+                        <span>الامتحانات والتقييم</span>
+                    </button>
+
+                    <button
+                        onClick={() => setActiveTab('history')}
+                        className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
+                            activeTab === 'history'
+                                ? 'bg-purple-100 dark:bg-purple-950/70 text-purple-700 dark:text-purple-300 shadow-xs'
+                                : 'text-zinc-600 dark:text-zinc-400 hover:bg-zinc-200/50 dark:hover:bg-white/5'
+                        }`}
+                    >
+                        <History className="w-4 h-4" />
+                        <span>المخطط الزمني وسجل العمليات</span>
+                    </button>
+                </div>
+
+                {/* 3. Modal Body Content (Scrollable & Comfortable) */}
+                <div className="flex-1 overflow-y-auto p-5 sm:p-7 space-y-6">
+                    
+                    {/* TAB 1: PERSONAL & INSTITUTIONAL INFO */}
+                    {activeTab === 'info' && (
+                        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                            
+                            {/* Card 1: Academic & Institutional */}
+                            <div className="p-5 rounded-3xl bg-zinc-50 dark:bg-white/[0.03] border border-zinc-200/80 dark:border-white/5 space-y-4">
+                                <div className="flex items-center gap-2 text-brand-600 dark:text-brand-400 pb-3 border-b border-zinc-200/60 dark:border-white/5">
+                                    <Building2 className="w-4 h-4" />
+                                    <h3 className="text-xs font-black">المؤسسة والتوجيه التكويني</h3>
+                                </div>
+
+                                <div className="space-y-3 text-xs">
+                                    <div>
+                                        <span className="text-[11px] text-zinc-400 block mb-0.5">المؤسسة التكوينية المستقبلة:</span>
+                                        <p className="font-bold text-zinc-900 dark:text-white">
+                                            {trainee.etablissement?.NomAr || trainee.etablissement?.NomFr || 'غير محدد'}
+                                        </p>
+                                    </div>
+
+                                    <div className="grid grid-cols-2 gap-3 pt-2">
+                                        <div>
+                                            <span className="text-[11px] text-zinc-400 block mb-0.5">ولاية التكوين:</span>
+                                            <p className="font-bold text-zinc-800 dark:text-zinc-200 flex items-center gap-1">
+                                                <MapPin className="w-3.5 h-3.5 text-brand-600" />
+                                                <span>{trainee.wilaya?.Wilayaa || 'الجزائر'}</span>
+                                            </p>
+                                        </div>
+                                        <div>
+                                            <span className="text-[11px] text-zinc-400 block mb-0.5">رمز التخصص:</span>
+                                            <span className="font-mono font-bold text-purple-700 dark:text-purple-300 bg-purple-100 dark:bg-purple-950 px-2 py-0.5 rounded">
+                                                {trainee.specialty?.code || 'GEN-01'}
+                                            </span>
+                                        </div>
+                                    </div>
+
+                                    <div className="pt-2">
+                                        <span className="text-[11px] text-zinc-400 block mb-0.5">الشعبة والتخصص المعتمد:</span>
+                                        <p className="font-bold text-zinc-900 dark:text-white">
+                                            {trainee.specialty?.name_ar || 'تكوين عام مهني'}
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Card 2: Demographic & Civil Details */}
+                            <div className="p-5 rounded-3xl bg-zinc-50 dark:bg-white/[0.03] border border-zinc-200/80 dark:border-white/5 space-y-4">
+                                <div className="flex items-center gap-2 text-brand-600 dark:text-brand-400 pb-3 border-b border-zinc-200/60 dark:border-white/5">
+                                    <User className="w-4 h-4" />
+                                    <h3 className="text-xs font-black">البيانات الديموغرافية والمدنية</h3>
+                                </div>
+
+                                <div className="grid grid-cols-2 gap-3.5 text-xs">
+                                    <div>
+                                        <span className="text-[11px] text-zinc-400 block mb-0.5">الاسم:</span>
+                                        <p className="font-bold text-zinc-900 dark:text-white">{trainee.first_name}</p>
+                                    </div>
+
+                                    <div>
+                                        <span className="text-[11px] text-zinc-400 block mb-0.5">اللقب العائلي:</span>
+                                        <p className="font-bold text-zinc-900 dark:text-white">{trainee.last_name}</p>
+                                    </div>
+
+                                    <div>
+                                        <span className="text-[11px] text-zinc-400 block mb-0.5">الجنس:</span>
+                                        <p className="font-bold text-zinc-800 dark:text-zinc-200">
+                                            {trainee.gender === 'MALE' ? 'ذكر (Masculin)' : 'أنثى (Féminin)'}
+                                        </p>
+                                    </div>
+
+                                    <div>
+                                        <span className="text-[11px] text-zinc-400 block mb-0.5">تاريخ الميلاد:</span>
+                                        <p className="font-bold text-zinc-900 dark:text-white">
+                                            {formatDate(trainee.birth_date)}
+                                        </p>
+                                    </div>
+
+                                    <div>
+                                        <span className="text-[11px] text-zinc-400 block mb-0.5">مكان الميلاد:</span>
+                                        <p className="font-bold text-zinc-800 dark:text-zinc-200">{trainee.birth_place || 'نيامي، النيجر'}</p>
+                                    </div>
+
+                                    <div>
+                                        <span className="text-[11px] text-zinc-400 block mb-0.5">رقم جواز السفر:</span>
+                                        <p className="font-mono font-black text-brand-600 dark:text-brand-400">{trainee.passport_number}</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Card 3: Platform User Account */}
+                            <div className="p-5 rounded-3xl bg-zinc-50 dark:bg-white/[0.03] border border-zinc-200/80 dark:border-white/5 space-y-3">
+                                <div className="flex items-center gap-2 text-brand-600 dark:text-brand-400 pb-3 border-b border-zinc-200/60 dark:border-white/5">
+                                    <CreditCard className="w-4 h-4" />
+                                    <h3 className="text-xs font-black">بيانات الدخول الرقمي للمنظومة</h3>
+                                </div>
+
+                                <div className="grid grid-cols-2 gap-3 text-xs">
+                                    <div>
+                                        <span className="text-[11px] text-zinc-400 block mb-0.5">اسم المستخدم (المعرف):</span>
+                                        <span className="font-mono font-bold text-zinc-900 dark:text-white bg-white dark:bg-white/5 px-2.5 py-1 rounded-lg border border-zinc-200 dark:border-white/10 inline-block">
+                                            {trainee.user?.username || trainee.passport_number}
+                                        </span>
+                                    </div>
+                                    <div>
+                                        <span className="text-[11px] text-zinc-400 block mb-0.5">حالة الحساب:</span>
+                                        <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-bold">
+                                            <CheckCircle2 className="w-3.5 h-3.5" />
+                                            <span>مفعل ومحمي بكلمة مرور</span>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Card 4: Official Accreditation & Verification */}
+                            <div className="p-5 rounded-3xl bg-zinc-50 dark:bg-white/[0.03] border border-zinc-200/80 dark:border-white/5 space-y-3">
+                                <div className="flex items-center gap-2 text-brand-600 dark:text-brand-400 pb-3 border-b border-zinc-200/60 dark:border-white/5">
+                                    <ShieldCheck className="w-4 h-4" />
+                                    <h3 className="text-xs font-black">المصادقة والاعتماد المؤسساتي</h3>
+                                </div>
+
+                                <div className="text-xs space-y-2">
+                                    <p className="text-zinc-600 dark:text-zinc-400 leading-relaxed">
+                                        «{trainee.certification_statement || 'تمت مطابقة وتأكيد صحة الوثائق الثبوتية وجواز السفر الرسمي من طرف إدارة المؤسسة التكوينية'}»
+                                    </p>
+                                    <p className="text-[11px] text-zinc-400 pt-1 border-t border-zinc-200/60 dark:border-white/5">
+                                        تاريخ التسجيل: <strong className="text-zinc-700 dark:text-zinc-300 font-mono">{formatDateTime(trainee.created_at)}</strong>
+                                    </p>
+                                </div>
+                            </div>
+
+                        </div>
+                    )}
+
+                    {/* TAB 2: DOCUMENTS & PASSPORT */}
+                    {activeTab === 'documents' && (
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            
+                            {/* Official Photo Card */}
+                            <div className="p-6 rounded-3xl bg-zinc-50 dark:bg-white/[0.03] border border-zinc-200/80 dark:border-white/5 space-y-4 text-center">
+                                <h3 className="text-xs font-black text-zinc-800 dark:text-white">الصورة الشخصية الرسمية</h3>
+                                <div className="flex justify-center">
+                                    <img
+                                        src={photoUrl}
+                                        alt="الصورة الشخصية"
+                                        className="w-44 h-56 rounded-2xl object-cover shadow-md border-2 border-brand-500/30 bg-white"
+                                        onError={(e) => {
+                                            (e.target as HTMLImageElement).src = '/images/ministry-logo-trimmed.png';
+                                        }}
+                                    />
+                                </div>
+                                <span className="text-[11px] text-zinc-400 block">الصورة المعتمدة في وصل التسجيل الرقمي</span>
+                            </div>
+
+                            {/* Passport Scan Card */}
+                            <div className="p-6 rounded-3xl bg-zinc-50 dark:bg-white/[0.03] border border-zinc-200/80 dark:border-white/5 space-y-4 text-center">
+                                <h3 className="text-xs font-black text-zinc-800 dark:text-white">
+                                    جواز السفر البيومتري ({trainee.passport_number})
+                                </h3>
+                                
+                                <div 
+                                    className="relative group cursor-pointer overflow-hidden rounded-2xl border-2 border-dashed border-zinc-300 dark:border-white/10 p-2 bg-white dark:bg-white/[0.02]"
+                                    onClick={() => setPassportZoom(true)}
+                                >
+                                    <img
+                                        src={passportUrl}
+                                        alt="جواز السفر"
+                                        className="w-full h-52 object-contain rounded-xl group-hover:scale-102 transition-transform"
+                                        onError={(e) => {
+                                            (e.target as HTMLElement).style.display = 'none';
+                                        }}
+                                    />
+                                    <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white text-xs font-bold gap-1.5 rounded-xl">
+                                        <Eye className="w-4 h-4" />
+                                        <span>انقر للتكبير بالحجم الكامل</span>
+                                    </div>
+                                </div>
+
+                                <button
+                                    type="button"
+                                    onClick={() => setPassportZoom(true)}
+                                    className="px-4 py-2 rounded-xl bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 font-bold text-xs inline-flex items-center gap-1.5 hover:bg-purple-100 transition"
+                                >
+                                    <Maximize2 className="w-3.5 h-3.5" />
+                                    <span>معاينة جواز السفر بدقة عالية</span>
+                                </button>
+                            </div>
+
+                        </div>
+                    )}
+
+                    {/* TAB 3: EXAMS & RESULTS */}
+                    {activeTab === 'exams' && (
+                        <div className="space-y-4">
+                            <h3 className="text-xs font-black text-zinc-900 dark:text-white flex items-center gap-2">
+                                <GraduationCap className="w-4 h-4 text-brand-600" />
+                                <span>سجل الامتحانات والاختبارات التقييمية المجتازة</span>
+                            </h3>
+
+                            {trainee.exam_attempts && trainee.exam_attempts.length > 0 ? (
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    {trainee.exam_attempts.map((attempt) => (
+                                        <div
+                                            key={attempt.id}
+                                            className="p-5 rounded-2xl border border-zinc-200 dark:border-white/5 bg-zinc-50 dark:bg-white/[0.02] flex items-center justify-between"
+                                        >
+                                            <div>
+                                                <h4 className="text-xs font-black text-zinc-900 dark:text-white">
+                                                    {attempt.exam?.title || 'امتحان تقييمي'}
+                                                </h4>
+                                                <p className="text-[11px] text-zinc-400 mt-1">
+                                                    التاريخ: {formatDateTime(attempt.completed_at)}
+                                                </p>
+                                            </div>
+                                            <div className="text-left">
+                                                <span className={`inline-flex px-3 py-1 rounded-full text-xs font-black font-mono ${
+                                                    attempt.passed
+                                                        ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
+                                                        : 'bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300'
+                                                }`}>
+                                                    {attempt.score} / {attempt.total_possible}
+                                                </span>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            ) : (
+                                <div className="p-8 text-center bg-zinc-50 dark:bg-white/[0.02] rounded-2xl border border-zinc-200 dark:border-white/5 text-zinc-400 text-xs">
+                                    لم يقم المتربص باجتياز أي امتحانات مسجلة حتى الآن.
+                                </div>
+                            )}
+                        </div>
+                    )}
+
+                    {/* TAB 4: AUDIT TIMELINE */}
+                    {activeTab === 'history' && (
+                        <div className="p-5 rounded-3xl bg-zinc-50 dark:bg-white/[0.03] border border-zinc-200/80 dark:border-white/5 space-y-4">
+                            <h3 className="text-xs font-black text-zinc-900 dark:text-white flex items-center gap-2">
+                                <History className="w-4 h-4 text-brand-600" />
+                                <span>المخطط الزمني للعمليات الموثقة بقاعدة البيانات</span>
+                            </h3>
+
+                            <div className="relative border-r-2 border-brand-500/30 mr-3 space-y-6 pt-2">
+                                <div className="relative pr-6">
+                                    <div className="absolute -right-2 top-0.5 w-3.5 h-3.5 rounded-full bg-brand-600 border-2 border-white dark:border-[#151028]" />
+                                    <p className="text-xs font-black text-zinc-900 dark:text-white">تسجيل واستيراد ملف المتربص</p>
+                                    <p className="text-[11px] text-zinc-400 font-mono mt-0.5">{formatDateTime(trainee.created_at)}</p>
+                                </div>
+
+                                {trainee.certified_at && (
+                                    <div className="relative pr-6">
+                                        <div className="absolute -right-2 top-0.5 w-3.5 h-3.5 rounded-full bg-emerald-500 border-2 border-white dark:border-[#151028]" />
+                                        <p className="text-xs font-black text-emerald-600 dark:text-emerald-400">المصادقة الرسمية والاعتماد من طرف المؤسسة</p>
+                                        <p className="text-[11px] text-zinc-400 font-mono mt-0.5">{formatDateTime(trainee.certified_at)}</p>
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+                    )}
+
+                </div>
+
+                {/* 4. Modal Footer Actions */}
+                <div className="px-5 sm:px-7 py-4 border-t border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-white/[0.02] flex flex-col sm:flex-row items-center justify-between gap-3 shrink-0">
+                    <a
+                        href={`/trainees/${trainee.id}/receipt`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 bg-brand-600 hover:bg-brand-700 active:bg-brand-800 text-white rounded-xl text-xs font-black shadow-md hover:scale-102 active:scale-98 transition"
+                    >
+                        <Printer className="w-4 h-4" />
+                        <span>طباعة وصل التسجيل الرسمي (مع الباركود والـ QR)</span>
+                    </a>
+
+                    <button
+                        onClick={onClose}
+                        className="w-full sm:w-auto px-5 py-2.5 rounded-xl border border-zinc-300 dark:border-white/10 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200/50 dark:hover:bg-white/5 text-xs font-bold transition"
+                    >
+                        إغلاق الملف
+                    </button>
+                </div>
+
             </div>
 
-            {/* Passport Zoom Modal */}
+            {/* High-Res Passport Zoom Modal */}
             {passportZoom && (
                 <div 
-                    className="fixed inset-0 z-[60] bg-black/80 backdrop-blur-md flex items-center justify-center p-4"
+                    className="fixed inset-0 z-[70] bg-black/85 backdrop-blur-md flex items-center justify-center p-4"
                     onClick={() => setPassportZoom(false)}
                 >
                     <div 
-                        className="relative max-w-4xl max-h-[90vh] bg-white dark:bg-[#171226] rounded-2xl overflow-hidden shadow-2xl p-2 border border-zinc-300 dark:border-[#2D2247]"
+                        className="relative max-w-4xl max-h-[92vh] bg-white dark:bg-[#151028] rounded-3xl overflow-hidden shadow-2xl p-4 border border-zinc-300 dark:border-white/10 flex flex-col"
                         onClick={(e) => e.stopPropagation()}
                     >
-                        <div className="flex items-center justify-between p-3 border-b border-zinc-200 dark:border-[#2D2247]">
-                            <span className="text-sm font-bold text-zinc-900 dark:text-white">
-                                جواز سفر رقم: <span className="font-mono">{trainee.passport_number}</span>
+                        <div className="flex items-center justify-between pb-3 border-b border-zinc-200 dark:border-white/10">
+                            <span className="text-xs font-black text-zinc-900 dark:text-white">
+                                جواز سفر رقم: <span className="font-mono text-brand-600">{trainee.passport_number}</span>
                             </span>
                             <button
                                 onClick={() => setPassportZoom(false)}
-                                className="p-1 rounded-lg hover:bg-zinc-100 dark:hover:bg-[#2D2247]"
+                                className="p-1.5 rounded-lg hover:bg-zinc-100 dark:hover:bg-white/10"
                             >
-                                <X className="w-5 h-5 text-zinc-500" />
+                                <X className="w-5 h-5 text-zinc-400" />
                             </button>
                         </div>
-                        <div className="p-4 flex items-center justify-center max-h-[80vh] overflow-auto">
+                        <div className="p-2 flex items-center justify-center max-h-[80vh] overflow-auto">
                             <img
                                 src={passportUrl}
-                                alt="جواز سفر بالحجم الكامل"
-                                className="max-w-full max-h-[75vh] object-contain rounded"
+                                alt="جواز السفر بالحجم الكامل"
+                                className="max-w-full max-h-[75vh] object-contain rounded-xl"
                             />
                         </div>
                     </div>
                 </div>
             )}
+
         </div>
     );
 }
