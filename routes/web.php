@@ -8,6 +8,8 @@ use App\Http\Controllers\Ministry\MinistryDashboardController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Trainee\TraineeDashboardController;
 use App\Http\Controllers\TraineeController;
+use App\Http\Controllers\ExamController;
+use App\Http\Controllers\AnalyticsController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -47,6 +49,15 @@ Route::middleware(['auth', 'must.change.password'])->group(function () {
     // Dynamic Wilaya -> Etablissements helper API
     Route::get('/api/wilayas/{wilaya}/etablissements', [TraineeController::class, 'getEtablissementsByWilaya'])
         ->name('api.wilayas.etablissements');
+
+    // Online Examination Routes
+    Route::get('/exams', [ExamController::class, 'index'])->name('exams.index');
+    Route::get('/exams/{exam}/take', [ExamController::class, 'take'])->name('exams.take');
+    Route::post('/exams/{exam}/submit', [ExamController::class, 'submit'])->name('exams.submit');
+    Route::get('/exams/attempts/{attempt}/result', [ExamController::class, 'result'])->name('exams.result');
+
+    // Analytics & Central Reports
+    Route::get('/analytics', [AnalyticsController::class, 'index'])->name('analytics.index');
 });
 
 // 1. Super Admin Area

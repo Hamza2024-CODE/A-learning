@@ -5,7 +5,7 @@ import ResponsiveNavLink from '@/Components/ResponsiveNavLink';
 import InstitutionalLogo from '@/Components/InstitutionalLogo';
 import { Link, usePage } from '@inertiajs/react';
 import { PageProps } from '@/Types';
-import { LayoutDashboard, LogOut, User, ChevronDown, Users, UserPlus } from 'lucide-react';
+import { LayoutDashboard, LogOut, User, ChevronDown, Users, UserPlus, GraduationCap, BarChart3 } from 'lucide-react';
 
 export default function AuthenticatedLayout({
     header,
@@ -66,6 +66,26 @@ export default function AuthenticatedLayout({
                                     >
                                         <UserPlus className="w-4 h-4" />
                                         <span>تسجيل متربص</span>
+                                    </NavLink>
+                                )}
+
+                                <NavLink
+                                    href={route('exams.index')}
+                                    active={route().current('exams.*')}
+                                    className="gap-2 font-bold text-sm"
+                                >
+                                    <GraduationCap className="w-4 h-4" />
+                                    <span>الامتحانات والتقييم</span>
+                                </NavLink>
+
+                                {!isTrainee && (
+                                    <NavLink
+                                        href={route('analytics.index')}
+                                        active={route().current('analytics.index')}
+                                        className="gap-2 font-bold text-sm"
+                                    >
+                                        <BarChart3 className="w-4 h-4" />
+                                        <span>المؤشرات والتقارير</span>
                                     </NavLink>
                                 )}
                             </div>
@@ -156,6 +176,14 @@ export default function AuthenticatedLayout({
                         {canCreateTrainee && (
                             <ResponsiveNavLink href={route('trainees.create')} active={route().current('trainees.create')}>
                                 تسجيل متربص
+                            </ResponsiveNavLink>
+                        )}
+                        <ResponsiveNavLink href={route('exams.index')} active={route().current('exams.*')}>
+                            الامتحانات والتقييم
+                        </ResponsiveNavLink>
+                        {!isTrainee && (
+                            <ResponsiveNavLink href={route('analytics.index')} active={route().current('analytics.index')}>
+                                المؤشرات والتقارير
                             </ResponsiveNavLink>
                         )}
                         <ResponsiveNavLink href={route('profile.edit')}>

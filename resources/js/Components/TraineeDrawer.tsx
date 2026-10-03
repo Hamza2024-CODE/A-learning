@@ -57,6 +57,20 @@ export interface TraineeDetail {
         name: string;
         role: string;
     };
+    exam_attempts?: {
+        id: number;
+        exam_id: number;
+        score: number;
+        total_possible: number;
+        status: string;
+        passed: boolean;
+        completed_at?: string;
+        exam?: {
+            title: string;
+            passing_score: number;
+            total_score: number;
+        };
+    }[];
 }
 
 interface TraineeDrawerProps {
@@ -390,33 +404,94 @@ export default function TraineeDrawer({ trainee, isOpen, onClose }: TraineeDrawe
                             </div>
                         )}
 
-                        {/* TAB 3: EXAMS PLACEHOLDER */}
+                        {/* TAB 3: EXAMS */}
                         {activeTab === 'exams' && (
-                            <div className="bg-zinc-50 dark:bg-[#0F0B1A] p-8 rounded-2xl border border-zinc-200/80 dark:border-[#2D2247] text-center space-y-3">
-                                <div className="w-14 h-14 rounded-2xl bg-brand-500/10 text-brand-600 dark:text-brand-400 flex items-center justify-center mx-auto">
-                                    <GraduationCap className="w-8 h-8" />
-                                </div>
-                                <h3 className="text-base font-bold text-zinc-900 dark:text-white">
-                                    منصة الامتحانات والتقييم الدوري
-                                </h3>
-                                <p className="text-sm text-zinc-500 dark:text-zinc-400 max-w-md mx-auto">
-                                    لم يتم جدولة امتحانات للمتربص في هذه المرحلة. سيتم تفعيل الامتحانات الإلكترونية وإدارة بنك الأسئلة في المراحل القادمة.
-                                </p>
+                            <div className="space-y-4">
+                                {(!trainee.exam_attempts || trainee.exam_attempts.length === 0) ? (
+                                    <div className="bg-zinc-50 dark:bg-[#0F0B1A] p-8 rounded-2xl border border-zinc-200/80 dark:border-[#2D2247] text-center space-y-3">
+                                        <div className="w-14 h-14 rounded-2xl bg-brand-500/10 text-brand-600 dark:text-brand-400 flex items-center justify-center mx-auto">
+                                            <GraduationCap className="w-8 h-8" />
+                                        </div>
+                                        <h3 className="text-base font-bold text-zinc-900 dark:text-white">
+                                            سجل الامتحانات الدورية
+                                        </h3>
+                                        <p className="text-sm text-zinc-500 dark:text-zinc-400 max-w-md mx-auto">
+                                            لم يقم المتربص بإجراء أي امتحان إلكتروني مسجل بعد.
+                                        </p>
+                                    </div>
+                                ) : (
+                                    <div className="space-y-3">
+                                        {trainee.exam_attempts.map((att) => (
+                                            <div key={att.id} className="bg-zinc-50 dark:bg-[#0F0B1A] p-4 rounded-xl border border-zinc-200 dark:border-[#2D2247] flex items-center justify-between gap-4">
+                                                <div>
+                                                    <p className="text-sm font-bold text-zinc-900 dark:text-white">{att.exam?.title || 'امتحان تقييمي'}</p>
+                                                    <p className="text-xs text-zinc-400 mt-0.5">
+                                                        بتاريخ: {att.completed_at ? new Date(att.completed_at).toLocaleDateString('ar-DZ') : '—'}
+                                                    </p>
+                                                </div>
+                                                <div className="flex items-center gap-3">
+                                                    <span className={`text-base font-mono font-bold ${att.passed ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
+                                                        {att.score} / {att.total_possible}
+                                                    </span>
+                                                    <a
+                                                        href={`/exams/attempts/${att.id}/result`}
+                                                        target="_blank"
+                                                        rel="noopener noreferrer"
+                                                        className="px-3 py-1.5 rounded-lg bg-brand-500/10 hover:bg-brand-500/20 text-brand-600 dark:text-brand-400 text-xs font-bold transition"
+                                                    >
+                                                        كشف النتيجة
+                                                    </a>
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                )}
                             </div>
                         )}
 
-                        {/* TAB 4: RESULTS PLACEHOLDER */}
+                        {/* TAB 4: PEDAGOGICAL RESULTS & DELIBERATION */}
                         {activeTab === 'results' && (
-                            <div className="bg-zinc-50 dark:bg-[#0F0B1A] p-8 rounded-2xl border border-zinc-200/80 dark:border-[#2D2247] text-center space-y-3">
-                                <div className="w-14 h-14 rounded-2xl bg-brand-500/10 text-brand-600 dark:text-brand-400 flex items-center justify-center mx-auto">
-                                    <Award className="w-8 h-8" />
-                                </div>
-                                <h3 className="text-base font-bold text-zinc-900 dark:text-white">
-                                    كشف النقاط والمداولات النهائية
-                                </h3>
-                                <p className="text-sm text-zinc-500 dark:text-zinc-400 max-w-md mx-auto">
-                                    سجل النتائج والمعدلات الدورية سيكون متاحاً فور انتهاء السداسي وإدخال نقاط المراقبة المستمرة من طرف الأساتذة المشرفين.
-                                </p>
+                            <div className="space-y-4">
+                                {(!trainee.exam_attempts || trainee.exam_attempts.length === 0) ? (
+                                    <div className="bg-zinc-50 dark:bg-[#0F0B1A] p-8 rounded-2xl border border-zinc-200/80 dark:border-[#2D2247] text-center space-y-3">
+                                        <div className="w-14 h-14 rounded-2xl bg-brand-500/10 text-brand-600 dark:text-brand-400 flex items-center justify-center mx-auto">
+                                            <Award className="w-8 h-8" />
+                                        </div>
+                                        <h3 className="text-base font-bold text-zinc-900 dark:text-white">
+                                            كشف النقاط والمداولات النهائية
+                                        </h3>
+                                        <p className="text-sm text-zinc-500 dark:text-zinc-400 max-w-md mx-auto">
+                                            سجل النتائج والمعدلات الدورية سيكون متاحاً فور انتهاء السداسي وإدخال نقاط المراقبة المستمرة من طرف الأساتذة المشرفين.
+                                        </p>
+                                    </div>
+                                ) : (
+                                    <div className="bg-zinc-50 dark:bg-[#0F0B1A] p-5 rounded-2xl border border-zinc-200/80 dark:border-[#2D2247] space-y-4">
+                                        <div className="flex items-center justify-between pb-3 border-b border-zinc-200 dark:border-[#2D2247]">
+                                            <h3 className="text-sm font-bold text-zinc-900 dark:text-white flex items-center gap-2">
+                                                <Award className="w-4 h-4 text-brand-600" />
+                                                المحصلة البيداغوجية والتقييم السداسي
+                                            </h3>
+                                            <span className="text-xs font-semibold px-2.5 py-1 rounded-md bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+                                                متربص في مسار منتظم
+                                            </span>
+                                        </div>
+
+                                        <div className="grid grid-cols-2 gap-4 text-xs">
+                                            <div className="p-3 rounded-xl bg-white dark:bg-[#171226] border border-zinc-200 dark:border-[#2D2247]">
+                                                <span className="text-zinc-500 block">عدد التقييمات المنجزة:</span>
+                                                <span className="text-lg font-black font-mono text-zinc-900 dark:text-white mt-1 block">
+                                                    {trainee.exam_attempts.length} تقييم
+                                                </span>
+                                            </div>
+                                            <div className="p-3 rounded-xl bg-white dark:bg-[#171226] border border-zinc-200 dark:border-[#2D2247]">
+                                                <span className="text-zinc-500 block">المعدل العام التراكمي:</span>
+                                                <span className="text-lg font-black font-mono text-brand-600 dark:text-brand-400 mt-1 block">
+                                                    {(trainee.exam_attempts.reduce((acc, curr) => acc + curr.score, 0) / trainee.exam_attempts.length).toFixed(2)} / 20
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                )}
                             </div>
                         )}
 

@@ -1,0 +1,220 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Exam;
+use App\Models\ExamQuestion;
+use App\Models\Trainee;
+use App\Models\TraineeExamAttempt;
+use App\Services\AuditLogger;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Inertia\Inertia;
+use Inertia\Response;
+
+class ExamController extends Controller
+{
+    /**
+     * Display exams catalog and trainee exam status.
+     */
+    public function index(Request $request): Response
+    {
+        $user = $request->user();
+
+        if ($user->isTrainee()) {
+            $trainee = $user->trainee;
+            if (! $trainee) {
+                abort(404, 'ملف المتربص غير موجود.');
+            }
+
+            // Exams matching trainee's specialty or general exams
+            $exams = Exam::where('is_active', true)
+                ->where(function ($q) use ($trainee) {
+                    $q->where('specialty_id', $trainee->specialty_id)
+                        ->orWhereNull('specialty_id');
+                })
+                ->with(['specialty'])
+                ->withCount('questions')
+                ->get()
+                ->map(function ($exam) use ($trainee) {
+                    $latestAttempt = TraineeExamAttempt::where('trainee_id', $trainee->id)
+                        ->where('exam_id', $exam->id)
+                        ->latest()
+                        ->first();
+
+                    return [
+                        'id' => $exam->id,
+                        'title' => $exam->title,
+                        'description' => $exam->description,
+                        'duration_minutes' => $exam->duration_minutes,
+                        'total_score' => $exam->total_score,
+                        'passing_score' => $exam->passing_score,
+                        'questions_count' => $exam->questions_count,
+                        'specialty' => $exam->specialty?->name_ar ?? 'عام لكافة التخصصات',
+                        'attempt' => $latestAttempt ? [
+                            'id' => $latestAttempt->id,
+                            'status' => $latestAttempt->status,
+                            'score' => $latestAttempt->score,
+                            'passed' => $latestAttempt->passed,
+                            'completed_at' => $latestAttempt->completed_at?->toDateTimeString(),
+                        ] : null,
+                    ];
+                });
+
+            return Inertia::render('Exams/TraineeIndex', [
+                'exams' => $exams,
+                'trainee' => $trainee,
+            ]);
+        }
+
+        // Administrative view of all exams and results
+        $exams = Exam::with(['specialty', 'creator:id,name'])
+            ->withCount(['questions', 'attempts'])
+            ->orderBy('id', 'desc')
+            ->get();
+
+        return Inertia::render('Exams/Index', [
+            'exams' => $exams,
+        ]);
+    }
+
+    /**
+     * Trainee starts or resumes an interactive online exam.
+     */
+    public function take(Request $request, Exam $exam)
+    {
+        $user = $request->user();
+        if (! $user->isTrainee()) {
+            abort(403, 'اجتياز الاختبارات متاح حصرياً لحسابات المتربصين.');
+        }
+
+        $trainee = $user->trainee;
+        if (! $trainee) {
+            abort(404, 'ملف المتربص غير موجود.');
+        }
+
+        // Check if trainee already completed this exam
+        $completedAttempt = TraineeExamAttempt::where('trainee_id', $trainee->id)
+            ->where('exam_id', $exam->id)
+            ->where('status', 'COMPLETED')
+            ->first();
+
+        if ($completedAttempt) {
+            return redirect()->route('exams.result', $completedAttempt->id)
+                ->with('info', 'لقد قمت بإجراء هذا الامتحان مسبقاً.');
+        }
+
+        // Load questions without revealing the correct option
+        $questions = $exam->questions()
+            ->select('id', 'exam_id', 'question_text', 'option_a', 'option_b', 'option_c', 'option_d', 'points')
+            ->get();
+
+        return Inertia::render('Exams/Take', [
+            'exam' => [
+                'id' => $exam->id,
+                'title' => $exam->title,
+                'description' => $exam->description,
+                'duration_minutes' => $exam->duration_minutes,
+                'total_score' => $exam->total_score,
+                'passing_score' => $exam->passing_score,
+            ],
+            'questions' => $questions,
+            'trainee' => $trainee,
+        ]);
+    }
+
+    /**
+     * Submit exam answers and automatically grade the attempt.
+     */
+    public function submit(Request $request, Exam $exam)
+    {
+        $user = $request->user();
+        if (! $user->isTrainee()) {
+            abort(403);
+        }
+
+        $trainee = $user->trainee;
+        if (! $trainee) {
+            abort(404);
+        }
+
+        $validated = $request->validate([
+            'answers' => ['required', 'array'],
+        ]);
+
+        return DB::transaction(function () use ($exam, $trainee, $user, $validated) {
+            $questions = $exam->questions()->get();
+            $userAnswers = $validated['answers'];
+            $calculatedScore = 0.00;
+
+            foreach ($questions as $q) {
+                $chosen = $userAnswers[$q->id] ?? null;
+                if ($chosen && strtoupper($chosen) === $q->correct_option) {
+                    $calculatedScore += (float) $q->points;
+                }
+            }
+
+            $passed = $calculatedScore >= (float) $exam->passing_score;
+
+            $attempt = TraineeExamAttempt::create([
+                'trainee_id' => $trainee->id,
+                'exam_id' => $exam->id,
+                'started_at' => now()->subMinutes(15), // recorded attempt
+                'completed_at' => now(),
+                'score' => $calculatedScore,
+                'total_possible' => $exam->total_score,
+                'status' => 'COMPLETED',
+                'passed' => $passed,
+                'answers' => $userAnswers,
+            ]);
+
+            AuditLogger::log(
+                action: 'EXAM_COMPLETED',
+                description: "أجرى المتربص {$trainee->first_name} {$trainee->last_name} امتحان: {$exam->title} وتحصل على علامة {$calculatedScore}/{$exam->total_score}",
+                entity: $attempt,
+                oldValues: null,
+                newValues: [
+                    'exam_id' => $exam->id,
+                    'trainee_id' => $trainee->id,
+                    'score' => $calculatedScore,
+                    'passed' => $passed,
+                ],
+                userId: $user->id
+            );
+
+            return redirect()->route('exams.result', $attempt->id)
+                ->with('success', 'تم تسجيل إجاباتك واحتساب النتيجة بنجاح.');
+        });
+    }
+
+    /**
+     * View detailed exam result sheet.
+     */
+    public function result(Request $request, TraineeExamAttempt $attempt): Response
+    {
+        $user = $request->user();
+        $attempt->load([
+            'exam.questions',
+            'trainee.wilaya',
+            'trainee.etablissement',
+            'trainee.specialty',
+        ]);
+
+        // Authorization check: Trainee must own attempt, or user must have access to trainee
+        if ($user->isTrainee() && (int) $attempt->trainee->user_id !== (int) $user->id) {
+            abort(403, 'غير مصرح لك بالاطلاع على نتيجة هذا الامتحان.');
+        }
+
+        if ($user->isInstitutionAdmin() && (int) $attempt->trainee->etablissement_id !== (int) $user->etablissement_id) {
+            abort(403);
+        }
+
+        if ($user->isDirectorateAdmin() && (int) $attempt->trainee->wilaya_id !== (int) $user->wilaya_id) {
+            abort(403);
+        }
+
+        return Inertia::render('Exams/Result', [
+            'attempt' => $attempt,
+        ]);
+    }
+}

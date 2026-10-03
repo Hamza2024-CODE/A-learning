@@ -354,6 +354,7 @@ class TraineeController extends Controller
             'user:id,username,email,created_at',
             'certifier:id,name,role',
             'documents',
+            'examAttempts.exam',
         ]);
 
         return response()->json([
