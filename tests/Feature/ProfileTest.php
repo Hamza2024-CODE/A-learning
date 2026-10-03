@@ -4,6 +4,8 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class ProfileTest extends TestCase
@@ -59,6 +61,39 @@ class ProfileTest extends TestCase
             ->assertRedirect('/profile');
 
         $this->assertNotNull($user->refresh()->email_verified_at);
+    }
+
+    public function test_user_can_upload_and_delete_avatar(): void
+    {
+        Storage::fake('local');
+        $user = User::factory()->create();
+
+        $file = UploadedFile::fake()->image('my-photo.jpg', 200, 200);
+
+        // Upload avatar
+        $uploadResponse = $this->actingAs($user)
+            ->post('/profile/avatar', [
+                'avatar' => $file,
+            ]);
+
+        $uploadResponse->assertSessionHasNoErrors();
+        $uploadResponse->assertRedirect('/profile');
+
+        $user->refresh();
+        $this->assertNotNull($user->avatar_path);
+        Storage::disk('local')->assertExists($user->avatar_path);
+
+        // Access avatar route
+        $avatarResponse = $this->actingAs($user)->get(route('users.avatar', $user));
+        $avatarResponse->assertOk();
+
+        // Delete avatar
+        $deleteResponse = $this->actingAs($user)->delete('/profile/avatar');
+        $deleteResponse->assertSessionHasNoErrors();
+        $deleteResponse->assertRedirect('/profile');
+
+        $user->refresh();
+        $this->assertNull($user->avatar_path);
     }
 
     public function test_user_can_delete_their_account(): void

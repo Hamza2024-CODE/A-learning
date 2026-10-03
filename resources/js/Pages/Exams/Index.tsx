@@ -199,7 +199,7 @@ export default function Index({ exams, canManage = false }: Props) {
                 </div>
 
                 {/* 3. Dedicated User Guide Card */}
-                <div className="rounded-3xl bg-linear-to-br from-purple-50 via-indigo-50/40 to-white dark:from-[#1E1733] dark:via-[#171226] dark:to-[#120E22] border border-purple-200/70 dark:border-purple-800/40 p-5 sm:p-7 shadow-xs space-y-5">
+                <div className="rounded-3xl bg-gradient-to-br from-purple-50 via-indigo-50/40 to-white dark:from-[#1E1733] dark:via-[#171226] dark:to-[#120E22] border border-purple-200/70 dark:border-purple-800/40 p-5 sm:p-7 shadow-xs space-y-5">
                     <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-purple-200/60 dark:border-white/5">
                         <div className="flex items-center gap-3">
                             <div className="w-10 h-10 rounded-2xl bg-brand-600 text-white flex items-center justify-center shadow-md shadow-brand-500/30">

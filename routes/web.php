@@ -98,7 +98,11 @@ Route::middleware(['auth', 'must.change.password', 'role:TRAINEE'])->prefix('tra
 Route::middleware(['auth', 'must.change.password'])->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::post('/profile/avatar', [ProfileController::class, 'updateAvatar'])->name('profile.avatar.update');
+    Route::delete('/profile/avatar', [ProfileController::class, 'destroyAvatar'])->name('profile.avatar.destroy');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
+
+Route::middleware('auth')->get('/users/{user}/avatar', [ProfileController::class, 'avatar'])->name('users.avatar');
 
 require __DIR__.'/auth.php';

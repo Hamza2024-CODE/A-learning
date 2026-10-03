@@ -18,6 +18,7 @@ class User extends Authenticatable
         'name',
         'username',
         'email',
+        'avatar_path',
         'password',
         'role',
         'is_active',
@@ -25,6 +26,10 @@ class User extends Authenticatable
         'etablissement_id',
         'must_change_password',
         'email_verified_at',
+    ];
+
+    protected $appends = [
+        'avatar_url',
     ];
 
     protected $hidden = [
@@ -45,6 +50,22 @@ class User extends Authenticatable
     /**
      * Role Helper Methods
      */
+        /**
+     * Get user avatar URL or fallback to trainee photo
+     */
+    public function getAvatarUrlAttribute(): ?string
+    {
+        if ($this->avatar_path) {
+            return route('users.avatar', $this->id);
+        }
+
+        if ($this->isTrainee() && $this->trainee && $this->trainee->photo_path) {
+            return route('trainees.document.photo', $this->trainee->id);
+        }
+
+        return null;
+    }
+
     public function isSuperAdmin(): bool
     {
         return $this->role === UserRole::SUPER_ADMIN->value;

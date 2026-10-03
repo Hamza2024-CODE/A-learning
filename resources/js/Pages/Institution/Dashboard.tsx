@@ -173,7 +173,7 @@ export default function InstitutionDashboard({ institution, stats, recentTrainee
                     <div className="lg:col-span-8 space-y-6">
                         
                         {/* New Trainee Registration Banner */}
-                        <div className="rounded-3xl bg-linear-to-r from-purple-900 to-brand-900 p-6 text-white shadow-md flex flex-col sm:flex-row items-center justify-between gap-4">
+                        <div className="rounded-3xl bg-gradient-to-r from-purple-900 to-brand-900 p-6 text-white shadow-md flex flex-col sm:flex-row items-center justify-between gap-4">
                             <div className="space-y-1 text-right">
                                 <div className="inline-flex items-center gap-1 text-[11px] font-bold text-purple-200 bg-white/10 px-2.5 py-0.5 rounded-full">
                                     <Sparkles className="w-3 h-3 text-brand-300" />
@@ -279,7 +279,7 @@ export default function InstitutionDashboard({ institution, stats, recentTrainee
                         <DashboardCalendar />
 
                         {/* Institution Info & Accreditation Card */}
-                        <div className="p-5 rounded-3xl bg-linear-to-br from-purple-50 to-indigo-50/50 dark:from-purple-950/30 dark:to-indigo-950/20 border border-purple-200/60 dark:border-purple-800/30 space-y-3">
+                        <div className="p-5 rounded-3xl bg-gradient-to-br from-purple-50 to-indigo-50/50 dark:from-purple-950/30 dark:to-indigo-950/20 border border-purple-200/60 dark:border-purple-800/30 space-y-3">
                             <div className="flex items-center gap-2 text-purple-800 dark:text-purple-200">
                                 <ShieldCheck className="w-5 h-5 text-brand-600" />
                                 <h4 className="text-xs font-black">بيانات الاعتماد المؤسساتي</h4>

@@ -177,7 +177,7 @@ export default function AuthenticatedLayout({
                             <button
                                 type="button"
                                 onClick={handleInstallClick}
-                                className="w-full mt-3 flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold bg-linear-to-r from-brand-600 to-purple-600 text-white shadow-md hover:scale-102 active:scale-98 transition"
+                                className="w-full mt-3 flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold bg-gradient-to-r from-brand-600 to-purple-600 text-white shadow-md hover:scale-102 active:scale-98 transition"
                             >
                                 <div className="flex items-center gap-2">
                                     <Download className="w-4 h-4" />
@@ -193,8 +193,12 @@ export default function AuthenticatedLayout({
                 <div className="p-3 border-t border-zinc-100 dark:border-white/10 m-3 rounded-2xl bg-zinc-50/80 dark:bg-[#171226]/80 border border-zinc-200/60">
                     <div className="flex items-center justify-between gap-2.5">
                         <Link href={route('profile.edit')} className="flex items-center gap-2.5 min-w-0 flex-1 hover:opacity-80 transition">
-                            <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-brand-600 to-purple-600 text-white font-black text-xs flex items-center justify-center shadow-xs shrink-0">
-                                {user.name ? user.name.charAt(0) : 'U'}
+                            <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-brand-600 to-purple-600 text-white font-black text-xs flex items-center justify-center shadow-xs shrink-0 overflow-hidden">
+                                {user.avatar_url ? (
+                                    <img src={user.avatar_url} alt={user.name} className="w-full h-full object-cover" />
+                                ) : (
+                                    <span>{user.name ? user.name.charAt(0) : 'U'}</span>
+                                )}
                             </div>
                             <div className="min-w-0">
                                 <p className="text-xs font-bold text-zinc-900 dark:text-white truncate">
@@ -253,10 +257,14 @@ export default function AuthenticatedLayout({
                     )}
                     <Link
                         href={route('profile.edit')}
-                        className="w-8 h-8 rounded-full bg-gradient-to-tr from-brand-600 to-purple-600 text-white font-black text-xs flex items-center justify-center shadow-xs"
+                        className="w-8 h-8 rounded-full bg-gradient-to-tr from-brand-600 to-purple-600 text-white font-black text-xs flex items-center justify-center shadow-xs overflow-hidden"
                         title="الملف الشخصي"
                     >
-                        {user.name ? user.name.charAt(0) : 'U'}
+                        {user.avatar_url ? (
+                            <img src={user.avatar_url} alt={user.name} className="w-full h-full object-cover" />
+                        ) : (
+                            <span>{user.name ? user.name.charAt(0) : 'U'}</span>
+                        )}
                     </Link>
                 </div>
             </header>
@@ -311,11 +319,20 @@ export default function AuthenticatedLayout({
                         </div>
 
                         <div className="pt-4 border-t border-zinc-100 dark:border-white/10 flex items-center justify-between">
-                            <div>
-                                <p className="text-xs font-bold text-zinc-800 dark:text-zinc-200">{user.name}</p>
-                                <p className="text-[10px] text-brand-600 dark:text-brand-400">
-                                    {(user.role && roleLabels[user.role]) || user.role || ''}
-                                </p>
+                            <div className="flex items-center gap-2.5">
+                                <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-600 to-purple-600 text-white font-black text-sm flex items-center justify-center shadow-xs shrink-0 overflow-hidden">
+                                    {user.avatar_url ? (
+                                        <img src={user.avatar_url} alt={user.name} className="w-full h-full object-cover" />
+                                    ) : (
+                                        <span>{user.name ? user.name.charAt(0) : 'U'}</span>
+                                    )}
+                                </div>
+                                <div>
+                                    <p className="text-xs font-bold text-zinc-800 dark:text-zinc-200">{user.name}</p>
+                                    <p className="text-[10px] text-brand-600 dark:text-brand-400">
+                                        {(user.role && roleLabels[user.role]) || user.role || ''}
+                                    </p>
+                                </div>
                             </div>
                             <Link
                                 href={route('logout')}
@@ -369,17 +386,17 @@ export default function AuthenticatedLayout({
                     </Link>
                 )}
 
-                {/* 3. Center Elevated Floating Action Button (Elevated Circle like Image 1) */}
+                {/* 3. Center Elevated Floating Action Button (Elevated Circle) */}
                 {canCreateTrainee ? (
                     <Link
                         href={route('trainees.create')}
                         className="flex flex-col items-center -translate-y-4 group focus:outline-hidden"
                         title="تسجيل متربص جديد"
                     >
-                        <div className="w-12 h-12 rounded-full bg-linear-to-tr from-brand-600 via-purple-600 to-indigo-600 text-white flex items-center justify-center shadow-lg shadow-purple-600/40 ring-4 ring-white dark:ring-[#16112C] group-active:scale-95 transition-transform">
-                            <UserPlus className="w-5 h-5" />
+                        <div className="w-12 h-12 rounded-full bg-purple-600 hover:bg-purple-700 text-white flex items-center justify-center shadow-lg shadow-purple-600/50 ring-4 ring-white dark:ring-[#16112C] group-active:scale-95 transition-transform">
+                            <UserPlus className="w-6 h-6 text-white stroke-[2.5]" />
                         </div>
-                        <span className="text-[9px] font-black text-brand-600 dark:text-purple-300 mt-0.5">تسجيل</span>
+                        <span className="text-[9px] font-black text-purple-600 dark:text-purple-300 mt-0.5">تسجيل</span>
                     </Link>
                 ) : (
                     <Link
@@ -387,10 +404,10 @@ export default function AuthenticatedLayout({
                         className="flex flex-col items-center -translate-y-4 group focus:outline-hidden"
                         title="الامتحانات"
                     >
-                        <div className="w-12 h-12 rounded-full bg-linear-to-tr from-brand-600 via-purple-600 to-indigo-600 text-white flex items-center justify-center shadow-lg shadow-purple-600/40 ring-4 ring-white dark:ring-[#16112C] group-active:scale-95 transition-transform">
-                            <GraduationCap className="w-5 h-5" />
+                        <div className="w-12 h-12 rounded-full bg-purple-600 hover:bg-purple-700 text-white flex items-center justify-center shadow-lg shadow-purple-600/50 ring-4 ring-white dark:ring-[#16112C] group-active:scale-95 transition-transform">
+                            <GraduationCap className="w-6 h-6 text-white stroke-[2.5]" />
                         </div>
-                        <span className="text-[9px] font-black text-brand-600 dark:text-purple-300 mt-0.5">الامتحانات</span>
+                        <span className="text-[9px] font-black text-purple-600 dark:text-purple-300 mt-0.5">الامتحانات</span>
                     </Link>
                 )}
 

@@ -3,6 +3,7 @@ export interface User {
     name: string;
     email: string;
     username?: string;
+    avatar_url?: string | null;
     role?: 'SUPER_ADMIN' | 'MINISTRY_ADMIN' | 'DIRECTORATE_ADMIN' | 'INSTITUTION_ADMIN' | 'TRAINEE';
     wilaya_id?: number | null;
     etablissement_id?: number | null;

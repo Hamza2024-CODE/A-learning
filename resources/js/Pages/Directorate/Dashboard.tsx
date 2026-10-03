@@ -303,7 +303,7 @@ export default function DirectorateDashboard({ wilaya, stats, recentTrainees = [
                         <DashboardCalendar />
 
                         {/* Wilaya Isolation Assurance Card */}
-                        <div className="p-5 rounded-3xl bg-linear-to-br from-purple-50 to-indigo-50/50 dark:from-purple-950/30 dark:to-indigo-950/20 border border-purple-200/60 dark:border-purple-800/30">
+                        <div className="p-5 rounded-3xl bg-gradient-to-br from-purple-50 to-indigo-50/50 dark:from-purple-950/30 dark:to-indigo-950/20 border border-purple-200/60 dark:border-purple-800/30">
                             <div className="flex items-center gap-2 text-purple-800 dark:text-purple-200">
                                 <ShieldCheck className="w-5 h-5 text-brand-600" />
                                 <h4 className="text-xs font-black">نطاق الاختصاص الولائي الصارم</h4>
