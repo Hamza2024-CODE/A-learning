@@ -90,9 +90,9 @@ export default function Index({ exams }: Props) {
                                 <p className="text-3xl font-black text-zinc-900 dark:text-white mt-1 font-mono">
                                     {exams.reduce((acc, curr) => acc + curr.attempts_count, 0)}
                                 </p>
-                                <span className="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium">محاولة مسجلة ومصححة</span>
+                                <span className="text-[11px] text-brand-600 dark:text-brand-400 font-medium">محاولة مسجلة ومصححة</span>
                             </div>
-                            <div className="w-12 h-12 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+                            <div className="w-12 h-12 rounded-xl bg-brand-500/10 text-brand-600 dark:text-brand-400 flex items-center justify-center">
                                 <Award className="w-6 h-6" />
                             </div>
                         </div>
@@ -150,7 +150,7 @@ export default function Index({ exams }: Props) {
                                         <td className="py-4 px-4 font-mono text-zinc-600 dark:text-zinc-300">
                                             {exam.questions_count}
                                         </td>
-                                        <td className="py-4 px-4 font-mono font-bold text-emerald-600 dark:text-emerald-400">
+                                        <td className="py-4 px-4 font-mono font-bold text-brand-600 dark:text-brand-400">
                                             {exam.attempts_count} محاولة
                                         </td>
                                         <td className="py-4 px-4">

@@ -99,7 +99,7 @@ export default function TraineeDrawer({ trainee, isOpen, onClose }: TraineeDrawe
                 );
             case 'ACTIVE':
                 return (
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-brand-500/10 text-brand-600 dark:text-brand-400 border border-brand-500/20">
                         <ShieldCheck className="w-3.5 h-3.5" />
                         متربص قيد التكوين
                     </span>
@@ -325,7 +325,7 @@ export default function TraineeDrawer({ trainee, isOpen, onClose }: TraineeDrawe
                                             </div>
                                             <div>
                                                 <span className="text-xs text-zinc-500 dark:text-zinc-400 block mb-1">حالة الحساب:</span>
-                                                <p className="font-semibold text-emerald-600 dark:text-emerald-400 pt-2 flex items-center gap-1">
+                                                <p className="font-semibold text-brand-600 dark:text-brand-400 pt-2 flex items-center gap-1">
                                                     <ShieldCheck className="w-4 h-4" />
                                                     مفعّل ومحمي
                                                 </p>
@@ -373,7 +373,7 @@ export default function TraineeDrawer({ trainee, isOpen, onClose }: TraineeDrawe
                                     </div>
                                     <div className="flex items-center justify-between text-xs text-zinc-500 dark:text-zinc-400 pt-1">
                                         <span>رقم الوثيقة: <span className="font-mono font-semibold">{trainee.passport_number}</span></span>
-                                        <span className="flex items-center gap-1 text-emerald-600 dark:text-emerald-400">
+                                        <span className="flex items-center gap-1 text-brand-600 dark:text-brand-400">
                                             <ShieldCheck className="w-3.5 h-3.5" />
                                             وثيقة مصادق عليها داخل الخادم الآمن
                                         </span>
@@ -430,7 +430,7 @@ export default function TraineeDrawer({ trainee, isOpen, onClose }: TraineeDrawe
                                                     </p>
                                                 </div>
                                                 <div className="flex items-center gap-3">
-                                                    <span className={`text-base font-mono font-bold ${att.passed ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
+                                                    <span className={`text-base font-mono font-bold ${att.passed ? 'text-brand-600 dark:text-brand-400' : 'text-rose-600 dark:text-rose-400'}`}>
                                                         {att.score} / {att.total_possible}
                                                     </span>
                                                     <a
@@ -471,7 +471,7 @@ export default function TraineeDrawer({ trainee, isOpen, onClose }: TraineeDrawe
                                                 <Award className="w-4 h-4 text-brand-600" />
                                                 المحصلة البيداغوجية والتقييم السداسي
                                             </h3>
-                                            <span className="text-xs font-semibold px-2.5 py-1 rounded-md bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+                                            <span className="text-xs font-semibold px-2.5 py-1 rounded-md bg-brand-500/10 text-brand-600 dark:text-brand-400">
                                                 متربص في مسار منتظم
                                             </span>
                                         </div>
@@ -518,8 +518,8 @@ export default function TraineeDrawer({ trainee, isOpen, onClose }: TraineeDrawe
                                     {/* Action 2: Certification */}
                                     {trainee.certified_at && (
                                         <div className="relative pr-6">
-                                            <div className="absolute -right-2 top-0.5 w-4 h-4 rounded-full bg-emerald-500 border-2 border-white dark:border-[#171226]" />
-                                            <p className="text-sm font-semibold text-emerald-600 dark:text-emerald-400">
+                                            <div className="absolute -right-2 top-0.5 w-4 h-4 rounded-full bg-brand-500 border-2 border-white dark:border-[#171226]" />
+                                            <p className="text-sm font-semibold text-brand-600 dark:text-brand-400">
                                                 المصادقة الرسمية والاعتماد من طرف المؤسسة
                                             </p>
                                             <p className="text-xs text-zinc-600 dark:text-zinc-300 mt-1 italic">

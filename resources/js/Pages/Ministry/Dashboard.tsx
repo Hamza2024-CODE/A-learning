@@ -57,7 +57,7 @@ export default function MinistryDashboard({ stats }: Props) {
                                 <p className="text-2xl font-black text-slate-900 dark:text-white mt-1">{stats.nationalTraineesCount}</p>
                                 <span className="text-[11px] text-slate-400">متربص مسجل</span>
                             </div>
-                            <div className="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                            <div className="w-12 h-12 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center">
                                 <Users className="w-6 h-6" />
                             </div>
                         </div>

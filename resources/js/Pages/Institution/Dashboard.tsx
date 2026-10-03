@@ -70,14 +70,14 @@ export default function InstitutionDashboard({ institution, stats }: Props) {
                         </div>
                     </Card>
 
-                    <Card className="hover:border-emerald-500/40 transition-colors">
+                    <Card className="hover:border-brand-500/40 transition-colors">
                         <div className="flex items-center justify-between">
                             <div>
                                 <p className="text-xs font-semibold text-zinc-500 dark:text-zinc-400">حالة الربط والاعتماد</p>
-                                <p className="text-lg font-bold text-emerald-600 dark:text-emerald-400 mt-1">مفعل ومعتمد رسميًا</p>
+                                <p className="text-lg font-bold text-brand-600 dark:text-brand-400 mt-1">مفعل ومعتمد رسميًا</p>
                                 <span className="text-[11px] text-zinc-400 font-mono">معرف المؤسسة: #{institution?.IDetablissement}</span>
                             </div>
-                            <div className="w-12 h-12 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+                            <div className="w-12 h-12 rounded-xl bg-brand-500/10 text-brand-600 dark:text-brand-400 flex items-center justify-center">
                                 <ShieldCheck className="w-6 h-6" />
                             </div>
                         </div>

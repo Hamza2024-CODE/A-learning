@@ -142,7 +142,7 @@ export default function Receipt({ trainee, credentials }: Props) {
                         <div className="text-xs text-zinc-600">
                             جواز سفر رقم: <span className="font-mono font-bold text-zinc-900">{trainee.passport_number}</span>
                         </div>
-                        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">
+                        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-brand-100 text-brand-900 border border-brand-300">
                             <ShieldCheck className="w-3.5 h-3.5" />
                             ملف مصادق عليه ومعتمد رسمياً
                         </div>

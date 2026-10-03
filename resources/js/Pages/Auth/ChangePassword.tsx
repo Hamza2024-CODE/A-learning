@@ -58,7 +58,7 @@ export default function ChangePassword({
             )}
 
             {status && (
-                <div className="mb-4 text-xs font-semibold p-3 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300">
+                <div className="mb-4 text-xs font-semibold p-3 rounded-lg bg-brand-50 dark:bg-brand-950/40 border border-brand-200 dark:border-brand-800 text-brand-700 dark:text-brand-300">
                     {status}
                 </div>
             )}
@@ -72,7 +72,7 @@ export default function ChangePassword({
                             type="password"
                             name="current_password"
                             value={data.current_password}
-                            className="block w-full pe-3 ps-10 text-sm focus:ring-emerald-500 focus:border-emerald-500"
+                            className="block w-full pe-3 ps-10 text-sm focus:ring-brand-500 focus:border-brand-500"
                             autoComplete="current-password"
                             placeholder="كلمة المرور الحالية"
                             onChange={(e) => setData('current_password', e.target.value)}
@@ -92,7 +92,7 @@ export default function ChangePassword({
                             type={showPassword ? 'text' : 'password'}
                             name="password"
                             value={data.password}
-                            className="block w-full pe-10 ps-10 text-sm focus:ring-emerald-500 focus:border-emerald-500"
+                            className="block w-full pe-10 ps-10 text-sm focus:ring-brand-500 focus:border-brand-500"
                             autoComplete="new-password"
                             placeholder="8 أحرف على الأقل تشمل أرقاماً وأحرفاً"
                             onChange={(e) => setData('password', e.target.value)}
@@ -120,7 +120,7 @@ export default function ChangePassword({
                             type={showPassword ? 'text' : 'password'}
                             name="password_confirmation"
                             value={data.password_confirmation}
-                            className="block w-full pe-3 ps-10 text-sm focus:ring-emerald-500 focus:border-emerald-500"
+                            className="block w-full pe-3 ps-10 text-sm focus:ring-brand-500 focus:border-brand-500"
                             autoComplete="new-password"
                             placeholder="أعد إدخال كلمة المرور الجديدة"
                             onChange={(e) => setData('password_confirmation', e.target.value)}
@@ -135,18 +135,18 @@ export default function ChangePassword({
                 <div className="p-3 bg-slate-50 dark:bg-slate-900/60 rounded-lg border border-slate-200 dark:border-slate-800 text-[11px] text-slate-600 dark:text-slate-400 space-y-1">
                     <p className="font-bold text-slate-700 dark:text-slate-300">متطلبات الأمان:</p>
                     <div className="flex items-center gap-1.5">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                        <CheckCircle2 className="w-3.5 h-3.5 text-brand-600 shrink-0" />
                         <span>ألا تقل كلمة المرور عن 8 خانات.</span>
                     </div>
                     <div className="flex items-center gap-1.5">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                        <CheckCircle2 className="w-3.5 h-3.5 text-brand-600 shrink-0" />
                         <span>أن تحتوي على مزيج من الحروف والأرقام.</span>
                     </div>
                 </div>
 
                 <div className="pt-2">
                     <PrimaryButton
-                        className="w-full justify-center py-2.5 bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-sm font-bold gap-2 disabled:opacity-50"
+                        className="w-full justify-center py-2.5 bg-brand-600 hover:bg-brand-700 active:bg-brand-800 text-sm font-bold gap-2 disabled:opacity-50"
                         disabled={processing}
                     >
                         <span>{processing ? 'جاري الحفظ...' : 'حفظ كلمة المرور ومتابعة الدخول'}</span>

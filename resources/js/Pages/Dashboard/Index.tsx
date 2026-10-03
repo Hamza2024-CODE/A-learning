@@ -26,7 +26,7 @@ export default function Dashboard() {
                     </div>
 
                     <div className="flex items-center gap-2">
-                        <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+                        <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-brand-50 dark:bg-brand-950/60 border border-brand-200 dark:border-brand-800 text-xs font-semibold text-brand-700 dark:text-brand-300">
                             <ShieldCheck className="w-4 h-4" />
                             <span>جلسة عمل مؤمنة</span>
                         </span>
@@ -51,7 +51,7 @@ export default function Dashboard() {
                                 <p className="text-2xl font-black text-slate-900 dark:text-white mt-1">0</p>
                                 <span className="text-[11px] text-slate-400">متربص مسجل بالمنصة</span>
                             </div>
-                            <div className="w-12 h-12 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+                            <div className="w-12 h-12 rounded-xl bg-brand-50 dark:bg-brand-950/60 text-brand-600 dark:text-brand-400 flex items-center justify-center">
                                 <Users className="w-6 h-6" />
                             </div>
                         </div>
@@ -105,10 +105,10 @@ export default function Dashboard() {
                         subtitle="المسار الهيكلي للمشروع والمراحل المعتمدة"
                     >
                         <div className="space-y-4">
-                            <div className="flex items-start gap-3 p-3.5 rounded-lg bg-emerald-50/60 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800">
-                                <CheckCircle className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
+                            <div className="flex items-start gap-3 p-3.5 rounded-lg bg-brand-50/60 dark:bg-brand-950/30 border border-brand-200 dark:border-brand-800">
+                                <CheckCircle className="w-5 h-5 text-brand-600 shrink-0 mt-0.5" />
                                 <div>
-                                    <h4 className="text-xs font-bold text-emerald-900 dark:text-emerald-200">المرحلة 1: تهيئة البيئة والواجهات الأساسية (مكتملة)</h4>
+                                    <h4 className="text-xs font-bold text-brand-900 dark:text-brand-200">المرحلة 1: تهيئة البيئة والواجهات الأساسية (مكتملة)</h4>
                                     <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">تثبيت Laravel 11، React، Inertia.js، TypeScript، Tailwind CSS، ودعم RTL المؤسسي.</p>
                                 </div>
                             </div>

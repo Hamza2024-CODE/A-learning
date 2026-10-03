@@ -78,14 +78,14 @@ export default function Index({ metrics, byWilaya, bySpecialty }: Props) {
                         </div>
                     </Card>
 
-                    <Card className="hover:border-emerald-500/40 transition-colors">
+                    <Card className="hover:border-brand-500/40 transition-colors">
                         <div className="flex items-center justify-between">
                             <div>
                                 <p className="text-xs font-semibold text-zinc-500 dark:text-zinc-400">الملفات المصادق عليها</p>
-                                <p className="text-3xl font-black text-emerald-600 dark:text-emerald-400 mt-1 font-mono">{metrics.certifiedCount}</p>
-                                <span className="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium">ملف معتمد رسميًا</span>
+                                <p className="text-3xl font-black text-brand-600 dark:text-brand-400 mt-1 font-mono">{metrics.certifiedCount}</p>
+                                <span className="text-[11px] text-brand-600 dark:text-brand-400 font-medium">ملف معتمد رسميًا</span>
                             </div>
-                            <div className="w-12 h-12 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+                            <div className="w-12 h-12 rounded-xl bg-brand-500/10 text-brand-600 dark:text-brand-400 flex items-center justify-center">
                                 <ShieldCheck className="w-6 h-6" />
                             </div>
                         </div>
