@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import Card from '@/Components/Card';
 import Badge from '@/Components/Badge';
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, router } from '@inertiajs/react';
 import { 
     BookOpen, 
     CheckCircle2, 
@@ -17,7 +17,12 @@ import {
     AlertCircle,
     Info,
     Check,
-    ArrowLeft
+    ArrowLeft,
+    Edit3,
+    ToggleLeft,
+    ToggleRight,
+    X,
+    Save
 } from 'lucide-react';
 
 interface ExamItem {
@@ -43,11 +48,24 @@ interface ExamItem {
 
 interface Props {
     exams: ExamItem[];
+    canManage?: boolean;
 }
 
-export default function Index({ exams }: Props) {
+export default function Index({ exams, canManage = false }: Props) {
     const [searchTerm, setSearchTerm] = useState('');
     const [guideTab, setGuideTab] = useState<'overview' | 'steps' | 'grading'>('overview');
+    
+    // Edit Modal State
+    const [editingExam, setEditingExam] = useState<ExamItem | null>(null);
+    const [editForm, setEditForm] = useState({
+        title: '',
+        description: '',
+        duration_minutes: 30,
+        passing_score: 10,
+        total_score: 20,
+        is_active: true,
+    });
+    const [saving, setSaving] = useState(false);
 
     const filteredExams = exams.filter(e => 
         e.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -56,6 +74,44 @@ export default function Index({ exams }: Props) {
 
     const totalQuestions = exams.reduce((acc, curr) => acc + (curr.questions_count || 0), 0);
     const totalAttempts = exams.reduce((acc, curr) => acc + (curr.attempts_count || 0), 0);
+
+    const handleToggleActive = (exam: ExamItem) => {
+        const action = exam.is_active ? 'تعطيل' : 'تفعيل';
+        if (confirm(`هل أنت متأكد من رغبتك في ${action} امتحان: ${exam.title}؟`)) {
+            router.patch(`/exams/${exam.id}/toggle-active`, {}, {
+                preserveScroll: true,
+            });
+        }
+    };
+
+    const handleOpenEdit = (exam: ExamItem) => {
+        setEditingExam(exam);
+        setEditForm({
+            title: exam.title,
+            description: exam.description || '',
+            duration_minutes: exam.duration_minutes,
+            passing_score: exam.passing_score,
+            total_score: exam.total_score,
+            is_active: exam.is_active,
+        });
+    };
+
+    const handleSaveEdit = (e: React.FormEvent) => {
+        e.preventDefault();
+        if (!editingExam) return;
+
+        setSaving(true);
+        router.put(`/exams/${editingExam.id}`, editForm, {
+            preserveScroll: true,
+            onSuccess: () => {
+                setEditingExam(null);
+                setSaving(false);
+            },
+            onError: () => {
+                setSaving(false);
+            },
+        });
+    };
 
     return (
         <AuthenticatedLayout>
@@ -78,7 +134,7 @@ export default function Index({ exams }: Props) {
                                 بنك الامتحانات والتقييم البيداغوجي الموحد
                             </h1>
                             <p className="mt-2 text-xs sm:text-sm text-purple-100/90 leading-relaxed font-normal">
-                                منصة الاختبارات الإلكترونية لمتربصي دولة النيجر الشقيقة، مع التقييم الآلي الفوري، والتصحيح المقترن ببنك الأسئلة المعتمد وزارياً.
+                                منصة الاختبارات الإلكترونية لمتربصي دولة النيجر الشقيقة، مع التقييم الآلي الفوري، والتحكم في إعدادات الاختبارات ونقاط التقييم.
                             </p>
                         </div>
 
@@ -102,7 +158,7 @@ export default function Index({ exams }: Props) {
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 sm:gap-4">
                     <div className="p-4 sm:p-5 rounded-2xl sm:rounded-3xl bg-white dark:bg-[#171226] border border-zinc-200/80 dark:border-white/10 shadow-xs hover:border-brand-500/50 transition-all">
                         <div className="flex items-center justify-between">
-                            <span className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400">الامتحانات المعتمدة</span>
+                            <span className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400">الامتحانات المقررة</span>
                             <div className="p-2 rounded-xl bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-300">
                                 <BookOpen className="w-4 h-4" />
                             </div>
@@ -110,7 +166,9 @@ export default function Index({ exams }: Props) {
                         <p className="text-2xl sm:text-3xl font-black text-zinc-900 dark:text-white mt-2 font-mono">
                             {exams.length}
                         </p>
-                        <span className="text-[10px] text-zinc-400 block mt-1">امتحان تقييمي رسمي</span>
+                        <span className="text-[10px] text-zinc-400 block mt-1">
+                            {exams.filter(e => e.is_active).length} مفعل حالياً
+                        </span>
                     </div>
 
                     <div className="p-4 sm:p-5 rounded-2xl sm:rounded-3xl bg-white dark:bg-[#171226] border border-zinc-200/80 dark:border-white/10 shadow-xs hover:border-brand-500/50 transition-all">
@@ -140,7 +198,7 @@ export default function Index({ exams }: Props) {
                     </div>
                 </div>
 
-                {/* 3. Dedicated User Guide & How-To-Use Card (دليل الاستعمال وفضاء التقييم) */}
+                {/* 3. Dedicated User Guide Card */}
                 <div className="rounded-3xl bg-linear-to-br from-purple-50 via-indigo-50/40 to-white dark:from-[#1E1733] dark:via-[#171226] dark:to-[#120E22] border border-purple-200/70 dark:border-purple-800/40 p-5 sm:p-7 shadow-xs space-y-5">
                     <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-purple-200/60 dark:border-white/5">
                         <div className="flex items-center gap-3">
@@ -149,7 +207,7 @@ export default function Index({ exams }: Props) {
                             </div>
                             <div>
                                 <h3 className="text-sm sm:text-base font-black text-zinc-900 dark:text-white">
-                                    دليل الاستعمال: كيفية إجراء وتصحيح الامتحانات الإلكترونية
+                                    دليل الاستعمال: كيفية إدارة وإجراء وتصحيح الامتحانات الإلكترونية
                                 </h3>
                                 <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
                                     إرشادات واضحة وشاملة للمشرفين والمتربصين حول آليات التقييم الرقمي
@@ -203,7 +261,7 @@ export default function Index({ exams }: Props) {
                                     1. التخصيص والمطابقة البيداغوجية
                                 </span>
                                 <p className="text-[11px] text-zinc-600 dark:text-zinc-400">
-                                    تظهر لكل متربص الامتحانات الخاصة بتخصصه التكويني أو الامتحانات العامة المفتوحة، مع إمكانية تحكم الإدارة المركزية والأساتذة في محتوى بنك الأسئلة.
+                                    تظهر لكل متربص الامتحانات الخاصة بتخصصه التكويني أو الامتحانات العامة المفتوحة، مع إمكانية تحكم المشرف العام في تفعيل أو تعطيل أو تعديل أي اختبار.
                                 </p>
                             </div>
                             <div className="p-4 rounded-2xl bg-white dark:bg-white/[0.03] border border-purple-100 dark:border-white/5 space-y-2">
@@ -211,7 +269,7 @@ export default function Index({ exams }: Props) {
                                     2. النزاهة والمؤقت التنازلي المباشر
                                 </span>
                                 <p className="text-[11px] text-zinc-600 dark:text-zinc-400">
-                                    يتم تتبع وقت الاختبار لحظياً، حيث يُمنح المتربص مدة محددة (مثل 30 دقيقة) تنتهي معها جلسة الاختبار تلقائياً لضمان المساواة وتكافؤ الفرص.
+                                    يتم تتبع وقت الاختبار لحظياً، حيث يُمنح المتربص مدة محددة تنتهي معها جلسة الاختبار تلقائياً لضمان المساواة وتكافؤ الفرص.
                                 </p>
                             </div>
                             <div className="p-4 rounded-2xl bg-white dark:bg-white/[0.03] border border-purple-100 dark:border-white/5 space-y-2">
@@ -278,7 +336,7 @@ export default function Index({ exams }: Props) {
                     )}
                 </div>
 
-                {/* 4. Exams Catalog Grid (Responsive Cards View) */}
+                {/* 4. Exams Catalog Grid */}
                 <div className="space-y-4">
                     <div className="flex items-center justify-between">
                         <h2 className="text-sm sm:text-base font-black text-zinc-900 dark:text-white flex items-center gap-2">
@@ -291,16 +349,26 @@ export default function Index({ exams }: Props) {
                         {filteredExams.map((exam) => (
                             <div
                                 key={exam.id}
-                                className="p-5 rounded-3xl bg-white dark:bg-[#171226] border border-zinc-200/80 dark:border-white/10 shadow-xs hover:shadow-md hover:border-brand-500/40 transition-all flex flex-col justify-between space-y-4"
+                                className={`p-5 rounded-3xl bg-white dark:bg-[#171226] border shadow-xs hover:shadow-md transition-all flex flex-col justify-between space-y-4 ${
+                                    exam.is_active 
+                                        ? 'border-zinc-200/80 dark:border-white/10 hover:border-brand-500/40' 
+                                        : 'border-zinc-200/60 dark:border-white/5 opacity-75 bg-zinc-50/50'
+                                }`}
                             >
                                 <div className="space-y-3">
                                     <div className="flex items-center justify-between gap-2">
                                         <span className="text-[10px] font-bold px-2.5 py-1 rounded-lg bg-purple-100 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 font-mono">
                                             {exam.specialty?.name_ar || 'عام لكافة التخصصات'}
                                         </span>
-                                        <Badge variant="success" className="text-[10px]">
-                                            مفعل ومعتمد
-                                        </Badge>
+                                        {exam.is_active ? (
+                                            <Badge variant="success" className="text-[10px]">
+                                                مفعل ومعتمد
+                                            </Badge>
+                                        ) : (
+                                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-zinc-200 dark:bg-white/10 text-zinc-600 dark:text-zinc-400">
+                                                معطل مؤقتاً
+                                            </span>
+                                        )}
                                     </div>
 
                                     <div>
@@ -337,13 +405,38 @@ export default function Index({ exams }: Props) {
                                     </div>
                                 </div>
 
-                                <div className="pt-3 border-t border-zinc-100 dark:border-white/5 flex items-center justify-between text-xs text-zinc-400">
-                                    <span className="font-mono">
+                                <div className="pt-3 border-t border-zinc-100 dark:border-white/5 flex items-center justify-between text-xs">
+                                    <span className="font-mono text-zinc-400">
                                         {exam.attempts_count} محاولة مجتازة
                                     </span>
-                                    <span className="text-[10px] text-brand-600 dark:text-brand-400 font-bold">
-                                        تصحيح آلي فوري
-                                    </span>
+
+                                    {canManage && (
+                                        <div className="flex items-center gap-1.5">
+                                            <button
+                                                type="button"
+                                                onClick={() => handleOpenEdit(exam)}
+                                                className="p-1.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 dark:bg-white/5 dark:hover:bg-white/10 text-zinc-700 dark:text-zinc-200 text-xs font-bold transition flex items-center gap-1"
+                                                title="تعديل إعدادات الامتحان والنقاط"
+                                            >
+                                                <Edit3 className="w-3.5 h-3.5" />
+                                                <span>تعديل</span>
+                                            </button>
+
+                                            <button
+                                                type="button"
+                                                onClick={() => handleToggleActive(exam)}
+                                                className={`p-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1 ${
+                                                    exam.is_active
+                                                        ? 'bg-rose-50 hover:bg-rose-100 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300'
+                                                        : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300'
+                                                }`}
+                                                title={exam.is_active ? 'تعطيل الامتحان' : 'تفعيل الامتحان'}
+                                            >
+                                                {exam.is_active ? <ToggleRight className="w-3.5 h-3.5" /> : <ToggleLeft className="w-3.5 h-3.5" />}
+                                                <span>{exam.is_active ? 'تعطيل' : 'تفعيل'}</span>
+                                            </button>
+                                        </div>
+                                    )}
                                 </div>
                             </div>
                         ))}
@@ -351,6 +444,146 @@ export default function Index({ exams }: Props) {
                 </div>
 
             </div>
+
+            {/* Edit Exam Modal */}
+            {editingExam && (
+                <div 
+                    className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4" 
+                    dir="rtl"
+                    onClick={() => setEditingExam(null)}
+                >
+                    <div 
+                        className="relative max-w-xl w-full bg-white dark:bg-[#151028] rounded-3xl shadow-2xl p-6 border border-zinc-200 dark:border-white/10 space-y-5 animate-fade-in-up"
+                        onClick={(e) => e.stopPropagation()}
+                    >
+                        <div className="flex items-center justify-between pb-4 border-b border-zinc-100 dark:border-white/5">
+                            <div className="flex items-center gap-2.5">
+                                <div className="w-9 h-9 rounded-xl bg-purple-100 dark:bg-purple-950 text-purple-700 dark:text-purple-300 flex items-center justify-center font-bold">
+                                    <Edit3 className="w-5 h-5" />
+                                </div>
+                                <div>
+                                    <h3 className="font-black text-sm text-zinc-900 dark:text-white">
+                                        تعديل إعدادات الامتحان والنقاط
+                                    </h3>
+                                    <p className="text-[11px] text-zinc-400">تحديث تفاصيل ومعايير الاختبار البيداغوجي</p>
+                                </div>
+                            </div>
+                            <button
+                                onClick={() => setEditingExam(null)}
+                                className="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-600"
+                            >
+                                <X className="w-5 h-5" />
+                            </button>
+                        </div>
+
+                        <form onSubmit={handleSaveEdit} className="space-y-4">
+                            <div>
+                                <label className="block text-xs font-bold text-zinc-700 dark:text-zinc-300 mb-1">
+                                    عنوان الامتحان
+                                </label>
+                                <input
+                                    type="text"
+                                    required
+                                    value={editForm.title}
+                                    onChange={(e) => setEditForm({ ...editForm, title: e.target.value })}
+                                    className="w-full px-3 py-2 text-xs rounded-xl border border-zinc-300 dark:border-white/10 bg-zinc-50 dark:bg-white/5 text-zinc-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-brand-500"
+                                />
+                            </div>
+
+                            <div>
+                                <label className="block text-xs font-bold text-zinc-700 dark:text-zinc-300 mb-1">
+                                    وصف الامتحان والإرشادات
+                                </label>
+                                <textarea
+                                    rows={2}
+                                    value={editForm.description}
+                                    onChange={(e) => setEditForm({ ...editForm, description: e.target.value })}
+                                    className="w-full px-3 py-2 text-xs rounded-xl border border-zinc-300 dark:border-white/10 bg-zinc-50 dark:bg-white/5 text-zinc-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-brand-500"
+                                />
+                            </div>
+
+                            <div className="grid grid-cols-3 gap-3">
+                                <div>
+                                    <label className="block text-xs font-bold text-zinc-700 dark:text-zinc-300 mb-1">
+                                        المدة (دقائق)
+                                    </label>
+                                    <input
+                                        type="number"
+                                        required
+                                        min="5"
+                                        max="360"
+                                        value={editForm.duration_minutes}
+                                        onChange={(e) => setEditForm({ ...editForm, duration_minutes: parseInt(e.target.value) || 30 })}
+                                        className="w-full px-3 py-2 text-xs rounded-xl border border-zinc-300 dark:border-white/10 bg-zinc-50 dark:bg-white/5 text-zinc-900 dark:text-white font-mono focus:outline-hidden focus:ring-2 focus:ring-brand-500"
+                                    />
+                                </div>
+
+                                <div>
+                                    <label className="block text-xs font-bold text-zinc-700 dark:text-zinc-300 mb-1">
+                                        علامة النجاح
+                                    </label>
+                                    <input
+                                        type="number"
+                                        required
+                                        step="0.5"
+                                        min="0"
+                                        value={editForm.passing_score}
+                                        onChange={(e) => setEditForm({ ...editForm, passing_score: parseFloat(e.target.value) || 0 })}
+                                        className="w-full px-3 py-2 text-xs rounded-xl border border-zinc-300 dark:border-white/10 bg-zinc-50 dark:bg-white/5 text-zinc-900 dark:text-white font-mono focus:outline-hidden focus:ring-2 focus:ring-brand-500"
+                                    />
+                                </div>
+
+                                <div>
+                                    <label className="block text-xs font-bold text-zinc-700 dark:text-zinc-300 mb-1">
+                                        العلامة الإجمالية
+                                    </label>
+                                    <input
+                                        type="number"
+                                        required
+                                        step="0.5"
+                                        min="1"
+                                        value={editForm.total_score}
+                                        onChange={(e) => setEditForm({ ...editForm, total_score: parseFloat(e.target.value) || 20 })}
+                                        className="w-full px-3 py-2 text-xs rounded-xl border border-zinc-300 dark:border-white/10 bg-zinc-50 dark:bg-white/5 text-zinc-900 dark:text-white font-mono focus:outline-hidden focus:ring-2 focus:ring-brand-500"
+                                    />
+                                </div>
+                            </div>
+
+                            <div className="pt-2">
+                                <label className="flex items-center gap-2 cursor-pointer">
+                                    <input
+                                        type="checkbox"
+                                        checked={editForm.is_active}
+                                        onChange={(e) => setEditForm({ ...editForm, is_active: e.target.checked })}
+                                        className="rounded text-brand-600 focus:ring-brand-500"
+                                    />
+                                    <span className="text-xs font-bold text-zinc-700 dark:text-zinc-300">
+                                        امتحان مفعل ومتاح للمتربصين للاجتياز
+                                    </span>
+                                </label>
+                            </div>
+
+                            <div className="flex items-center justify-end gap-3 pt-3 border-t border-zinc-100 dark:border-white/5">
+                                <button
+                                    type="button"
+                                    onClick={() => setEditingExam(null)}
+                                    className="px-4 py-2 rounded-xl border border-zinc-300 dark:border-white/10 text-xs font-bold text-zinc-700 dark:text-zinc-300"
+                                >
+                                    إلغاء
+                                </button>
+                                <button
+                                    type="submit"
+                                    disabled={saving}
+                                    className="inline-flex items-center gap-1.5 px-6 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-black shadow-md transition disabled:opacity-50"
+                                >
+                                    <Save className="w-4 h-4" />
+                                    <span>{saving ? 'جاري الحفظ...' : 'حفظ التعديلات'}</span>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            )}
         </AuthenticatedLayout>
     );
 }

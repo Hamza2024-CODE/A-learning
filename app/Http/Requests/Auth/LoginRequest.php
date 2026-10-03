@@ -83,6 +83,19 @@ class LoginRequest extends FormRequest
             $authenticated = Auth::attempt([$secondaryField => $input, 'password' => $password], $remember);
         }
 
+        if ($authenticated && !Auth::user()->is_active) {
+            $deactivatedUser = Auth::user();
+            Auth::logout();
+            AuditLogger::log(
+                action: 'LOGIN_BLOCKED_INACTIVE',
+                description: "محاولة دخول مرفوضة لحساب معطل: #{$deactivatedUser->id} [{$input}]",
+                userId: $deactivatedUser->id
+            );
+            throw ValidationException::withMessages([
+                'username' => 'تم تعطيل هذا الحساب من طرف إدارة النظام. يرجى التواصل مع المشرف العام.',
+            ]);
+        }
+
         if (! $authenticated) {
             RateLimiter::hit($this->throttleKey());
 

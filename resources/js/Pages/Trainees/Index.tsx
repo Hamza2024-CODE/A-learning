@@ -19,7 +19,9 @@ import {
     GraduationCap,
     MapPin,
     FileText,
-    Calendar
+    Calendar,
+    LayoutGrid,
+    Table as TableIcon
 } from 'lucide-react';
 
 interface PaginatedData<T> {
@@ -80,6 +82,21 @@ export default function Index({ trainees, filters, wilayas, etablissements, spec
     const [selectedSpecialty, setSelectedSpecialty] = useState(filters.specialty_id || '');
     const [selectedStatus, setSelectedStatus] = useState(filters.status || '');
     
+    // View mode: 'table' vs 'cards'
+    const [viewMode, setViewMode] = useState<'table' | 'cards'>(() => {
+        if (typeof window !== 'undefined') {
+            return (localStorage.getItem('trainees_view_mode') as 'table' | 'cards') || 'table';
+        }
+        return 'table';
+    });
+
+    const changeViewMode = (mode: 'table' | 'cards') => {
+        setViewMode(mode);
+        if (typeof window !== 'undefined') {
+            localStorage.setItem('trainees_view_mode', mode);
+        }
+    };
+
     // Drawer state
     const [selectedTrainee, setSelectedTrainee] = useState<TraineeDetail | null>(null);
     const [isDrawerOpen, setIsDrawerOpen] = useState(false);
@@ -279,170 +296,228 @@ export default function Index({ trainees, filters, wilayas, etablissements, spec
                     )}
                 </div>
 
-                {/* 3. Trainees Content (Responsive: Cards on Mobile, Table on Desktop) */}
-                
-                {/* Mobile Cards View (Visible on < md) */}
-                <div className="md:hidden space-y-3">
-                    {trainees.data.length === 0 ? (
-                        <div className="p-8 bg-white dark:bg-[#171226] rounded-3xl text-center text-zinc-400 text-xs border border-zinc-200 dark:border-white/10">
-                            لا يوجد متربصون مطابقون لمعايير البحث
-                        </div>
-                    ) : (
-                        trainees.data.map((trainee) => (
-                            <div 
-                                key={trainee.id}
-                                className="p-4 bg-white dark:bg-[#171226] rounded-2xl border border-zinc-200/80 dark:border-white/10 shadow-xs space-y-3"
-                            >
-                                <div className="flex items-start justify-between gap-3">
-                                    <div className="flex items-center gap-2.5">
-                                        <div className="w-10 h-10 rounded-xl bg-purple-100 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 font-bold text-xs flex items-center justify-center shrink-0">
-                                            {trainee.photo_path ? (
-                                                <img src={"/storage/" + trainee.photo_path} alt="" className="w-full h-full object-cover rounded-xl" />
-                                            ) : (
-                                                `${trainee.first_name[0]}${trainee.last_name[0]}`
-                                            )}
-                                        </div>
-                                        <div>
-                                            <h3 className="text-xs font-black text-zinc-900 dark:text-white">
-                                                {trainee.first_name} {trainee.last_name}
-                                            </h3>
-                                            <p className="text-[10px] text-zinc-400 font-mono mt-0.5">
-                                                جواز: {trainee.passport_number}
-                                            </p>
-                                        </div>
-                                    </div>
-                                    <Badge variant="success" className="text-[10px]">
-                                        {trainee.status || 'مسجل'}
-                                    </Badge>
-                                </div>
+                {/* 3. Section Title + Table vs Cards View Toggle */}
+                <div className="flex items-center justify-between gap-3">
+                    <div>
+                        <h2 className="text-sm sm:text-base font-black text-zinc-900 dark:text-white flex items-center gap-2">
+                            <Building2 className="w-5 h-5 text-brand-600" />
+                            <span>قائمة المتربصين ({trainees.total})</span>
+                        </h2>
+                    </div>
 
-                                <div className="text-[11px] text-zinc-600 dark:text-zinc-400 space-y-1 pt-2 border-t border-zinc-100 dark:border-white/5">
-                                    <p className="flex items-center gap-1.5">
-                                        <GraduationCap className="w-3.5 h-3.5 text-brand-600 shrink-0" />
-                                        <span>{trainee.specialty?.name_ar || 'تخصص مهني'}</span>
-                                    </p>
-                                    <p className="flex items-center gap-1.5">
-                                        <Building2 className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
-                                        <span className="truncate">{trainee.etablissement?.NomAr || trainee.etablissement?.NomFr || 'معهد تكويني'}</span>
-                                    </p>
-                                </div>
+                    {/* View Mode Toggle Buttons */}
+                    <div className="flex items-center gap-1 bg-white dark:bg-[#171226] p-1 rounded-2xl border border-zinc-200/80 dark:border-white/10 shadow-xs">
+                        <button
+                            type="button"
+                            onClick={() => changeViewMode('table')}
+                            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
+                                viewMode === 'table'
+                                    ? 'bg-brand-600 text-white shadow-xs'
+                                    : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
+                            }`}
+                        >
+                            <TableIcon className="w-3.5 h-3.5" />
+                            <span className="hidden sm:inline">عرض جدول</span>
+                        </button>
 
-                                <div className="flex items-center gap-2 pt-2 border-t border-zinc-100 dark:border-white/5">
-                                    <button
-                                        onClick={() => handleOpenDrawer(trainee)}
-                                        className="flex-1 py-2 px-3 rounded-xl bg-purple-50 dark:bg-purple-950/50 text-purple-700 dark:text-purple-300 font-bold text-xs text-center flex items-center justify-center gap-1.5"
-                                    >
-                                        <Eye className="w-3.5 h-3.5" />
-                                        <span>معاينة الملف</span>
-                                    </button>
-                                    <Link
-                                        href={`/trainees/${trainee.id}/receipt`}
-                                        className="py-2 px-3 rounded-xl border border-zinc-200 dark:border-white/10 text-zinc-600 dark:text-zinc-300 font-bold text-xs flex items-center justify-center gap-1.5"
-                                    >
-                                        <Printer className="w-3.5 h-3.5" />
-                                        <span>الوصل</span>
-                                    </Link>
-                                </div>
-                            </div>
-                        ))
-                    )}
-                </div>
-
-                {/* Desktop Table View (Visible on md and up) */}
-                <div className="hidden md:block bg-white dark:bg-[#171226] rounded-3xl border border-zinc-200/80 dark:border-white/10 shadow-xs overflow-hidden">
-                    <div className="overflow-x-auto">
-                        <table className="w-full text-right text-xs">
-                            <thead className="bg-zinc-50 dark:bg-white/[0.02] text-zinc-600 dark:text-zinc-400 font-bold border-b border-zinc-100 dark:border-white/5">
-                                <tr>
-                                    <th className="py-3.5 px-4 w-12 text-center">#</th>
-                                    <th className="py-3.5 px-4">المتربص</th>
-                                    <th className="py-3.5 px-4">رقم الجواز</th>
-                                    <th className="py-3.5 px-4">رمز التسجيل</th>
-                                    <th className="py-3.5 px-4">الولاية والمؤسسة</th>
-                                    <th className="py-3.5 px-4">التخصص</th>
-                                    <th className="py-3.5 px-4">الحالة</th>
-                                    <th className="py-3.5 px-4 text-center">الإجراءات</th>
-                                </tr>
-                            </thead>
-                            <tbody className="divide-y divide-zinc-100 dark:divide-white/5">
-                                {trainees.data.length === 0 ? (
-                                    <tr>
-                                        <td colSpan={8} className="py-12 text-center text-zinc-400">
-                                            لا توجد سجلات مطابقة لمعايير البحث الحالية
-                                        </td>
-                                    </tr>
-                                ) : (
-                                    trainees.data.map((trainee, idx) => (
-                                        <tr key={trainee.id} className="hover:bg-purple-50/40 dark:hover:bg-white/[0.02] transition">
-                                            <td className="py-3.5 px-4 text-center font-mono text-zinc-400">
-                                                {trainees.from + idx}
-                                            </td>
-                                            <td className="py-3.5 px-4">
-                                                <div className="flex items-center gap-2.5">
-                                                    <div className="w-8 h-8 rounded-xl bg-purple-100 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 font-bold text-xs flex items-center justify-center shrink-0">
-                                                        {trainee.first_name[0]}{trainee.last_name[0]}
-                                                    </div>
-                                                    <div>
-                                                        <p className="font-black text-zinc-900 dark:text-white">
-                                                            {trainee.first_name} {trainee.last_name}
-                                                        </p>
-                                                        <span className="text-[10px] text-zinc-400">
-                                                            {trainee.gender === 'MALE' ? 'ذكر' : 'أنثى'}
-                                                        </span>
-                                                    </div>
-                                                </div>
-                                            </td>
-                                            <td className="py-3.5 px-4 font-mono font-bold text-zinc-700 dark:text-zinc-300">
-                                                {trainee.passport_number}
-                                            </td>
-                                            <td className="py-3.5 px-4 font-mono text-purple-700 dark:text-purple-300">
-                                                <span className="px-2 py-0.5 rounded-md bg-purple-50 dark:bg-purple-950/60">
-                                                    {trainee.registration_code}
-                                                </span>
-                                            </td>
-                                            <td className="py-3.5 px-4">
-                                                <p className="font-bold text-zinc-800 dark:text-zinc-200">
-                                                    {trainee.wilaya?.Wilayaa || 'ولاية'}
-                                                </p>
-                                                <p className="text-[10px] text-zinc-400 truncate max-w-xs">
-                                                    {trainee.etablissement?.NomAr || trainee.etablissement?.NomFr || 'مؤسسة تكوينية'}
-                                                </p>
-                                            </td>
-                                            <td className="py-3.5 px-4 font-medium text-zinc-700 dark:text-zinc-300">
-                                                {trainee.specialty?.name_ar || 'تكوين عام'}
-                                            </td>
-                                            <td className="py-3.5 px-4">
-                                                <Badge variant="success" className="text-[10px]">
-                                                    {trainee.status || 'مسجل'}
-                                                </Badge>
-                                            </td>
-                                            <td className="py-3.5 px-4 text-center">
-                                                <div className="flex items-center justify-center gap-1.5">
-                                                    <button
-                                                        onClick={() => handleOpenDrawer(trainee)}
-                                                        className="p-1.5 rounded-lg text-purple-600 hover:bg-purple-50 dark:hover:bg-purple-950/50 transition"
-                                                        title="فحص ومعاينة الملف"
-                                                    >
-                                                        <Eye className="w-4 h-4" />
-                                                    </button>
-                                                    <Link
-                                                        href={`/trainees/${trainee.id}/receipt`}
-                                                        className="p-1.5 rounded-lg text-zinc-400 hover:text-brand-600 hover:bg-zinc-100 dark:hover:bg-white/5 transition"
-                                                        title="طباعة وصل التسجيل والـ QR"
-                                                    >
-                                                        <Printer className="w-4 h-4" />
-                                                    </Link>
-                                                </div>
-                                            </td>
-                                        </tr>
-                                    ))
-                                )}
-                            </tbody>
-                        </table>
+                        <button
+                            type="button"
+                            onClick={() => changeViewMode('cards')}
+                            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
+                                viewMode === 'cards'
+                                    ? 'bg-brand-600 text-white shadow-xs'
+                                    : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
+                            }`}
+                        >
+                            <LayoutGrid className="w-3.5 h-3.5" />
+                            <span className="hidden sm:inline">عرض بطاقات</span>
+                        </button>
                     </div>
                 </div>
 
-                {/* 4. Pagination */}
+                {/* 4. Trainees Display: Either Table or Cards */}
+                
+                {/* Cards View (When viewMode === 'cards') */}
+                {viewMode === 'cards' && (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                        {trainees.data.length === 0 ? (
+                            <div className="col-span-full p-12 bg-white dark:bg-[#171226] rounded-3xl text-center text-zinc-400 text-xs border border-zinc-200 dark:border-white/10">
+                                لا يوجد متربصون مطابقون لمعايير البحث
+                            </div>
+                        ) : (
+                            trainees.data.map((trainee) => (
+                                <div 
+                                    key={trainee.id}
+                                    className="p-5 bg-white dark:bg-[#171226] rounded-3xl border border-zinc-200/80 dark:border-white/10 shadow-xs hover:border-brand-500/40 transition-all flex flex-col justify-between space-y-4"
+                                >
+                                    <div className="space-y-3">
+                                        <div className="flex items-start justify-between gap-3">
+                                            <div className="flex items-center gap-3">
+                                                <div className="w-12 h-12 rounded-2xl bg-purple-100 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 font-bold text-sm flex items-center justify-center shrink-0 overflow-hidden">
+                                                    {trainee.photo_path ? (
+                                                        <img src={`/storage/${trainee.photo_path}`} alt="" className="w-full h-full object-cover" />
+                                                    ) : (
+                                                        `${trainee.first_name[0]}${trainee.last_name[0]}`
+                                                    )}
+                                                </div>
+                                                <div>
+                                                    <h3 className="text-sm font-black text-zinc-900 dark:text-white">
+                                                        {trainee.first_name} {trainee.last_name}
+                                                    </h3>
+                                                    <span className="text-[10px] text-zinc-400 font-mono block mt-0.5">
+                                                        جواز: {trainee.passport_number}
+                                                    </span>
+                                                </div>
+                                            </div>
+                                            <Badge variant="success" className="text-[10px]">
+                                                {trainee.status || 'مسجل'}
+                                            </Badge>
+                                        </div>
+
+                                        <div className="text-xs text-zinc-600 dark:text-zinc-400 space-y-1.5 pt-2 border-t border-zinc-100 dark:border-white/5">
+                                            <p className="flex items-center gap-1.5">
+                                                <GraduationCap className="w-4 h-4 text-brand-600 shrink-0" />
+                                                <span className="font-bold text-zinc-800 dark:text-zinc-200">{trainee.specialty?.name_ar || 'تخصص مهني'}</span>
+                                            </p>
+                                            <p className="flex items-center gap-1.5 text-[11px]">
+                                                <Building2 className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
+                                                <span className="truncate">{trainee.etablissement?.NomAr || trainee.etablissement?.NomFr || 'معهد تكويني'}</span>
+                                            </p>
+                                            <p className="flex items-center gap-1.5 text-[11px]">
+                                                <MapPin className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
+                                                <span>ولاية {trainee.wilaya?.Wilayaa || 'الجزائر'}</span>
+                                            </p>
+                                        </div>
+                                    </div>
+
+                                    <div className="flex items-center gap-2 pt-3 border-t border-zinc-100 dark:border-white/5">
+                                        <button
+                                            type="button"
+                                            onClick={() => handleOpenDrawer(trainee)}
+                                            className="flex-1 py-2.5 px-3 rounded-xl bg-purple-50 hover:bg-purple-100 dark:bg-purple-950/60 dark:hover:bg-purple-900/60 text-purple-700 dark:text-purple-300 font-bold text-xs text-center flex items-center justify-center gap-1.5 transition"
+                                        >
+                                            <Eye className="w-3.5 h-3.5" />
+                                            <span>معاينة الملف</span>
+                                        </button>
+                                        <Link
+                                            href={`/trainees/${trainee.id}/receipt`}
+                                            target="_blank"
+                                            className="py-2.5 px-3 rounded-xl border border-zinc-200 dark:border-white/10 hover:bg-zinc-100 dark:hover:bg-white/5 text-zinc-700 dark:text-zinc-300 font-bold text-xs flex items-center justify-center gap-1.5 transition"
+                                            title="طباعة وصل التسجيل"
+                                        >
+                                            <Printer className="w-3.5 h-3.5" />
+                                            <span>الوصل</span>
+                                        </Link>
+                                    </div>
+                                </div>
+                            ))
+                        )}
+                    </div>
+                )}
+
+                {/* Table View (When viewMode === 'table') */}
+                {viewMode === 'table' && (
+                    <div className="bg-white dark:bg-[#171226] rounded-3xl border border-zinc-200/80 dark:border-white/10 shadow-xs overflow-hidden">
+                        <div className="overflow-x-auto">
+                            <table className="w-full text-right text-xs">
+                                <thead className="bg-zinc-50 dark:bg-white/[0.02] text-zinc-600 dark:text-zinc-400 font-bold border-b border-zinc-100 dark:border-white/5">
+                                    <tr>
+                                        <th className="py-3.5 px-4 w-12 text-center">#</th>
+                                        <th className="py-3.5 px-4">المتربص</th>
+                                        <th className="py-3.5 px-4">رقم الجواز</th>
+                                        <th className="py-3.5 px-4">رمز التسجيل</th>
+                                        <th className="py-3.5 px-4">الولاية والمؤسسة</th>
+                                        <th className="py-3.5 px-4">التخصص</th>
+                                        <th className="py-3.5 px-4">الحالة</th>
+                                        <th className="py-3.5 px-4 text-center">الإجراءات</th>
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y divide-zinc-100 dark:divide-white/5">
+                                    {trainees.data.length === 0 ? (
+                                        <tr>
+                                            <td colSpan={8} className="py-12 text-center text-zinc-400">
+                                                لا توجد سجلات مطابقة لمعايير البحث الحالية
+                                            </td>
+                                        </tr>
+                                    ) : (
+                                        trainees.data.map((trainee, idx) => (
+                                            <tr key={trainee.id} className="hover:bg-purple-50/40 dark:hover:bg-white/[0.02] transition">
+                                                <td className="py-3.5 px-4 text-center font-mono text-zinc-400">
+                                                    {trainees.from + idx}
+                                                </td>
+                                                <td className="py-3.5 px-4">
+                                                    <div className="flex items-center gap-2.5">
+                                                        <div className="w-8 h-8 rounded-xl bg-purple-100 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 font-bold text-xs flex items-center justify-center shrink-0 overflow-hidden">
+                                                            {trainee.photo_path ? (
+                                                                <img src={`/storage/${trainee.photo_path}`} alt="" className="w-full h-full object-cover" />
+                                                            ) : (
+                                                                `${trainee.first_name[0]}${trainee.last_name[0]}`
+                                                            )}
+                                                        </div>
+                                                        <div>
+                                                            <p className="font-black text-zinc-900 dark:text-white">
+                                                                {trainee.first_name} {trainee.last_name}
+                                                            </p>
+                                                            <span className="text-[10px] text-zinc-400">
+                                                                {trainee.gender === 'MALE' ? 'ذكر' : 'أنثى'}
+                                                            </span>
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                                <td className="py-3.5 px-4 font-mono font-bold text-zinc-700 dark:text-zinc-300">
+                                                    {trainee.passport_number}
+                                                </td>
+                                                <td className="py-3.5 px-4 font-mono text-purple-700 dark:text-purple-300">
+                                                    <span className="px-2 py-0.5 rounded-md bg-purple-50 dark:bg-purple-950/60">
+                                                        {trainee.registration_code}
+                                                    </span>
+                                                </td>
+                                                <td className="py-3.5 px-4">
+                                                    <p className="font-bold text-zinc-800 dark:text-zinc-200">
+                                                        {trainee.wilaya?.Wilayaa || 'ولاية'}
+                                                    </p>
+                                                    <p className="text-[10px] text-zinc-400 truncate max-w-xs">
+                                                        {trainee.etablissement?.NomAr || trainee.etablissement?.NomFr || 'مؤسسة تكوينية'}
+                                                    </p>
+                                                </td>
+                                                <td className="py-3.5 px-4 font-medium text-zinc-700 dark:text-zinc-300">
+                                                    {trainee.specialty?.name_ar || 'تكوين عام'}
+                                                </td>
+                                                <td className="py-3.5 px-4">
+                                                    <Badge variant="success" className="text-[10px]">
+                                                        {trainee.status || 'مسجل'}
+                                                    </Badge>
+                                                </td>
+                                                <td className="py-3.5 px-4 text-center">
+                                                    <div className="flex items-center justify-center gap-1.5">
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => handleOpenDrawer(trainee)}
+                                                            className="p-1.5 rounded-lg text-purple-600 hover:bg-purple-50 dark:hover:bg-purple-950/50 transition"
+                                                            title="فحص ومعاينة الملف"
+                                                        >
+                                                            <Eye className="w-4 h-4" />
+                                                        </button>
+                                                        <Link
+                                                            href={`/trainees/${trainee.id}/receipt`}
+                                                            target="_blank"
+                                                            className="p-1.5 rounded-lg text-zinc-400 hover:text-brand-600 hover:bg-zinc-100 dark:hover:bg-white/5 transition"
+                                                            title="طباعة وصل التسجيل والـ QR"
+                                                        >
+                                                            <Printer className="w-4 h-4" />
+                                                        </Link>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        ))
+                                    )}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                )}
+
+                {/* 5. Pagination */}
                 {trainees.links.length > 3 && (
                     <div className="flex items-center justify-center gap-1.5 pt-4">
                         {trainees.links.map((link, idx) => (
@@ -462,7 +537,7 @@ export default function Index({ trainees, filters, wilayas, etablissements, spec
                     </div>
                 )}
 
-                {/* Trainee Details Drawer */}
+                {/* Trainee Details Expansive Modal */}
                 <TraineeDrawer
                     isOpen={isDrawerOpen}
                     onClose={() => setIsDrawerOpen(false)}

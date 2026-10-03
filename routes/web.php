@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AdminDashboardController;
+use App\Http\Controllers\Admin\AdminUserController;
 use App\Http\Controllers\Auth\ChangePasswordController;
 use App\Http\Controllers\Directorate\DirectorateDashboardController;
 use App\Http\Controllers\Institution\InstitutionDashboardController;
@@ -24,7 +25,7 @@ Route::get('/', function () {
     ]);
 })->name('home');
 
-// Must Change Password Routes (Authenticated, but exempt from must.change.password middleware)
+// Must Change Password Routes
 Route::middleware('auth')->group(function () {
     Route::get('/account/change-password', [ChangePasswordController::class, 'show'])
         ->name('password.change');
@@ -32,12 +33,12 @@ Route::middleware('auth')->group(function () {
         ->name('password.change.update');
 });
 
-// Central Dashboard Router: Automatically redirects authenticated user to their role space
+// Central Dashboard Router
 Route::get('/dashboard', function () {
     return redirect()->route(auth()->user()->dashboardRoute());
 })->middleware(['auth', 'must.change.password'])->name('dashboard');
 
-// Protected Trainees Management Routes (Scoped by TraineePolicy)
+// Protected Trainees Management Routes
 Route::middleware(['auth', 'must.change.password'])->group(function () {
     Route::get('/trainees', [TraineeController::class, 'index'])->name('trainees.index');
     Route::get('/trainees/create', [TraineeController::class, 'create'])->name('trainees.create');
@@ -52,6 +53,8 @@ Route::middleware(['auth', 'must.change.password'])->group(function () {
 
     // Online Examination Routes
     Route::get('/exams', [ExamController::class, 'index'])->name('exams.index');
+    Route::patch('/exams/{exam}/toggle-active', [ExamController::class, 'toggleActive'])->name('exams.toggle-active');
+    Route::put('/exams/{exam}', [ExamController::class, 'update'])->name('exams.update');
     Route::get('/exams/{exam}/take', [ExamController::class, 'take'])->name('exams.take');
     Route::post('/exams/{exam}/submit', [ExamController::class, 'submit'])->name('exams.submit');
     Route::get('/exams/attempts/{attempt}/result', [ExamController::class, 'result'])->name('exams.result');
@@ -63,6 +66,8 @@ Route::middleware(['auth', 'must.change.password'])->group(function () {
 // 1. Super Admin Area
 Route::middleware(['auth', 'must.change.password', 'role:SUPER_ADMIN'])->prefix('admin')->group(function () {
     Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('admin.dashboard');
+    Route::get('/users', [AdminUserController::class, 'index'])->name('admin.users.index');
+    Route::patch('/users/{user}/toggle-status', [AdminUserController::class, 'toggleStatus'])->name('admin.users.toggle-status');
 });
 
 // 2. Ministry Central Management Area
@@ -70,14 +75,14 @@ Route::middleware(['auth', 'must.change.password', 'role:SUPER_ADMIN,MINISTRY_AD
     Route::get('/dashboard', [MinistryDashboardController::class, 'index'])->name('ministry.dashboard');
 });
 
-// 3. Directorate of Vocational Training Area (DFEP)
+// 3. Directorate Area (DFEP)
 Route::middleware(['auth', 'must.change.password', 'role:SUPER_ADMIN,MINISTRY_ADMIN,DIRECTORATE_ADMIN'])->prefix('directorate')->group(function () {
     Route::get('/dashboard', [DirectorateDashboardController::class, 'index'])->name('directorate.dashboard');
     Route::get('/institutions/{id}', [DirectorateDashboardController::class, 'showInstitution'])->name('directorate.institutions.show');
     Route::get('/trainees/{id}', [DirectorateDashboardController::class, 'showTrainee'])->name('directorate.trainees.show');
 });
 
-// 4. Institution Area (CFPA / INSFP)
+// 4. Institution Area
 Route::middleware(['auth', 'must.change.password', 'role:SUPER_ADMIN,INSTITUTION_ADMIN'])->prefix('institution')->group(function () {
     Route::get('/dashboard', [InstitutionDashboardController::class, 'index'])->name('institution.dashboard');
     Route::get('/trainees/{id}', [InstitutionDashboardController::class, 'showTrainee'])->name('institution.trainees.show');

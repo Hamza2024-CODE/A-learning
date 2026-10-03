@@ -68,14 +68,69 @@ class ExamController extends Controller
         }
 
         // Administrative view of all exams and results
-        $exams = Exam::with(['specialty', 'creator:id,name'])
+        $exams = Exam::with(['specialty', 'creator:id,name', 'questions'])
             ->withCount(['questions', 'attempts'])
             ->orderBy('id', 'desc')
             ->get();
 
         return Inertia::render('Exams/Index', [
             'exams' => $exams,
+            'canManage' => $user->isSuperAdmin() || $user->isMinistryAdmin(),
         ]);
+    }
+
+    /**
+     * Toggle active/inactive status of an exam.
+     */
+    public function toggleActive(Request $request, Exam $exam)
+    {
+        $user = $request->user();
+        if (! ($user->isSuperAdmin() || $user->isMinistryAdmin())) {
+            abort(403, 'غير مصرح لك بتعديل حالة الامتحان.');
+        }
+
+        $exam->is_active = ! $exam->is_active;
+        $exam->save();
+
+        AuditLogger::log(
+            action: $exam->is_active ? 'EXAM_ACTIVATED' : 'EXAM_DEACTIVATED',
+            description: ($exam->is_active ? 'تفعيل الامتحان: ' : 'تعطيل الامتحان: ') . "{$exam->title} (#{$exam->id})",
+            entity: $exam,
+            userId: $user->id
+        );
+
+        return back()->with('success', 'تم تعديل حالة تفعيل الامتحان بنجاح.');
+    }
+
+    /**
+     * Update exam details (title, scores, duration).
+     */
+    public function update(Request $request, Exam $exam)
+    {
+        $user = $request->user();
+        if (! ($user->isSuperAdmin() || $user->isMinistryAdmin())) {
+            abort(403, 'غير مصرح لك بتعديل هذا الامتحان.');
+        }
+
+        $validated = $request->validate([
+            'title' => ['required', 'string', 'max:255'],
+            'description' => ['nullable', 'string'],
+            'duration_minutes' => ['required', 'integer', 'min:5', 'max:360'],
+            'passing_score' => ['required', 'numeric', 'min:0'],
+            'total_score' => ['required', 'numeric', 'min:1'],
+            'is_active' => ['boolean'],
+        ]);
+
+        $exam->update($validated);
+
+        AuditLogger::log(
+            action: 'EXAM_UPDATED',
+            description: "تعديل إعدادات الامتحان: {$exam->title} (#{$exam->id})",
+            entity: $exam,
+            userId: $user->id
+        );
+
+        return back()->with('success', 'تم حفظ تعديلات الامتحان بنجاح.');
     }
 
     /**
@@ -159,7 +214,7 @@ class ExamController extends Controller
             $attempt = TraineeExamAttempt::create([
                 'trainee_id' => $trainee->id,
                 'exam_id' => $exam->id,
-                'started_at' => now()->subMinutes(15), // recorded attempt
+                'started_at' => now()->subMinutes(15),
                 'completed_at' => now(),
                 'score' => $calculatedScore,
                 'total_possible' => $exam->total_score,

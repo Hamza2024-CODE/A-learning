@@ -76,6 +76,13 @@ export default function AuthenticatedLayout({
             show: !isTrainee,
         },
         {
+            name: 'إدارة المستخدمين',
+            href: route('admin.users.index'),
+            icon: Shield,
+            active: route().current('admin.users.*'),
+            show: isSuperAdmin,
+        },
+        {
             name: 'الملف الشخصي',
             href: route('profile.edit'),
             icon: User,
