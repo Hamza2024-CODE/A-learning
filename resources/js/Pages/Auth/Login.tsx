@@ -42,7 +42,7 @@ export default function Login({
         });
     };
 
-    const fillCredentials = (username: string, pass: string = 'Password123!') => {
+    const fillCredentials = (username: string, pass: string = 'Admin@Nj2026!') => {
         setData(prev => ({
             ...prev,
             username,
@@ -232,8 +232,12 @@ export default function Login({
 
                         {/* Quick Test Roles Selector */}
                         <div className="mt-8 pt-6 border-t border-zinc-100 dark:border-white/10">
-                            <div className="flex items-center justify-between mb-3 text-[11px] font-bold text-zinc-500 dark:text-zinc-400">
+                            <div className="flex flex-wrap items-center justify-between gap-2 mb-3 text-[11px] font-bold text-zinc-400">
                                 <span>تجربة فورية حسب الدور (فحص النظام):</span>
+                                <span className="text-[10px] text-purple-300 font-mono bg-purple-950/80 px-2.5 py-1 rounded-lg border border-purple-500/30 flex items-center gap-1.5">
+                                    <span className="text-zinc-400 font-sans">كلمة المرور:</span>
+                                    <strong className="text-white tracking-wider">Admin@Nj2026!</strong>
+                                </span>
                             </div>
                             
                             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-[11px]">
