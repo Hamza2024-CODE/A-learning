@@ -10,6 +10,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Trainee\TraineeDashboardController;
 use App\Http\Controllers\TraineeController;
 use App\Http\Controllers\ExamController;
+use App\Http\Controllers\SpecialtyController;
 use App\Http\Controllers\AnalyticsController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
@@ -53,8 +54,12 @@ Route::middleware(['auth', 'must.change.password'])->group(function () {
 
     // Online Examination Routes
     Route::get('/exams', [ExamController::class, 'index'])->name('exams.index');
+    Route::post('/exams', [ExamController::class, 'store'])->name('exams.store');
     Route::patch('/exams/{exam}/toggle-active', [ExamController::class, 'toggleActive'])->name('exams.toggle-active');
     Route::put('/exams/{exam}', [ExamController::class, 'update'])->name('exams.update');
+    Route::post('/specialties', [SpecialtyController::class, 'store'])->name('specialties.store');
+    Route::put('/specialties/{specialty}', [SpecialtyController::class, 'update'])->name('specialties.update');
+    Route::patch('/specialties/{specialty}/toggle-active', [SpecialtyController::class, 'toggleActive'])->name('specialties.toggle-active');
     Route::get('/exams/{exam}/take', [ExamController::class, 'take'])->name('exams.take');
     Route::post('/exams/{exam}/submit', [ExamController::class, 'submit'])->name('exams.submit');
     Route::get('/exams/attempts/{attempt}/result', [ExamController::class, 'result'])->name('exams.result');
@@ -67,6 +72,7 @@ Route::middleware(['auth', 'must.change.password'])->group(function () {
 Route::middleware(['auth', 'must.change.password', 'role:SUPER_ADMIN'])->prefix('admin')->group(function () {
     Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('admin.dashboard');
     Route::get('/users', [AdminUserController::class, 'index'])->name('admin.users.index');
+    Route::post('/users', [AdminUserController::class, 'store'])->name('admin.users.store');
     Route::patch('/users/{user}/toggle-status', [AdminUserController::class, 'toggleStatus'])->name('admin.users.toggle-status');
 });
 

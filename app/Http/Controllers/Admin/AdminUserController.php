@@ -8,6 +8,7 @@ use App\Models\Wilaya;
 use App\Models\Etablissement;
 use App\Services\AuditLogger;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -64,6 +65,49 @@ class AdminUserController extends Controller
             'filters' => $request->only(['search', 'role', 'status', 'wilaya_id']),
             'wilayas' => Wilaya::orderBy('IDWilayaa')->get(['IDWilayaa', 'Nom as Wilayaa']),
         ]);
+    }
+
+    /**
+     * Create a new system user.
+     */
+    public function store(Request $request)
+    {
+        $currentUser = $request->user();
+        if (!$currentUser->isSuperAdmin()) {
+            abort(403, 'إضافة المستخدمين مقتصرة حصرياً على مدير النظام العام.');
+        }
+
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'username' => ['required', 'string', 'max:50', 'alpha_dash', 'unique:users,username'],
+            'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
+            'password' => ['required', 'string', 'min:8'],
+            'role' => ['required', 'string', 'in:SUPER_ADMIN,MINISTRY_ADMIN,DIRECTORATE_ADMIN,INSTITUTION_ADMIN,TRAINEE'],
+            'wilaya_id' => ['nullable', 'required_if:role,DIRECTORATE_ADMIN,INSTITUTION_ADMIN', 'exists:wilaya,IDWilayaa'],
+            'etablissement_id' => ['nullable', 'required_if:role,INSTITUTION_ADMIN', 'exists:etablissement,IDetablissement'],
+            'is_active' => ['boolean'],
+        ]);
+
+        $user = User::create([
+            'name' => $validated['name'],
+            'username' => $validated['username'],
+            'email' => $validated['email'],
+            'password' => Hash::make($validated['password']),
+            'role' => $validated['role'],
+            'wilaya_id' => $validated['wilaya_id'] ?? null,
+            'etablissement_id' => $validated['etablissement_id'] ?? null,
+            'is_active' => $request->boolean('is_active', true),
+            'must_change_password' => false,
+        ]);
+
+        AuditLogger::log(
+            action: 'USER_CREATED',
+            description: "تم إنشاء حساب مستخدم جديد: {$user->name} ({$user->username}) برتبة {$user->role}",
+            entity: $user,
+            userId: $currentUser->id
+        );
+
+        return back()->with('success', "تم إنشاء حساب المستخدم {$user->name} بنجاح.");
     }
 
     /**

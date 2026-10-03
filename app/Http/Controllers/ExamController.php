@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Exam;
+use App\Models\Specialty;
 use App\Models\ExamQuestion;
 use App\Models\Trainee;
 use App\Models\TraineeExamAttempt;
@@ -73,10 +74,90 @@ class ExamController extends Controller
             ->orderBy('id', 'desc')
             ->get();
 
+        $specialties = Specialty::withCount(['trainees', 'exams'])
+            ->orderBy('name_ar')
+            ->get();
+
         return Inertia::render('Exams/Index', [
             'exams' => $exams,
+            'specialties' => $specialties,
             'canManage' => $user->isSuperAdmin() || $user->isMinistryAdmin(),
         ]);
+    }
+
+    /**
+     * Store a newly created exam in storage.
+     */
+    public function store(Request $request)
+    {
+        $user = $request->user();
+        if (! ($user->isSuperAdmin() || $user->isMinistryAdmin())) {
+            abort(403, 'إنشاء الامتحانات متاح لمسؤولي الوزارة والنظام العام.');
+        }
+
+        $validated = $request->validate([
+            'title' => ['required', 'string', 'max:255'],
+            'specialty_id' => ['required', 'exists:specialties,id'],
+            'description' => ['nullable', 'string'],
+            'duration_minutes' => ['required', 'integer', 'min:5', 'max:360'],
+            'passing_score' => ['required', 'numeric', 'min:0'],
+            'total_score' => ['required', 'numeric', 'min:1'],
+            'is_active' => ['boolean'],
+        ]);
+
+        $exam = Exam::create([
+            'title' => $validated['title'],
+            'specialty_id' => $validated['specialty_id'],
+            'description' => $validated['description'] ?? null,
+            'duration_minutes' => $validated['duration_minutes'],
+            'passing_score' => $validated['passing_score'],
+            'total_score' => $validated['total_score'],
+            'is_active' => $request->boolean('is_active', true),
+            'created_by' => $user->id,
+        ]);
+
+        // Automatically create 3 starter assessment questions for the exam
+        ExamQuestion::create([
+            'exam_id' => $exam->id,
+            'question_text' => 'ما هي الخطوة الأساسية الأولى الواجب اتباعها وفق معايير السلامة المهنية؟',
+            'option_a' => 'ارتداء معدات الحماية الفردية (EPI)',
+            'option_b' => 'بدء تشغيل المعدات مباشرة',
+            'option_c' => 'تجاوز إجراءات الفحص الأولي',
+            'option_d' => 'العمل بدون تهوية مناسبة',
+            'correct_option' => 'A',
+            'points' => round($exam->total_score / 3, 2),
+        ]);
+
+        ExamQuestion::create([
+            'exam_id' => $exam->id,
+            'question_text' => 'ما هو المعيار المعتمد لضبط الجودة ومطابقة المخرجات في الورشة التطبيقية؟',
+            'option_a' => 'التطبيق الدقيق للدفتر البيداغوجي ومخطط القياس',
+            'option_b' => 'الاعتماد على التقدير العشوائي',
+            'option_c' => 'إلغاء المعايرة الدورية',
+            'option_d' => 'تقليص وقت التدريب العملي',
+            'correct_option' => 'A',
+            'points' => round($exam->total_score / 3, 2),
+        ]);
+
+        ExamQuestion::create([
+            'exam_id' => $exam->id,
+            'question_text' => 'عند مواجهة خلل أو عطل تقني غير متوقع، ما هو الإجراء النظامي؟',
+            'option_a' => 'إيقاف المصدر فوراً وإبلاغ المؤطر البيداغوجي المشرف',
+            'option_b' => 'مواصلة العمل رغم الخطر',
+            'option_c' => 'تعديل الإعدادات دون إذن',
+            'option_d' => 'مغادرة الورشة دون إشعار',
+            'correct_option' => 'A',
+            'points' => round($exam->total_score - (2 * round($exam->total_score / 3, 2)), 2),
+        ]);
+
+        AuditLogger::log(
+            action: 'EXAM_CREATED',
+            description: "تم إنشاء امتحان تقييمي جديد: {$exam->title} (#{$exam->id})",
+            entity: $exam,
+            userId: $user->id
+        );
+
+        return back()->with('success', "تم إنشاء الامتحان التقييمي {$exam->title} بنجاح.");
     }
 
     /**

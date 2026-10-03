@@ -25,4 +25,9 @@ class Specialty extends Model
     {
         return $this->hasMany(Trainee::class, 'specialty_id');
     }
+
+    public function exams(): HasMany
+    {
+        return $this->hasMany(Exam::class, 'specialty_id');
+    }
 }

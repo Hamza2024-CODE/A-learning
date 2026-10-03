@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Exam;
+use App\Models\Specialty;
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Tests\TestCase;
@@ -39,6 +40,33 @@ class AdminManagementTest extends TestCase
         $this->assertGuest();
     }
 
+    public function test_super_admin_can_create_new_user(): void
+    {
+        $admin = User::where('role', 'SUPER_ADMIN')->first();
+        $this->actingAs($admin);
+
+        $unique = rand(1000, 9999);
+        $response = $this->post(route('admin.users.store'), [
+            'name' => "New Admin User {$unique}",
+            'username' => "new_user_{$unique}",
+            'email' => "new_user_{$unique}@mfep.gov.dz",
+            'password' => 'SecurePass2026!',
+            'role' => 'DIRECTORATE_ADMIN',
+            'wilaya_id' => 16,
+            'is_active' => true,
+        ]);
+
+        $response->assertSessionHasNoErrors();
+        $response->assertRedirect();
+
+        $this->assertDatabaseHas('users', [
+            'username' => "new_user_{$unique}",
+            'email' => "new_user_{$unique}@mfep.gov.dz",
+            'role' => 'DIRECTORATE_ADMIN',
+            'wilaya_id' => 16,
+        ]);
+    }
+
     public function test_super_admin_cannot_deactivate_self(): void
     {
         $admin = User::where('role', 'SUPER_ADMIN')->first();
@@ -50,6 +78,62 @@ class AdminManagementTest extends TestCase
 
         $admin->refresh();
         $this->assertTrue((bool) $admin->is_active);
+    }
+
+    public function test_admin_can_create_new_exam(): void
+    {
+        $admin = User::where('role', 'SUPER_ADMIN')->first();
+        $this->actingAs($admin);
+        $specialty = Specialty::first();
+
+        $title = 'Automated Test Exam ' . rand(100, 999);
+        $response = $this->post(route('exams.store'), [
+            'title' => $title,
+            'specialty_id' => $specialty->id,
+            'description' => 'Test exam description created by test',
+            'duration_minutes' => 60,
+            'passing_score' => 10,
+            'total_score' => 20,
+            'is_active' => true,
+        ]);
+
+        $response->assertSessionHasNoErrors();
+        $response->assertRedirect();
+
+        $this->assertDatabaseHas('exams', [
+            'title' => $title,
+            'specialty_id' => $specialty->id,
+            'duration_minutes' => 60,
+        ]);
+    }
+
+    public function test_admin_can_create_and_toggle_specialty(): void
+    {
+        $admin = User::where('role', 'SUPER_ADMIN')->first();
+        $this->actingAs($admin);
+
+        $code = 'SPEC-' . rand(1000, 9999);
+        $response = $this->post(route('specialties.store'), [
+            'name_ar' => 'تخصص تجريبي للاختبار ' . $code,
+            'name_fr' => 'Specialite Test ' . $code,
+            'code' => $code,
+            'description' => 'وصف تجريبي للتخصص الجديد',
+            'is_active' => true,
+        ]);
+
+        $response->assertSessionHasNoErrors();
+        $response->assertRedirect();
+
+        $specialty = Specialty::where('code', $code)->first();
+        $this->assertNotNull($specialty);
+        $this->assertTrue((bool) $specialty->is_active);
+
+        // Toggle active status
+        $toggleResponse = $this->patch(route('specialties.toggle-active', $specialty));
+        $toggleResponse->assertRedirect();
+
+        $specialty->refresh();
+        $this->assertFalse((bool) $specialty->is_active);
     }
 
     public function test_admin_can_toggle_and_update_exam(): void
