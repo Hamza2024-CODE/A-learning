@@ -2,6 +2,7 @@ import React from 'react';
 import { Head, Link } from '@inertiajs/react';
 import InstitutionalHeader from '@/Components/InstitutionalHeader';
 import AnimatedCounter from '@/Components/AnimatedCounter';
+import SmoothScroll from '@/Components/SmoothScroll';
 import { PageProps } from '@/Types';
 import { 
     Building2, 
@@ -27,7 +28,8 @@ export default function Welcome({
     auth,
 }: PageProps<{ laravelVersion: string; phpVersion: string }>) {
     return (
-        <div className="min-h-screen bg-slate-50 dark:bg-[#0F0B1A] text-zinc-900 dark:text-zinc-100 flex flex-col font-sans selection:bg-brand-500 selection:text-white" dir="rtl">
+        <SmoothScroll>
+            <div className="min-h-screen bg-slate-50 dark:bg-[#0F0B1A] text-zinc-900 dark:text-zinc-100 flex flex-col font-sans selection:bg-brand-500 selection:text-white" dir="rtl">
             <Head title="المنظومة الوطنية لمتابعة متربصي دولة النيجر — وزارة التكوين والتعليم المهنيين" />
 
             {/* WorldSkills Floating Pill Header */}
@@ -130,7 +132,7 @@ export default function Welcome({
                 {/* Animated Dynamic Counters Section */}
                 <section id="stats-counter" className="py-16 bg-slate-50 dark:bg-[#0F0B1A] border-b border-zinc-200/80 dark:border-white/10 relative">
                     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                        <div className="text-center max-w-2xl mx-auto mb-12">
+                        <div className="text-center max-w-2xl mx-auto mb-12 scroll-reveal">
                             <span className="text-xs font-black text-brand-600 dark:text-brand-400 tracking-wider uppercase px-3 py-1 rounded-full bg-brand-500/10 border border-brand-500/20">
                                 مؤشرات التغطية والجاهزية الوطنية
                             </span>
@@ -146,7 +148,7 @@ export default function Welcome({
                         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
                             
                             {/* Stat 1: 58 Wilayas */}
-                            <div className="group p-6 rounded-3xl bg-white dark:bg-white/5 border border-zinc-200/80 dark:border-white/10 shadow-xl shadow-brand-950/5 dark:shadow-black/40 backdrop-blur-xl text-center hover:border-brand-500/60 hover:-translate-y-1 transition-all duration-300">
+                            <div className="group p-6 rounded-3xl bg-white dark:bg-white/5 border border-zinc-200/80 dark:border-white/10 shadow-xl shadow-brand-950/5 dark:shadow-black/40 backdrop-blur-xl text-center hover:border-brand-500/60 hover:-translate-y-1 transition-all duration-300 scroll-reveal-scale delay-100">
                                 <div className="w-12 h-12 rounded-2xl bg-brand-500/15 text-brand-600 dark:text-brand-400 flex items-center justify-center mx-auto mb-3 group-hover:scale-110 transition-transform">
                                     <MapPin className="w-6 h-6" />
                                 </div>
@@ -158,7 +160,7 @@ export default function Welcome({
                             </div>
 
                             {/* Stat 2: 2,046 Establishments */}
-                            <div className="group p-6 rounded-3xl bg-white dark:bg-white/5 border border-zinc-200/80 dark:border-white/10 shadow-xl shadow-brand-950/5 dark:shadow-black/40 backdrop-blur-xl text-center hover:border-brand-500/60 hover:-translate-y-1 transition-all duration-300">
+                            <div className="group p-6 rounded-3xl bg-white dark:bg-white/5 border border-zinc-200/80 dark:border-white/10 shadow-xl shadow-brand-950/5 dark:shadow-black/40 backdrop-blur-xl text-center hover:border-brand-500/60 hover:-translate-y-1 transition-all duration-300 scroll-reveal-scale delay-200">
                                 <div className="w-12 h-12 rounded-2xl bg-brand-500/15 text-brand-600 dark:text-brand-400 flex items-center justify-center mx-auto mb-3 group-hover:scale-110 transition-transform">
                                     <Building2 className="w-6 h-6" />
                                 </div>
@@ -170,7 +172,7 @@ export default function Welcome({
                             </div>
 
                             {/* Stat 3: 100% Certified */}
-                            <div className="group p-6 rounded-3xl bg-white dark:bg-white/5 border border-zinc-200/80 dark:border-white/10 shadow-xl shadow-brand-950/5 dark:shadow-black/40 backdrop-blur-xl text-center hover:border-brand-500/60 hover:-translate-y-1 transition-all duration-300">
+                            <div className="group p-6 rounded-3xl bg-white dark:bg-white/5 border border-zinc-200/80 dark:border-white/10 shadow-xl shadow-brand-950/5 dark:shadow-black/40 backdrop-blur-xl text-center hover:border-brand-500/60 hover:-translate-y-1 transition-all duration-300 scroll-reveal-scale delay-300">
                                 <div className="w-12 h-12 rounded-2xl bg-brand-500/15 text-brand-600 dark:text-brand-400 flex items-center justify-center mx-auto mb-3 group-hover:scale-110 transition-transform">
                                     <QrCode className="w-6 h-6" />
                                 </div>
@@ -182,7 +184,7 @@ export default function Welcome({
                             </div>
 
                             {/* Stat 4: Automated Evaluation */}
-                            <div className="group p-6 rounded-3xl bg-white dark:bg-white/5 border border-zinc-200/80 dark:border-white/10 shadow-xl shadow-brand-950/5 dark:shadow-black/40 backdrop-blur-xl text-center hover:border-brand-500/60 hover:-translate-y-1 transition-all duration-300">
+                            <div className="group p-6 rounded-3xl bg-white dark:bg-white/5 border border-zinc-200/80 dark:border-white/10 shadow-xl shadow-brand-950/5 dark:shadow-black/40 backdrop-blur-xl text-center hover:border-brand-500/60 hover:-translate-y-1 transition-all duration-300 scroll-reveal-scale delay-400">
                                 <div className="w-12 h-12 rounded-2xl bg-brand-500/15 text-brand-600 dark:text-brand-400 flex items-center justify-center mx-auto mb-3 group-hover:scale-110 transition-transform">
                                     <Laptop className="w-6 h-6" />
                                 </div>
@@ -198,7 +200,7 @@ export default function Welcome({
 
                 {/* Features Section */}
                 <section id="features" className="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                    <div className="text-center max-w-2xl mx-auto mb-16">
+                    <div className="text-center max-w-2xl mx-auto mb-16 scroll-reveal">
                         <span className="text-xs font-black text-brand-600 dark:text-brand-400 tracking-wider uppercase px-3 py-1 rounded-full bg-brand-500/10 border border-brand-500/20">
                             خدمات ومزايا المنظومة
                         </span>
@@ -212,7 +214,7 @@ export default function Welcome({
 
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                         {/* Feature 1 */}
-                        <div className="group p-7 rounded-3xl bg-white dark:bg-white/5 border border-zinc-200/80 dark:border-white/10 shadow-xl shadow-brand-950/5 dark:shadow-black/40 backdrop-blur-xl hover:border-brand-500 hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between">
+                        <div className="group p-7 rounded-3xl bg-white dark:bg-white/5 border border-zinc-200/80 dark:border-white/10 shadow-xl shadow-brand-950/5 dark:shadow-black/40 backdrop-blur-xl hover:border-brand-500 hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between scroll-reveal delay-100">
                             <div>
                                 <div className="w-12 h-12 rounded-2xl bg-brand-500/15 text-brand-600 dark:text-brand-400 flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
                                     <FileCheck2 className="w-6 h-6" />
@@ -230,7 +232,7 @@ export default function Welcome({
                         </div>
 
                         {/* Feature 2 */}
-                        <div className="group p-7 rounded-3xl bg-white dark:bg-white/5 border border-zinc-200/80 dark:border-white/10 shadow-xl shadow-brand-950/5 dark:shadow-black/40 backdrop-blur-xl hover:border-brand-500 hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between">
+                        <div className="group p-7 rounded-3xl bg-white dark:bg-white/5 border border-zinc-200/80 dark:border-white/10 shadow-xl shadow-brand-950/5 dark:shadow-black/40 backdrop-blur-xl hover:border-brand-500 hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between scroll-reveal delay-200">
                             <div>
                                 <div className="w-12 h-12 rounded-2xl bg-brand-500/15 text-brand-600 dark:text-brand-400 flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
                                     <QrCode className="w-6 h-6" />
@@ -248,7 +250,7 @@ export default function Welcome({
                         </div>
 
                         {/* Feature 3 */}
-                        <div className="group p-7 rounded-3xl bg-white dark:bg-white/5 border border-zinc-200/80 dark:border-white/10 shadow-xl shadow-brand-950/5 dark:shadow-black/40 backdrop-blur-xl hover:border-brand-500 hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between">
+                        <div className="group p-7 rounded-3xl bg-white dark:bg-white/5 border border-zinc-200/80 dark:border-white/10 shadow-xl shadow-brand-950/5 dark:shadow-black/40 backdrop-blur-xl hover:border-brand-500 hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between scroll-reveal delay-300">
                             <div>
                                 <div className="w-12 h-12 rounded-2xl bg-brand-500/15 text-brand-600 dark:text-brand-400 flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
                                     <Laptop className="w-6 h-6" />
@@ -266,7 +268,7 @@ export default function Welcome({
                         </div>
 
                         {/* Feature 4 */}
-                        <div className="group p-7 rounded-3xl bg-white dark:bg-white/5 border border-zinc-200/80 dark:border-white/10 shadow-xl shadow-brand-950/5 dark:shadow-black/40 backdrop-blur-xl hover:border-brand-500 hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between">
+                        <div className="group p-7 rounded-3xl bg-white dark:bg-white/5 border border-zinc-200/80 dark:border-white/10 shadow-xl shadow-brand-950/5 dark:shadow-black/40 backdrop-blur-xl hover:border-brand-500 hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between scroll-reveal delay-400">
                             <div>
                                 <div className="w-12 h-12 rounded-2xl bg-brand-500/15 text-brand-600 dark:text-brand-400 flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
                                     <BarChart3 className="w-6 h-6" />
@@ -286,7 +288,7 @@ export default function Welcome({
                 </section>
 
                 {/* Institutional CTA Banner */}
-                <section className="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <section id="about" className="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 scroll-reveal-scale">
                     <div className="rounded-3xl bg-gradient-to-r from-brand-950 via-brand-900 to-purple-950 p-8 sm:p-14 text-white relative overflow-hidden shadow-2xl border border-white/20">
                         <div className="relative z-10 max-w-2xl text-right">
                             <span className="text-xs font-bold text-brand-300 px-3 py-1 rounded-full bg-white/10 border border-white/10">
@@ -335,7 +337,7 @@ export default function Welcome({
                     {/* Top Row: Institutional Multi-column Grid */}
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-10 pb-12 border-b border-white/10">
                         {/* Col 1: Ministry Emblem & Institutional Statement (5 cols) */}
-                        <div className="lg:col-span-5 space-y-4">
+                        <div className="lg:col-span-5 space-y-4 scroll-reveal delay-100">
                             <div className="flex items-center gap-3">
                                 <div className="p-2 bg-white rounded-2xl shadow-xl shadow-purple-950/40 border border-white/20">
                                     <img 
@@ -374,7 +376,7 @@ export default function Welcome({
                         </div>
 
                         {/* Col 2: Fast Navigation (2 cols) */}
-                        <div className="lg:col-span-2 space-y-3">
+                        <div className="lg:col-span-2 space-y-3 scroll-reveal delay-200">
                             <h4 className="text-xs font-black text-white uppercase tracking-wider flex items-center gap-2">
                                 <span className="w-1.5 h-1.5 rounded-full bg-brand-400"></span>
                                 روابط المنظومة
@@ -408,7 +410,7 @@ export default function Welcome({
                         </div>
 
                         {/* Col 3: Official Institutional Contact (2 cols) */}
-                        <div className="lg:col-span-2 space-y-3">
+                        <div className="lg:col-span-2 space-y-3 scroll-reveal delay-300">
                             <h4 className="text-xs font-black text-white uppercase tracking-wider flex items-center gap-2">
                                 <span className="w-1.5 h-1.5 rounded-full bg-brand-400"></span>
                                 التواصل الرسمي
@@ -434,7 +436,7 @@ export default function Welcome({
                         </div>
 
                         {/* Col 4: Sovereignty & Cybersecurity Trust Badges (3 cols) */}
-                        <div className="lg:col-span-3 space-y-3">
+                        <div className="lg:col-span-3 space-y-3 scroll-reveal delay-400">
                             <h4 className="text-xs font-black text-white uppercase tracking-wider flex items-center gap-2">
                                 <span className="w-1.5 h-1.5 rounded-full bg-brand-400"></span>
                                 السيادة والأمن السيبراني
@@ -476,5 +478,6 @@ export default function Welcome({
                 </div>
             </footer>
         </div>
+        </SmoothScroll>
     );
 }
