@@ -3,7 +3,7 @@ import { Link, usePage } from '@inertiajs/react';
 import InstitutionalLogo from '@/Components/InstitutionalLogo';
 import LiveClock from '@/Components/LiveClock';
 import { PageProps } from '@/Types';
-import { LogIn, LayoutDashboard, Menu, X, ShieldCheck, Video, BarChart3, Layers } from 'lucide-react';
+import { LogIn, LayoutDashboard, Menu, X, Video, BarChart3, Layers } from 'lucide-react';
 
 export default function InstitutionalHeader() {
     const pageProps = usePage<PageProps>().props;
@@ -12,25 +12,12 @@ export default function InstitutionalHeader() {
 
     return (
         <header className="sticky top-0 z-50 w-full font-sans select-none" dir="rtl">
-            {/* Top National Ribbon with Live Clock */}
-            <div className="bg-gradient-to-r from-brand-950 via-[#171226] to-brand-950 text-white text-xs py-2 px-4 sm:px-8 flex items-center justify-between border-b border-brand-900/60 shadow-xs">
-                <div className="flex items-center gap-2.5 font-bold">
-                    <span className="w-2.5 h-2.5 rounded-full bg-brand-400 animate-pulse inline-block shadow-xs shadow-brand-400/50" />
-                    <span className="text-white text-[11px] sm:text-xs tracking-wide">
-                        الجمهورية الجزائرية الديمقراطية الشعبية — وزارة التكوين والتعليم المهنيين
-                    </span>
-                </div>
-                
-                {/* Live Algerian Clock */}
-                <LiveClock variant="topbar" />
-            </div>
-
             {/* Main Chrome Glass Navbar */}
-            <nav className="bg-white/85 dark:bg-[#171226]/85 backdrop-blur-xl border-b border-zinc-200/80 dark:border-white/10 shadow-sm transition-all duration-300">
+            <nav className="bg-white/90 dark:bg-[#171226]/90 backdrop-blur-xl border-b border-zinc-200/80 dark:border-white/10 shadow-xs transition-all duration-300">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                     <div className="flex items-center justify-between h-20">
                         
-                        {/* Official Ministry Logo */}
+                        {/* Official Ministry Logo (Stand-alone clean image) */}
                         <Link href="/" className="flex items-center gap-3 group focus:outline-hidden">
                             <InstitutionalLogo className="h-11 sm:h-13" />
                         </Link>
@@ -66,8 +53,10 @@ export default function InstitutionalHeader() {
                             </a>
                         </div>
 
-                        {/* Auth Action Button with Chrome Sheen */}
-                        <div className="hidden sm:flex items-center gap-3">
+                        {/* Live Clock & Auth Action in Navbar */}
+                        <div className="hidden sm:flex items-center gap-4">
+                            <LiveClock variant="card" showDate={false} />
+
                             {auth && auth.user ? (
                                 <Link
                                     href="/dashboard"
@@ -90,10 +79,11 @@ export default function InstitutionalHeader() {
                         </div>
 
                         {/* Mobile Hamburger Button */}
-                        <div className="flex md:hidden">
+                        <div className="flex md:hidden items-center gap-2">
+                            <LiveClock variant="card" showDate={false} className="py-1 px-2.5 text-[11px]" />
                             <button
                                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                                className="p-2.5 rounded-2xl border border-zinc-200 dark:border-white/10 text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-white/5 transition-colors"
+                                className="p-2 rounded-2xl border border-zinc-200 dark:border-white/10 text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-white/5 transition-colors"
                                 aria-label="القائمة"
                             >
                                 {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}

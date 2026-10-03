@@ -1,32 +1,24 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Head, Link } from '@inertiajs/react';
 import InstitutionalHeader from '@/Components/InstitutionalHeader';
 import AnimatedCounter from '@/Components/AnimatedCounter';
 import { PageProps } from '@/Types';
 import { 
-    GraduationCap, 
     Building2, 
     MapPin, 
     FileCheck2, 
-    ShieldCheck, 
     LogIn, 
-    Laptop, LayoutDashboard, 
+    Laptop, 
+    LayoutDashboard,
     ArrowLeft,
-    CheckCircle2,
     QrCode,
     BarChart3,
-    Video,
-    Award,
-    Play,
-    Sparkles,
-    Check
+    Award
 } from 'lucide-react';
 
 export default function Welcome({
     auth,
 }: PageProps<{ laravelVersion: string; phpVersion: string }>) {
-    const [isVideoPlaying, setIsVideoPlaying] = useState(false);
-
     return (
         <div className="min-h-screen bg-slate-50 dark:bg-[#0F0B1A] text-zinc-900 dark:text-zinc-100 flex flex-col font-sans selection:bg-brand-500 selection:text-white" dir="rtl">
             <Head title="المنظومة الوطنية لمتابعة متربصي دولة النيجر — وزارة التكوين والتعليم المهنيين" />
@@ -35,155 +27,114 @@ export default function Welcome({
             <InstitutionalHeader />
 
             <main className="flex-1">
-                {/* Hero Section with Generated Institutional Backdrop & Chrome Video */}
-                <section className="relative overflow-hidden pt-8 pb-16 lg:pt-16 lg:pb-24 border-b border-zinc-200/80 dark:border-white/10">
-                    {/* Background Generated Institutional Command Center Image with Chrome Glass Overlay */}
+                {/* Hero Section: Centered Typography with Video Directly Underneath */}
+                <section className="relative overflow-hidden pt-10 pb-16 lg:pt-14 lg:pb-20 border-b border-zinc-200/80 dark:border-white/10">
+                    
+                    {/* Background Generated Institutional Command Center Backdrop with Glassmorphic Overlay */}
                     <div className="absolute inset-0 -z-10 overflow-hidden">
                         <img 
                             src="/images/hero-bg.jpg" 
-                            alt="قاعة العمليات والرقمنة المركزية لوزارة التكوين المهني" 
-                            className="w-full h-full object-cover object-center filter blur-xs scale-105 opacity-25 dark:opacity-20 transition-all duration-700"
+                            alt="قاعة العمليات والرقمنة لوزارة التكوين المهني" 
+                            className="w-full h-full object-cover object-center filter blur-xs scale-105 opacity-20 dark:opacity-15"
                         />
-                        <div className="absolute inset-0 bg-gradient-to-b from-white/90 via-white/80 to-slate-50 dark:from-[#0F0B1A]/95 dark:via-[#171226]/90 dark:to-[#0F0B1A]" />
-                        {/* Chrome Ambient Light Orbs */}
-                        <div className="absolute top-1/4 right-1/4 w-96 h-96 bg-brand-600/20 rounded-full blur-3xl pointer-events-none animate-pulse-glow" />
-                        <div className="absolute bottom-10 left-1/4 w-96 h-96 bg-purple-700/15 rounded-full blur-3xl pointer-events-none" />
+                        <div className="absolute inset-0 bg-gradient-to-b from-white/95 via-white/85 to-slate-50 dark:from-[#0F0B1A]/95 dark:via-[#171226]/90 dark:to-[#0F0B1A]" />
+                        <div className="absolute top-1/4 right-1/3 w-96 h-96 bg-brand-600/15 rounded-full blur-3xl pointer-events-none animate-pulse-glow" />
+                        <div className="absolute bottom-10 left-1/3 w-96 h-96 bg-purple-700/15 rounded-full blur-3xl pointer-events-none" />
                     </div>
 
-                    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-                        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-                            
-                            {/* Right Column: Hero Content & CTAs (7 cols) */}
-                            <div className="lg:col-span-7 text-right flex flex-col items-start">
+                    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
+                        
+                        {/* Main Headline */}
+                        <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black text-zinc-900 dark:text-white tracking-tight leading-[1.25] sm:leading-[1.2] max-w-4xl mx-auto">
+                            المنظومة الرقمية الوطنية لمتابعة وتقييم متربصي{' '}
+                            <span className="text-transparent bg-clip-text bg-gradient-to-r from-brand-600 via-purple-500 to-brand-400 dark:from-brand-400 dark:via-purple-300 dark:to-brand-200">
+                                دولة النيجر
+                            </span>{' '}
+                            الشقيقة
+                        </h1>
+
+                        {/* Subtitle */}
+                        <p className="mt-5 text-sm sm:text-lg text-zinc-600 dark:text-zinc-300 leading-relaxed font-normal max-w-3xl mx-auto">
+                            البوابة السيادية الموحدة لوزارة التكوين والتعليم المهنيين لتسجيل المتربصين، المصادقة القانونية المعتمدة للمؤسسات، وتوليد بطاقات المتابعة برمز QR، مع فضاء متكامل للاختبارات التقييمية الإلكترونية المؤتمتة.
+                        </p>
+
+                        {/* CTA Buttons Directly Above the Video */}
+                        <div className="mt-7 flex flex-wrap justify-center items-center gap-4">
+                            {auth && auth.user ? (
+                                <Link
+                                    href="/dashboard"
+                                    className="inline-flex items-center justify-center gap-2.5 px-8 py-3.5 rounded-2xl bg-gradient-to-r from-brand-600 to-brand-700 hover:from-brand-700 hover:to-brand-800 text-white font-black text-sm sm:text-base shadow-xl shadow-brand-600/30 hover:shadow-brand-600/50 hover:-translate-y-0.5 transition-all duration-200"
+                                >
+                                    <LayoutDashboard className="w-5 h-5" />
+                                    <span>الانتقال إلى لوحة القيادة ({auth.user.name})</span>
+                                    <ArrowLeft className="w-4 h-4" />
+                                </Link>
+                            ) : (
+                                <Link
+                                    href="/login"
+                                    className="inline-flex items-center justify-center gap-2.5 px-8 py-3.5 rounded-2xl bg-gradient-to-r from-brand-600 via-purple-600 to-brand-700 hover:from-brand-700 hover:to-brand-800 text-white font-black text-sm sm:text-base shadow-xl shadow-brand-600/30 hover:shadow-brand-600/50 hover:-translate-y-0.5 transition-all duration-200"
+                                >
+                                    <LogIn className="w-5 h-5" />
+                                    <span>تسجيل الدخول للمنظومة الموحدة</span>
+                                    <ArrowLeft className="w-4 h-4" />
+                                </Link>
+                            )}
+
+                            <a
+                                href="#stats-counter"
+                                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-white/80 dark:bg-white/10 hover:bg-white dark:hover:bg-white/15 text-zinc-800 dark:text-white font-bold text-sm sm:text-base border border-white/60 dark:border-white/15 shadow-lg shadow-brand-950/5 backdrop-blur-xl transition-all duration-200"
+                            >
+                                <span>المؤشرات والأرقام الرسمية</span>
+                            </a>
+                        </div>
+
+                        {/* Video Directly Under the Text: Chrome Glass Frame */}
+                        <div id="minister-video" className="mt-10 max-w-4xl mx-auto">
+                            <div className="relative rounded-3xl p-3 sm:p-4 bg-gradient-to-b from-white/90 via-white/50 to-white/30 dark:from-white/20 dark:via-white/5 dark:to-white/5 border border-white/80 dark:border-white/20 shadow-2xl shadow-brand-950/20 backdrop-blur-2xl">
                                 
-                                {/* Chrome Pill Badge */}
-                                <div className="inline-flex items-center gap-2.5 px-4 py-2 rounded-2xl bg-white/70 dark:bg-white/5 border border-white/40 dark:border-white/10 shadow-lg shadow-brand-950/5 dark:shadow-black/40 backdrop-blur-xl mb-6">
-                                    <ShieldCheck className="w-4 h-4 text-brand-600 dark:text-brand-400 shrink-0" />
-                                    <span className="text-xs sm:text-sm font-black text-brand-900 dark:text-brand-200">
-                                        الجمهورية الجزائرية الديمقراطية الشعبية — وزارة التكوين والتعليم المهنيين
+                                {/* Video Chrome Header Bar */}
+                                <div className="flex items-center justify-between px-4 py-2.5 mb-2.5 bg-brand-950/85 dark:bg-black/60 rounded-2xl text-white text-xs border border-white/15 backdrop-blur-md">
+                                    <div className="flex items-center gap-2.5">
+                                        <span className="w-2.5 h-2.5 rounded-full bg-red-500 animate-ping inline-block" />
+                                        <span className="font-black text-xs sm:text-sm text-brand-200">
+                                            كلمة السيدة نسيمة أرحاب — وزيرة التكوين والتعليم المهنيين
+                                        </span>
+                                    </div>
+                                    <span className="text-[11px] text-zinc-300 font-semibold hidden sm:inline">
+                                        دورة 2025 / 2026
                                     </span>
                                 </div>
 
-                                {/* Main Headline */}
-                                <h1 className="text-3xl sm:text-5xl lg:text-5xl font-black text-zinc-900 dark:text-white tracking-tight leading-[1.25] sm:leading-[1.2]">
-                                    المنظومة الرقمية الوطنية لمتابعة وتقييم متربصي{' '}
-                                    <span className="text-transparent bg-clip-text bg-gradient-to-r from-brand-600 via-purple-500 to-brand-400 dark:from-brand-400 dark:via-purple-300 dark:to-brand-200 underline decoration-brand-500/30 decoration-wavy decoration-2">
-                                        دولة النيجر
-                                    </span>{' '}
-                                    الشقيقة
-                                </h1>
-
-                                {/* Subtitle */}
-                                <p className="mt-5 text-sm sm:text-lg text-zinc-600 dark:text-zinc-300 leading-relaxed font-normal max-w-2xl">
-                                    منصة سيادية موحدة لأتمتة تسجيل المتربصين النيجيريين بالجزائر، المصادقة القانونية الإلزامية للمؤسسات التكوينية، توليد بطاقات التسجيل الرسمية برمز QR، وإجراء الاختبارات التقييمية الإلكترونية المؤتمتة.
-                                </p>
-
-                                {/* Action Buttons */}
-                                <div className="mt-8 flex flex-wrap items-center gap-4 w-full sm:w-auto">
-                                    {auth && auth.user ? (
-                                        <Link
-                                            href="/dashboard"
-                                            className="w-full sm:w-auto inline-flex items-center justify-center gap-3 px-8 py-4 rounded-2xl bg-gradient-to-r from-brand-600 to-brand-700 hover:from-brand-700 hover:to-brand-800 text-white font-black text-sm sm:text-base shadow-xl shadow-brand-600/30 hover:shadow-brand-600/50 hover:-translate-y-0.5 transition-all duration-200"
-                                        >
-                                            <LayoutDashboard className="w-5 h-5" />
-                                            <span>لوحة القيادة ({auth.user.name})</span>
-                                            <ArrowLeft className="w-4 h-4" />
-                                        </Link>
-                                    ) : (
-                                        <Link
-                                            href="/login"
-                                            className="w-full sm:w-auto inline-flex items-center justify-center gap-3 px-8 py-4 rounded-2xl bg-gradient-to-r from-brand-600 via-purple-600 to-brand-700 hover:from-brand-700 hover:to-brand-800 text-white font-black text-sm sm:text-base shadow-xl shadow-brand-600/30 hover:shadow-brand-600/50 hover:-translate-y-0.5 transition-all duration-200"
-                                        >
-                                            <LogIn className="w-5 h-5" />
-                                            <span>تسجيل الدخول للمنظومة</span>
-                                            <ArrowLeft className="w-4 h-4" />
-                                        </Link>
-                                    )}
-
-                                    <a
-                                        href="#minister-video"
-                                        className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 py-4 rounded-2xl bg-white/80 dark:bg-white/10 hover:bg-white dark:hover:bg-white/15 text-zinc-800 dark:text-white font-bold text-sm sm:text-base border border-white/60 dark:border-white/15 shadow-lg shadow-brand-950/5 backdrop-blur-xl transition-all duration-200"
-                                    >
-                                        <Play className="w-4 h-4 text-brand-600 dark:text-brand-400 fill-brand-600 dark:fill-brand-400" />
-                                        <span>مشاهدة كلمة السيدة الوزيرة</span>
-                                    </a>
+                                {/* 16:9 Responsive Video Player */}
+                                <div className="relative aspect-video rounded-2xl overflow-hidden bg-black shadow-inner border border-white/10">
+                                    <iframe
+                                        src="https://www.youtube.com/embed/OPcOsILLigk?rel=0&modestbranding=1"
+                                        title="كلمة السيدة نسيمة أرحاب وزيرة التكوين والتعليم المهنيين"
+                                        className="w-full h-full object-cover"
+                                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                                        allowFullScreen
+                                    />
                                 </div>
 
-                                {/* Chrome Trust Badges */}
-                                <div className="mt-8 pt-6 border-t border-zinc-200/80 dark:border-white/10 flex flex-wrap items-center gap-4 sm:gap-6 text-xs font-bold text-zinc-600 dark:text-zinc-300">
+                                {/* Video Chrome Footer */}
+                                <div className="mt-3 px-4 py-2.5 rounded-xl bg-white/70 dark:bg-white/5 border border-white/50 dark:border-white/10 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-zinc-700 dark:text-zinc-300">
                                     <div className="flex items-center gap-2">
-                                        <div className="w-5 h-5 rounded-full bg-brand-500/20 text-brand-600 dark:text-brand-400 flex items-center justify-center">
-                                            <Check className="w-3 h-3 stroke-[3]" />
-                                        </div>
-                                        <span>مصادقة رسمية موثقة</span>
+                                        <Award className="w-4 h-4 text-brand-600 dark:text-brand-400 shrink-0" />
+                                        <span className="font-extrabold">
+                                            برنامج التعاون والتبادل التكويني بين الجمهورية الجزائرية ودولة النيجر
+                                        </span>
                                     </div>
-                                    <div className="flex items-center gap-2">
-                                        <div className="w-5 h-5 rounded-full bg-brand-500/20 text-brand-600 dark:text-brand-400 flex items-center justify-center">
-                                            <Check className="w-3 h-3 stroke-[3]" />
-                                        </div>
-                                        <span>عزل أمني للبيانات</span>
-                                    </div>
-                                    <div className="flex items-center gap-2">
-                                        <div className="w-5 h-5 rounded-full bg-brand-500/20 text-brand-600 dark:text-brand-400 flex items-center justify-center">
-                                            <Check className="w-3 h-3 stroke-[3]" />
-                                        </div>
-                                        <span>رمز استجابة QR فوري</span>
-                                    </div>
-                                </div>
-                            </div>
-
-                            {/* Left Column: Chrome Glass Minister Video Player (5 cols) */}
-                            <div id="minister-video" className="lg:col-span-5 flex flex-col items-center">
-                                <div className="w-full relative group">
-                                    
-                                    {/* Chrome Gloss Bezel */}
-                                    <div className="relative rounded-3xl p-2.5 sm:p-3 bg-gradient-to-b from-white/90 via-white/50 to-white/30 dark:from-white/20 dark:via-white/5 dark:to-white/5 border border-white/60 dark:border-white/20 shadow-2xl shadow-brand-950/20 backdrop-blur-2xl">
-                                        
-                                        {/* Video Top Bar Badge */}
-                                        <div className="flex items-center justify-between px-3 py-2 mb-2 bg-brand-950/80 dark:bg-black/50 rounded-2xl text-white text-xs border border-white/10 backdrop-blur-md">
-                                            <div className="flex items-center gap-2">
-                                                <span className="w-2 h-2 rounded-full bg-red-500 animate-ping inline-block" />
-                                                <span className="font-extrabold text-[11px] sm:text-xs text-brand-200">
-                                                    كلمة السيدة وزيرة التكوين والتعليم المهنيين
-                                                </span>
-                                            </div>
-                                            <span className="text-[10px] text-zinc-400 font-mono hidden sm:inline">دورة 2025 / 2026</span>
-                                        </div>
-
-                                        {/* 16:9 Responsive Video Container */}
-                                        <div className="relative aspect-video rounded-2xl overflow-hidden bg-black shadow-inner border border-white/10">
-                                            <iframe
-                                                src="https://www.youtube.com/embed/OPcOsILLigk?rel=0&modestbranding=1"
-                                                title="كلمة السيدة نسيمة أرحاب وزيرة التكوين والتعليم المهنيين"
-                                                className="w-full h-full object-cover"
-                                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                                                allowFullScreen
-                                            />
-                                        </div>
-
-                                        {/* Video Caption & Source */}
-                                        <div className="mt-3 px-3 py-2 rounded-xl bg-white/60 dark:bg-white/5 border border-white/40 dark:border-white/10 flex items-center justify-between text-xs text-zinc-600 dark:text-zinc-300">
-                                            <span className="font-bold text-[11px] sm:text-xs">
-                                                السيدة نسيمة أرحاب — وزيرة القطاع
-                                            </span>
-                                            <span className="text-[10px] text-brand-600 dark:text-brand-400 font-semibold">
-                                                القناة الرسمية للوزارة
-                                            </span>
-                                        </div>
-                                    </div>
-
-                                    {/* Floating Metallic Glow Badge */}
-                                    <div className="absolute -bottom-4 -right-4 hidden sm:flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-white/90 dark:bg-[#171226]/90 border border-brand-500/30 text-brand-700 dark:text-brand-300 text-xs font-bold shadow-xl backdrop-blur-md">
-                                        <Award className="w-4 h-4 text-brand-600 dark:text-brand-400" />
-                                        <span>برنامج التعاون الجزائري النيجيري</span>
-                                    </div>
+                                    <span className="text-[11px] text-brand-600 dark:text-brand-400 font-bold">
+                                        القناة الرسمية لوزارة التكوين والتعليم المهنيين
+                                    </span>
                                 </div>
                             </div>
                         </div>
+
                     </div>
                 </section>
 
-                {/* Animated Dynamic Counters Section (User: counter) */}
+                {/* Animated Dynamic Counters Section */}
                 <section id="stats-counter" className="py-16 bg-white/60 dark:bg-[#171226]/60 border-b border-zinc-200/80 dark:border-white/10 backdrop-blur-md relative">
                     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                         <div className="text-center max-w-2xl mx-auto mb-12">
