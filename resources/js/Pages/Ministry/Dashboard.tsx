@@ -1,10 +1,9 @@
+import React from 'react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
-import Card from '@/Components/Card';
-import Badge from '@/Components/Badge';
-import Alert from '@/Components/Alert';
-import { Head, usePage } from '@inertiajs/react';
+import DashboardCalendar from '@/Components/DashboardCalendar';
+import { Head, Link, usePage } from '@inertiajs/react';
 import { PageProps } from '@/Types';
-import { ShieldCheck, Building2, MapPin, Users } from 'lucide-react';
+import { ShieldCheck, Building2, MapPin, Users, ArrowLeft, BarChart3, Sparkles } from 'lucide-react';
 
 interface Props {
     stats: {
@@ -18,77 +17,115 @@ export default function MinistryDashboard({ stats }: Props) {
     const user = usePage<PageProps>().props.auth.user;
 
     return (
-        <AuthenticatedLayout
-            header={
-                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                    <div>
-                        <div className="flex items-center gap-2">
-                            <h2 className="text-xl font-black text-slate-800 dark:text-slate-100">
-                                لوحة قيادة الإدارة المركزية بالوزارة
-                            </h2>
-                            <Badge variant="primary">MINISTRY_ADMIN</Badge>
-                        </div>
-                        <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                            المستخدم: <span className="font-bold text-slate-700 dark:text-slate-200">{user.name}</span> — إشراف ومتابعة وطنية
-                        </p>
-                    </div>
-
-                    <div className="flex items-center gap-2">
-                        <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sky-50 dark:bg-sky-950/60 border border-sky-200 dark:border-sky-800 text-xs font-semibold text-sky-700 dark:text-sky-300">
-                            <ShieldCheck className="w-4 h-4" />
-                            <span>نطاق الوصول: الرقابة والمتابعة الوطنية الشاملة</span>
-                        </span>
-                    </div>
-                </div>
-            }
-        >
-            <Head title="لوحة الوزارة المركزية — المنصة الوطنية" />
+        <AuthenticatedLayout>
+            <Head title="لوحة الإدارة المركزية — وزارة التكوين المهني" />
 
             <div className="space-y-6">
-                <Alert type="info" title="فضاء المتابعة الوزاري المركزي">
-                    أنت متصل بصفتك إدارياً مركزياً في وزارة التكوين والتعليم المهنيين. يمكنك متابعة مؤشرات تسجيل المتربصين القادمين من دولة النيجر الشقيقة عبر كافة الولايات ومراكز ومعاهد التكوين.
-                </Alert>
+                
+                {/* 1. Top Disera Royal Purple Banner */}
+                <div className="rounded-3xl bg-gradient-to-r from-brand-950 via-purple-900 to-indigo-950 p-6 sm:p-8 text-white relative overflow-hidden shadow-xl border border-white/10">
+                    <div className="absolute -top-24 -left-24 w-80 h-80 bg-brand-500/20 rounded-full blur-3xl pointer-events-none" />
+                    <div className="absolute -bottom-24 -right-24 w-80 h-80 bg-purple-500/20 rounded-full blur-3xl pointer-events-none" />
 
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                    <Card>
-                        <div className="flex items-center justify-between">
-                            <div>
-                                <p className="text-xs font-semibold text-slate-500">إجمالي المتربصين وطنياً</p>
-                                <p className="text-2xl font-black text-slate-900 dark:text-white mt-1">{stats.nationalTraineesCount}</p>
-                                <span className="text-[11px] text-slate-400">متربص مسجل</span>
+                    <div className="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+                        <div className="max-w-xl text-right">
+                            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-white/10 border border-white/15 text-purple-200 mb-3 backdrop-blur-md">
+                                <Sparkles className="w-3.5 h-3.5 text-brand-300" />
+                                <span>لوحة قيادة الإدارة المركزية بالوزارة (Ministry Admin)</span>
                             </div>
-                            <div className="w-12 h-12 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center">
-                                <Users className="w-6 h-6" />
-                            </div>
+                            <h1 className="text-2xl sm:text-3xl font-black tracking-tight leading-snug">
+                                مرحباً بعودتك، {user.name}!
+                            </h1>
+                            <p className="mt-2 text-xs sm:text-sm text-purple-100/90 leading-relaxed font-normal">
+                                إشراف ومتابعة تنفيذ برنامج التعاون والشراكة مع جمهورية النيجر عبر كافة مديريات ومعاهد التكوين المهني الوطنية.
+                            </p>
                         </div>
-                    </Card>
 
-                    <Card>
-                        <div className="flex items-center justify-between">
-                            <div>
-                                <p className="text-xs font-semibold text-slate-500">المؤسسات المؤهلة للاستقبال</p>
-                                <p className="text-2xl font-black text-slate-900 dark:text-white mt-1">{stats.activeInstitutionsCount.toLocaleString()}</p>
-                                <span className="text-[11px] text-slate-400">معهد ومركز عبر الوطن</span>
-                            </div>
-                            <div className="w-12 h-12 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center">
-                                <Building2 className="w-6 h-6" />
-                            </div>
-                        </div>
-                    </Card>
+                        <div className="flex flex-wrap items-center gap-2">
+                            <Link
+                                href="/trainees"
+                                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-white hover:bg-purple-50 text-brand-950 font-black text-xs shadow-lg transition-all hover:scale-105"
+                            >
+                                <Users className="w-4 h-4 text-brand-600" />
+                                <span>السجل الوطني للمتربصين</span>
+                            </Link>
 
-                    <Card>
-                        <div className="flex items-center justify-between">
-                            <div>
-                                <p className="text-xs font-semibold text-slate-500">الولايات المشمولة</p>
-                                <p className="text-2xl font-black text-slate-900 dark:text-white mt-1">{stats.coveredWilayasCount}</p>
-                                <span className="text-[11px] text-slate-400">ولاية بالجمهورية</span>
-                            </div>
-                            <div className="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
-                                <MapPin className="w-6 h-6" />
-                            </div>
+                            <Link
+                                href="/analytics"
+                                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-white/15 hover:bg-white/25 border border-white/20 text-white font-bold text-xs backdrop-blur-md transition-all hover:scale-105"
+                            >
+                                <BarChart3 className="w-4 h-4 text-purple-200" />
+                                <span>المؤشرات والتقارير</span>
+                            </Link>
                         </div>
-                    </Card>
+                    </div>
                 </div>
+
+                {/* 2. Disera Metric Stat Cards (Real DB Numbers) */}
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div className="p-5 rounded-3xl bg-white dark:bg-[#171226] border border-zinc-200/80 dark:border-white/10 shadow-xs">
+                        <div className="flex items-center justify-between">
+                            <span className="text-xs font-bold text-zinc-500 dark:text-zinc-400">إجمالي المتربصين وطنياً</span>
+                            <div className="p-2 rounded-xl bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-300">
+                                <Users className="w-4 h-4" />
+                            </div>
+                        </div>
+                        <p className="text-3xl font-black text-zinc-900 dark:text-white mt-2 font-mono">{stats.nationalTraineesCount}</p>
+                        <span className="text-[10px] text-zinc-400 block mt-1">متربص مسجل بالجمهورية</span>
+                    </div>
+
+                    <div className="p-5 rounded-3xl bg-white dark:bg-[#171226] border border-zinc-200/80 dark:border-white/10 shadow-xs">
+                        <div className="flex items-center justify-between">
+                            <span className="text-xs font-bold text-zinc-500 dark:text-zinc-400">المؤسسات والمراكز المعتمدة</span>
+                            <div className="p-2 rounded-xl bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-300">
+                                <Building2 className="w-4 h-4" />
+                            </div>
+                        </div>
+                        <p className="text-3xl font-black text-zinc-900 dark:text-white mt-2 font-mono">{stats.activeInstitutionsCount.toLocaleString()}</p>
+                        <span className="text-[10px] text-zinc-400 block mt-1">معهد ومركز عبر التراب الوطني</span>
+                    </div>
+
+                    <div className="p-5 rounded-3xl bg-white dark:bg-[#171226] border border-zinc-200/80 dark:border-white/10 shadow-xs">
+                        <div className="flex items-center justify-between">
+                            <span className="text-xs font-bold text-zinc-500 dark:text-zinc-400">الولايات المشمولة</span>
+                            <div className="p-2 rounded-xl bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-300">
+                                <MapPin className="w-4 h-4" />
+                            </div>
+                        </div>
+                        <p className="text-3xl font-black text-zinc-900 dark:text-white mt-2 font-mono">{stats.coveredWilayasCount}</p>
+                        <span className="text-[10px] text-zinc-400 block mt-1">ولاية بالجمهورية الجزائرية</span>
+                    </div>
+                </div>
+
+                {/* 3. Disera Main Split Layout */}
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <div className="lg:col-span-8 space-y-6">
+                        <div className="p-6 rounded-3xl bg-white dark:bg-[#171226] border border-zinc-200/80 dark:border-white/10 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-4">
+                            <div className="space-y-1 text-right">
+                                <h3 className="text-base font-black text-zinc-900 dark:text-white flex items-center gap-2">
+                                    <Users className="w-5 h-5 text-brand-600" />
+                                    <span>السجل الوطني الشامل للمتربصين الدوليين</span>
+                                </h3>
+                                <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                                    إمكانية الاطلاع على ملفات المتربصين بكافة المعاهد، وتوليد إحصائيات ولائية دقيقة.
+                                </p>
+                            </div>
+
+                            <Link
+                                href="/trainees"
+                                className="inline-flex items-center gap-2 px-5 py-2.5 bg-brand-600 hover:bg-brand-700 active:bg-brand-800 text-white rounded-2xl text-xs font-black shadow-md shadow-brand-600/30 hover:scale-105 active:scale-95 transition-all shrink-0"
+                            >
+                                <span>فتح السجل الوطني الكامل</span>
+                                <ArrowLeft className="w-4 h-4" />
+                            </Link>
+                        </div>
+                    </div>
+
+                    <div className="lg:col-span-4">
+                        <DashboardCalendar />
+                    </div>
+                </div>
+
             </div>
         </AuthenticatedLayout>
     );

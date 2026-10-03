@@ -21,11 +21,20 @@ class AdminDashboardController extends Controller
                 'etablissementsCount' => Etablissement::count(),
                 'usersCount' => User::count(),
                 'traineesCount' => Trainee::count(),
+                'certifiedTraineesCount' => Trainee::where('status', 'CERTIFIED')->count(),
             ],
             'recentLogs' => AuditLog::with('user:id,name,username,role')
                 ->latest()
                 ->limit(10)
                 ->get(),
+            'recentTrainees' => Trainee::with(['etablissement', 'wilaya', 'specialty'])
+                ->latest()
+                ->limit(5)
+                ->get(),
+            'topWilayas' => Wilaya::withCount('etablissements')
+                ->orderByDesc('etablissements_count')
+                ->limit(4)
+                ->get(['IDWilayaa', 'NomArabe', 'Code']),
         ]);
     }
 }

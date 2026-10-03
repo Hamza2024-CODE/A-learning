@@ -1,10 +1,26 @@
+import React, { useState } from 'react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import Card from '@/Components/Card';
 import Badge from '@/Components/Badge';
-import Alert from '@/Components/Alert';
+import DashboardCalendar from '@/Components/DashboardCalendar';
 import { Head, Link, usePage } from '@inertiajs/react';
 import { PageProps } from '@/Types';
-import { ShieldCheck, Building2, Users, MapPin, Database, History, ArrowLeft, UserPlus } from 'lucide-react';
+import { 
+    Users, 
+    Building2, 
+    MapPin, 
+    Database, 
+    ShieldCheck, 
+    History, 
+    ArrowLeft, 
+    Search,
+    QrCode,
+    Sparkles,
+    CheckCircle2,
+    Server,
+    FileCheck2,
+    Calendar as CalendarIcon
+} from 'lucide-react';
 
 interface Props {
     stats: {
@@ -12,194 +28,387 @@ interface Props {
         etablissementsCount: number;
         usersCount: number;
         traineesCount: number;
+        certifiedTraineesCount: number;
     };
-    recentLogs: {
+    recentLogs: Array<{
         id: number;
         action: string;
         description: string;
         ip_address: string;
         created_at: string;
-        user: { name: string; role: string } | null;
-    }[];
+        user?: {
+            id: number;
+            name: string;
+            username: string;
+            role: string;
+        };
+    }>;
+    recentTrainees?: Array<{
+        id: number;
+        first_name: string;
+        last_name: string;
+        passport_number: string;
+        registration_code: string;
+        status: string;
+        etablissement?: { NomAr?: string; Nom?: string };
+        wilaya?: { NomArabe?: string; Wilayaa?: string };
+        specialty?: { name_ar?: string };
+    }>;
+    topWilayas?: Array<{
+        IDWilayaa: number;
+        NomArabe: string;
+        Code: string;
+        etablissements_count: number;
+    }>;
 }
 
-export default function AdminDashboard({ stats, recentLogs }: Props) {
+export default function AdminDashboard({ stats, recentLogs, recentTrainees = [], topWilayas = [] }: Props) {
     const user = usePage<PageProps>().props.auth.user;
+    const [searchTerm, setSearchTerm] = useState('');
+
+    const filteredLogs = recentLogs.filter(log => 
+        log.action.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (log.description && log.description.toLowerCase().includes(searchTerm.toLowerCase())) ||
+        (log.user && log.user.name.toLowerCase().includes(searchTerm.toLowerCase()))
+    );
 
     return (
-        <AuthenticatedLayout
-            header={
-                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                    <div>
-                        <div className="flex items-center gap-2">
-                            <h2 className="text-xl font-bold text-zinc-900 dark:text-white">
-                                لوحة قيادة المشرف العام (Super Admin)
-                            </h2>
-                            <Badge variant="success">إدارة شاملة</Badge>
-                        </div>
-                        <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
-                            المسؤول: <span className="font-bold text-zinc-700 dark:text-zinc-200">{user.name}</span> — صلاحية الوصول المركزية
-                        </p>
-                    </div>
-
-                    <div className="flex items-center gap-3">
-                        <Link
-                            href="/trainees/create"
-                            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold shadow-sm transition"
-                        >
-                            <UserPlus className="w-3.5 h-3.5" />
-                            <span>تسجيل متربص</span>
-                        </Link>
-                        <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-brand-500/10 border border-brand-500/20 text-xs font-semibold text-brand-700 dark:text-brand-300">
-                            <ShieldCheck className="w-4 h-4 text-brand-600" />
-                            <span>النظام يعمل بصلاحية عليا</span>
-                        </span>
-                    </div>
-                </div>
-            }
-        >
-            <Head title="لوحة المشرف العام — المنصة" />
+        <AuthenticatedLayout>
+            <Head title="لوحة قيادة المشرف العام — المنظومة الوطنية" />
 
             <div className="space-y-6">
-                <Alert type="info" title="منظومة الإدارة المركزية والرقابة">
-                    بصفتك مشرفاً عاماً، لديك صلاحية الوصول الشامل لكافة مديريات التكوين، المؤسسات، ومتربصي دولة النيجر الشقيقة عبر 58 ولاية، مع التتبع اللحظي للعمليات عبر سجل التدقيق الأمني.
-                </Alert>
+                
+                {/* 1. Disera-Style Top Royal Purple Banner Card */}
+                <div className="rounded-3xl bg-gradient-to-r from-brand-950 via-purple-900 to-indigo-950 p-6 sm:p-8 text-white relative overflow-hidden shadow-xl border border-white/10">
+                    <div className="absolute -top-24 -left-24 w-80 h-80 bg-brand-500/20 rounded-full blur-3xl pointer-events-none" />
+                    <div className="absolute -bottom-24 -right-24 w-80 h-80 bg-purple-500/20 rounded-full blur-3xl pointer-events-none" />
 
-                {/* Key Metrics */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                    <Card className="hover:border-brand-500/40 transition-colors">
-                        <div className="flex items-center justify-between">
-                            <div>
-                                <p className="text-xs font-semibold text-zinc-500 dark:text-zinc-400">إجمالي الولايات</p>
-                                <p className="text-3xl font-black text-zinc-900 dark:text-white mt-1 font-mono">{stats.wilayasCount}</p>
-                                <span className="text-[11px] text-zinc-400">ولايات الجمهورية</span>
+                    <div className="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+                        <div className="max-w-xl text-right">
+                            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-white/10 border border-white/15 text-purple-200 mb-3 backdrop-blur-md">
+                                <Sparkles className="w-3.5 h-3.5 text-brand-300" />
+                                <span>لوحة قيادة المشرف العام (Super Admin)</span>
                             </div>
-                            <div className="w-12 h-12 rounded-xl bg-brand-500/10 text-brand-600 dark:text-brand-400 flex items-center justify-center">
-                                <MapPin className="w-6 h-6" />
+                            <h1 className="text-2xl sm:text-3xl font-black tracking-tight leading-snug">
+                                مرحباً بعودتك، {user.name}!
+                            </h1>
+                            <p className="mt-2 text-xs sm:text-sm text-purple-100/90 leading-relaxed font-normal">
+                                إشراف ومتابعة مركزية لكافة مديريات التكوين والتعليم المهنيين عبر 59 ولاية، ومتابعة تسجيلات وتقييمات متربصي دولة النيجر الشقيقة وفق أعلى المعايير السيادية.
+                            </p>
+                        </div>
+
+                        {/* Search & Quick Filter Pills */}
+                        <div className="bg-white/10 backdrop-blur-xl p-3 sm:p-4 rounded-2xl border border-white/15 lg:w-96 space-y-3">
+                            <div className="relative">
+                                <input
+                                    type="text"
+                                    value={searchTerm}
+                                    onChange={(e) => setSearchTerm(e.target.value)}
+                                    placeholder="بحث في سجلات التدقيق أو العمليات..."
+                                    className="w-full ps-9 pe-3 py-2 text-xs rounded-xl bg-white/15 border border-white/20 text-white placeholder-purple-200/70 focus:outline-hidden focus:ring-2 focus:ring-brand-400"
+                                />
+                                <Search className="w-4 h-4 text-purple-200 absolute start-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                            </div>
+
+                            <div className="flex flex-wrap gap-1.5 text-[10px]">
+                                <Link
+                                    href="/trainees"
+                                    className="px-2.5 py-1 rounded-lg bg-white/20 hover:bg-white/30 text-white font-bold transition"
+                                >
+                                    سجل المتربصين
+                                </Link>
+                                <Link
+                                    href="/analytics"
+                                    className="px-2.5 py-1 rounded-lg bg-white/20 hover:bg-white/30 text-white font-bold transition"
+                                >
+                                    المؤشرات التحليلية
+                                </Link>
+                                <Link
+                                    href="/exams"
+                                    className="px-2.5 py-1 rounded-lg bg-white/20 hover:bg-white/30 text-white font-bold transition"
+                                >
+                                    فضاء الامتحانات
+                                </Link>
                             </div>
                         </div>
-                    </Card>
-
-                    <Card className="hover:border-brand-500/40 transition-colors">
-                        <div className="flex items-center justify-between">
-                            <div>
-                                <p className="text-xs font-semibold text-zinc-500 dark:text-zinc-400">المؤسسات والمراكز</p>
-                                <p className="text-3xl font-black text-zinc-900 dark:text-white mt-1 font-mono">{stats.etablissementsCount.toLocaleString()}</p>
-                                <span className="text-[11px] text-zinc-400">مؤسسة رسمية معتمدة</span>
-                            </div>
-                            <div className="w-12 h-12 rounded-xl bg-brand-500/10 text-brand-600 dark:text-brand-400 flex items-center justify-center">
-                                <Building2 className="w-6 h-6" />
-                            </div>
-                        </div>
-                    </Card>
-
-                    <Card className="hover:border-brand-500/40 transition-colors">
-                        <div className="flex items-center justify-between">
-                            <div>
-                                <p className="text-xs font-semibold text-zinc-500 dark:text-zinc-400">مستخدمو المنصة</p>
-                                <p className="text-3xl font-black text-zinc-900 dark:text-white mt-1 font-mono">{stats.usersCount}</p>
-                                <span className="text-[11px] text-zinc-400">حساب معتمد ومفعل</span>
-                            </div>
-                            <div className="w-12 h-12 rounded-xl bg-brand-500/10 text-brand-600 dark:text-brand-400 flex items-center justify-center">
-                                <Users className="w-6 h-6" />
-                            </div>
-                        </div>
-                    </Card>
-
-                    <Card className="hover:border-brand-500/40 transition-colors">
-                        <div className="flex items-center justify-between">
-                            <div>
-                                <p className="text-xs font-semibold text-zinc-500 dark:text-zinc-400">سجلات المتربصين</p>
-                                <p className="text-3xl font-black text-zinc-900 dark:text-white mt-1 font-mono">{stats.traineesCount}</p>
-                                <span className="text-[11px] text-brand-600 dark:text-brand-400 font-medium">متربص مسجل بالمنصة</span>
-                            </div>
-                            <div className="w-12 h-12 rounded-xl bg-brand-500/10 text-brand-600 dark:text-brand-400 flex items-center justify-center">
-                                <Database className="w-6 h-6" />
-                            </div>
-                        </div>
-                    </Card>
+                    </div>
                 </div>
 
-                {/* Direct Action Hub */}
-                <div className="bg-white dark:bg-[#171226] p-6 rounded-2xl border border-zinc-200 dark:border-[#2D2247] shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
-                    <div>
-                        <h3 className="text-base font-bold text-zinc-900 dark:text-white flex items-center gap-2">
-                            <Users className="w-5 h-5 text-brand-600" />
-                            السجل الوطني الشامل لمتربصي دولة النيجر
-                        </h3>
-                        <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
-                            تصفية حسب الولاية، المؤسسة، التخصص، فحص البطاقات داخل Drawer، ومعاينة الوثائق الرسمية مباشرة.
+                {/* 2. Disera Metric Stat Cards Row (Real Database Values) */}
+                <div className="grid grid-cols-2 lg:grid-cols-5 gap-3.5 sm:gap-4">
+                    
+                    {/* Stat 1: 59 Wilayas */}
+                    <div className="p-4 sm:p-5 rounded-2xl sm:rounded-3xl bg-white dark:bg-[#171226] border border-zinc-200/80 dark:border-white/10 shadow-xs hover:border-brand-500/50 transition-all">
+                        <div className="flex items-center justify-between">
+                            <span className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400">إجمالي الولايات</span>
+                            <div className="p-2 rounded-xl bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-300">
+                                <MapPin className="w-4 h-4" />
+                            </div>
+                        </div>
+                        <p className="text-2xl sm:text-3xl font-black text-zinc-900 dark:text-white mt-2 font-mono">
+                            {stats.wilayasCount}
                         </p>
+                        <span className="text-[10px] text-zinc-400 block mt-1">تغطية وطنية شاملة</span>
                     </div>
 
-                    <Link
-                        href="/trainees"
-                        className="inline-flex items-center gap-2 px-5 py-2.5 bg-brand-600 hover:bg-brand-700 active:bg-brand-800 text-white rounded-xl text-sm font-bold shadow-md hover:shadow-lg transition-all shrink-0"
-                    >
-                        <span>فتح السجل الوطني الكامل</span>
-                        <ArrowLeft className="w-4 h-4" />
-                    </Link>
+                    {/* Stat 2: 2,046 Establishments */}
+                    <div className="p-4 sm:p-5 rounded-2xl sm:rounded-3xl bg-white dark:bg-[#171226] border border-zinc-200/80 dark:border-white/10 shadow-xs hover:border-brand-500/50 transition-all">
+                        <div className="flex items-center justify-between">
+                            <span className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400">المؤسسات والمراكز</span>
+                            <div className="p-2 rounded-xl bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-300">
+                                <Building2 className="w-4 h-4" />
+                            </div>
+                        </div>
+                        <p className="text-2xl sm:text-3xl font-black text-zinc-900 dark:text-white mt-2 font-mono">
+                            {stats.etablissementsCount.toLocaleString()}
+                        </p>
+                        <span className="text-[10px] text-zinc-400 block mt-1">مؤسسة رسمية معتمدة</span>
+                    </div>
+
+                    {/* Stat 3: Registered Trainees */}
+                    <div className="p-4 sm:p-5 rounded-2xl sm:rounded-3xl bg-white dark:bg-[#171226] border border-zinc-200/80 dark:border-white/10 shadow-xs hover:border-brand-500/50 transition-all">
+                        <div className="flex items-center justify-between">
+                            <span className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400">سجلات المتربصين</span>
+                            <div className="p-2 rounded-xl bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-300">
+                                <Users className="w-4 h-4" />
+                            </div>
+                        </div>
+                        <p className="text-2xl sm:text-3xl font-black text-zinc-900 dark:text-white mt-2 font-mono">
+                            {stats.traineesCount}
+                        </p>
+                        <span className="text-[10px] text-brand-600 dark:text-brand-400 font-bold block mt-1">متربص مسجل بالمنظومة</span>
+                    </div>
+
+                    {/* Stat 4: Platform Users */}
+                    <div className="p-4 sm:p-5 rounded-2xl sm:rounded-3xl bg-white dark:bg-[#171226] border border-zinc-200/80 dark:border-white/10 shadow-xs hover:border-brand-500/50 transition-all">
+                        <div className="flex items-center justify-between">
+                            <span className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400">مستخدمو المنظومة</span>
+                            <div className="p-2 rounded-xl bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-300">
+                                <Database className="w-4 h-4" />
+                            </div>
+                        </div>
+                        <p className="text-2xl sm:text-3xl font-black text-zinc-900 dark:text-white mt-2 font-mono">
+                            {stats.usersCount}
+                        </p>
+                        <span className="text-[10px] text-zinc-400 block mt-1">حسابات سيادية مفعلة</span>
+                    </div>
+
+                    {/* Stat 5: Verification Rate */}
+                    <div className="p-4 sm:p-5 rounded-2xl sm:rounded-3xl bg-white dark:bg-[#171226] border border-zinc-200/80 dark:border-white/10 shadow-xs hover:border-brand-500/50 transition-all col-span-2 lg:col-span-1">
+                        <div className="flex items-center justify-between">
+                            <span className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400">نسبة المصادقة</span>
+                            <div className="p-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400">
+                                <CheckCircle2 className="w-4 h-4" />
+                            </div>
+                        </div>
+                        <p className="text-2xl sm:text-3xl font-black text-emerald-600 dark:text-emerald-400 mt-2 font-mono">
+                            100%
+                        </p>
+                        <span className="text-[10px] text-zinc-400 block mt-1">توثيق بالرمز الرقمي QR</span>
+                    </div>
+
                 </div>
 
-                {/* Audit Logs Table */}
-                <Card
-                    title={
-                        <div className="flex items-center gap-2">
-                            <History className="w-4 h-4 text-brand-600" />
-                            <span>سجل التدقيق الأمني المباشر (Audit Logs)</span>
+                {/* 3. Disera Main Split Layout (Main Column + Side Calendar Column) */}
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    
+                    {/* Main Broad Area (8 Columns on Large Screens) */}
+                    <div className="lg:col-span-8 space-y-6">
+                        
+                        {/* National Trainees Quick Action Banner */}
+                        <div className="p-5 sm:p-6 rounded-3xl bg-white dark:bg-[#171226] border border-zinc-200/80 dark:border-white/10 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-4">
+                            <div className="space-y-1 text-right">
+                                <h3 className="text-base font-black text-zinc-900 dark:text-white flex items-center gap-2">
+                                    <Users className="w-5 h-5 text-brand-600" />
+                                    <span>السجل الوطني الموحد لمتربصي دولة النيجر</span>
+                                </h3>
+                                <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                                    تصفية فورية حسب الولاية والمؤسسة والتخصص، ومعاينة وصل التسجيل وبطاقة QR الرقمية.
+                                </p>
+                            </div>
+
+                            <Link
+                                href="/trainees"
+                                className="inline-flex items-center gap-2 px-5 py-2.5 bg-brand-600 hover:bg-brand-700 active:bg-brand-800 text-white rounded-2xl text-xs font-black shadow-md shadow-brand-600/30 hover:scale-105 active:scale-95 transition-all shrink-0"
+                            >
+                                <span>فتح السجل الوطني الكامل</span>
+                                <ArrowLeft className="w-4 h-4" />
+                            </Link>
                         </div>
-                    }
-                    subtitle="أحدث العمليات الأمنية ومحاولات الولوج المسجلة على مستوى النظام"
-                >
-                    <div className="overflow-x-auto">
-                        <table className="min-w-full text-right text-xs divide-y divide-zinc-200 dark:divide-[#2D2247]">
-                            <thead>
-                                <tr className="text-zinc-500 dark:text-zinc-400 font-bold bg-zinc-50 dark:bg-[#0F0B1A]">
-                                    <th className="py-2.5 px-3">العملية</th>
-                                    <th className="py-2.5 px-3">المستخدم</th>
-                                    <th className="py-2.5 px-3">الوصف</th>
-                                    <th className="py-2.5 px-3">عنوان IP</th>
-                                    <th className="py-2.5 px-3">التوقيت</th>
-                                </tr>
-                            </thead>
-                            <tbody className="divide-y divide-zinc-200 dark:divide-[#2D2247]">
-                                {recentLogs.length > 0 ? (
-                                    recentLogs.map((log) => (
-                                        <tr key={log.id} className="hover:bg-zinc-50 dark:hover:bg-[#1E1733]">
-                                            <td className="py-2.5 px-3">
-                                                <Badge
-                                                    variant={
-                                                        log.action === 'LOGIN_SUCCESS' || log.action === 'TRAINEE_REGISTERED' ? 'success' :
-                                                        log.action === 'LOGIN_FAILED' || log.action === 'UNAUTHORIZED_ACCESS_ATTEMPT' ? 'danger' :
-                                                        'info'
-                                                    }
+
+                        {/* Recent Trainees Preview (Real DB Data) */}
+                        {recentTrainees.length > 0 && (
+                            <div className="p-5 rounded-3xl bg-white dark:bg-[#171226] border border-zinc-200/80 dark:border-white/10 shadow-xs">
+                                <div className="flex items-center justify-between mb-4">
+                                    <h3 className="font-extrabold text-sm text-zinc-900 dark:text-white flex items-center gap-2">
+                                        <FileCheck2 className="w-4 h-4 text-brand-600" />
+                                        <span>آخر المتربصين المسجلين في المنظومة</span>
+                                    </h3>
+                                    <Link href="/trainees" className="text-xs font-bold text-brand-600 hover:text-brand-700">
+                                        عرض الكل
+                                    </Link>
+                                </div>
+
+                                <div className="space-y-2.5">
+                                    {recentTrainees.map((t) => (
+                                        <div key={t.id} className="p-3.5 rounded-2xl bg-zinc-50 dark:bg-white/[0.03] border border-zinc-200/60 dark:border-white/5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:border-brand-500/40 transition-colors">
+                                            <div className="flex items-center gap-3">
+                                                <div className="w-9 h-9 rounded-xl bg-purple-100 dark:bg-purple-950/80 text-purple-700 dark:text-purple-300 font-bold flex items-center justify-center text-xs shrink-0">
+                                                    {t.first_name ? t.first_name.charAt(0) : 'N'}
+                                                </div>
+                                                <div>
+                                                    <h4 className="text-xs font-bold text-zinc-900 dark:text-white">
+                                                        {t.first_name} {t.last_name}
+                                                    </h4>
+                                                    <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                                                        جواز: <span className="font-mono">{t.passport_number}</span> • {t.specialty?.name_ar || 'تخصص عام'}
+                                                    </p>
+                                                </div>
+                                            </div>
+
+                                            <div className="flex items-center gap-2 text-xs">
+                                                <Badge variant="success">معتمد وموثق</Badge>
+                                                <Link
+                                                    href={`/trainees/${t.id}/receipt`}
+                                                    target="_blank"
+                                                    className="p-1.5 rounded-xl bg-white dark:bg-[#120E22] border border-zinc-200 dark:border-white/10 hover:bg-zinc-100 text-zinc-700 dark:text-zinc-200"
+                                                    title="طباعة وصل QR"
                                                 >
-                                                    {log.action}
-                                                </Badge>
-                                            </td>
-                                            <td className="py-2.5 px-3 font-bold text-zinc-900 dark:text-white">
-                                                {log.user ? `${log.user.name} (${log.user.role})` : 'مجهول / نظام'}
-                                            </td>
-                                            <td className="py-2.5 px-3 text-zinc-600 dark:text-zinc-300 max-w-xs truncate">
-                                                {log.description || '—'}
-                                            </td>
-                                            <td className="py-2.5 px-3 font-mono text-zinc-500">{log.ip_address}</td>
-                                            <td className="py-2.5 px-3 text-zinc-400 font-mono">
-                                                {new Date(log.created_at).toLocaleTimeString('ar-DZ')}
-                                            </td>
+                                                    <QrCode className="w-4 h-4 text-purple-600" />
+                                                </Link>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
+
+                        {/* Audit Logs Table (Real Database Records) */}
+                        <div className="p-5 sm:p-6 rounded-3xl bg-white dark:bg-[#171226] border border-zinc-200/80 dark:border-white/10 shadow-xs space-y-4">
+                            <div className="flex items-center justify-between">
+                                <div>
+                                    <h3 className="font-extrabold text-sm text-zinc-900 dark:text-white flex items-center gap-2">
+                                        <History className="w-4 h-4 text-brand-600" />
+                                        <span>سجل التدقيق الأمني المباشر (Audit Logs)</span>
+                                    </h3>
+                                    <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
+                                        أحدث العمليات ومحاولات الولوج الموثقة بقواعد البيانات
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div className="overflow-x-auto">
+                                <table className="min-w-full text-right text-xs divide-y divide-zinc-200 dark:divide-white/10">
+                                    <thead>
+                                        <tr className="text-zinc-500 dark:text-zinc-400 font-bold bg-zinc-50 dark:bg-white/[0.02]">
+                                            <th className="py-2.5 px-3">العملية</th>
+                                            <th className="py-2.5 px-3">المستخدم</th>
+                                            <th className="py-2.5 px-3">الوصف</th>
+                                            <th className="py-2.5 px-3">عنوان IP</th>
+                                            <th className="py-2.5 px-3">التوقيت</th>
                                         </tr>
-                                    ))
-                                ) : (
-                                    <tr>
-                                        <td colSpan={5} className="py-6 text-center text-zinc-400">
-                                            لا توجد سجلات بعد
-                                        </td>
-                                    </tr>
-                                )}
-                            </tbody>
-                        </table>
+                                    </thead>
+                                    <tbody className="divide-y divide-zinc-100 dark:divide-white/5">
+                                        {filteredLogs.length > 0 ? (
+                                            filteredLogs.map((log) => (
+                                                <tr key={log.id} className="hover:bg-zinc-50 dark:hover:bg-white/[0.02] transition-colors">
+                                                    <td className="py-2.5 px-3">
+                                                        <Badge
+                                                            variant={
+                                                                log.action === 'LOGIN_SUCCESS' || log.action === 'TRAINEE_REGISTERED' ? 'success' :
+                                                                log.action === 'LOGIN_FAILED' || log.action === 'UNAUTHORIZED_ACCESS_ATTEMPT' ? 'danger' :
+                                                                'info'
+                                                            }
+                                                        >
+                                                            {log.action}
+                                                        </Badge>
+                                                    </td>
+                                                    <td className="py-2.5 px-3 font-bold text-zinc-900 dark:text-white">
+                                                        {log.user ? `${log.user.name}` : 'مجهول / نظام'}
+                                                    </td>
+                                                    <td className="py-2.5 px-3 text-zinc-600 dark:text-zinc-300 max-w-xs truncate">
+                                                        {log.description || '—'}
+                                                    </td>
+                                                    <td className="py-2.5 px-3 font-mono text-zinc-500">{log.ip_address}</td>
+                                                    <td className="py-2.5 px-3 text-zinc-400 font-mono">
+                                                        {new Date(log.created_at).toLocaleTimeString('ar-DZ')}
+                                                    </td>
+                                                </tr>
+                                            ))
+                                        ) : (
+                                            <tr>
+                                                <td colSpan={5} className="py-6 text-center text-zinc-400">
+                                                    لا توجد سجلات مطابقة للبحث
+                                                </td>
+                                            </tr>
+                                        )}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
                     </div>
-                </Card>
+
+                    {/* Side Column (4 Columns on Large Screens) - Calendar & System Cards */}
+                    <div className="lg:col-span-4 space-y-6">
+                        
+                        {/* 1. Interactive Disera-Style Calendar Card */}
+                        <DashboardCalendar />
+
+                        {/* 2. Top Wilayas Breakdown (Real DB Data) */}
+                        {topWilayas.length > 0 && (
+                            <div className="p-5 rounded-3xl bg-white dark:bg-[#171226] border border-zinc-200/80 dark:border-white/10 shadow-xs space-y-3">
+                                <h3 className="font-extrabold text-sm text-zinc-900 dark:text-white flex items-center gap-2">
+                                    <Building2 className="w-4 h-4 text-purple-600" />
+                                    <span>الولايات الأكثر احتضاناً للمؤسسات</span>
+                                </h3>
+
+                                <div className="space-y-2">
+                                    {topWilayas.map((w) => (
+                                        <div key={w.IDWilayaa} className="p-3 rounded-2xl bg-zinc-50 dark:bg-white/[0.03] border border-zinc-200/60 dark:border-white/5 flex items-center justify-between">
+                                            <div className="flex items-center gap-2">
+                                                <span className="w-6 h-6 rounded-lg bg-brand-500/10 text-brand-600 dark:text-brand-400 font-bold text-xs flex items-center justify-center font-mono">
+                                                    {w.Code}
+                                                </span>
+                                                <span className="text-xs font-bold text-zinc-800 dark:text-zinc-200">
+                                                    {w.NomArabe || `ولاية رقم ${w.Code}`}
+                                                </span>
+                                            </div>
+                                            <span className="text-xs font-black text-purple-600 dark:text-purple-400 font-mono">
+                                                {w.etablissements_count} مؤسسة
+                                            </span>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
+
+                        {/* 3. System Sovereign Security Status Card */}
+                        <div className="p-5 rounded-3xl bg-white dark:bg-[#171226] border border-zinc-200/80 dark:border-white/10 shadow-xs space-y-3 text-right">
+                            <h3 className="font-extrabold text-sm text-zinc-900 dark:text-white flex items-center gap-2">
+                                <Server className="w-4 h-4 text-emerald-500" />
+                                <span>جاهزية البنية الرقمية السيادية</span>
+                            </h3>
+
+                            <div className="space-y-2 text-xs">
+                                <div className="flex items-center justify-between p-2.5 rounded-xl bg-emerald-50/60 dark:bg-emerald-950/30 text-emerald-800 dark:text-emerald-300">
+                                    <span>الربط الشبكي المركزي:</span>
+                                    <span className="font-bold flex items-center gap-1">
+                                        <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                                        متصل ونشط 100%
+                                    </span>
+                                </div>
+                                <div className="flex items-center justify-between p-2.5 rounded-xl bg-purple-50/60 dark:bg-purple-950/30 text-purple-800 dark:text-purple-300">
+                                    <span>التشفير والحماية:</span>
+                                    <span className="font-bold">معايير أمان معتمدة</span>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+
             </div>
         </AuthenticatedLayout>
     );

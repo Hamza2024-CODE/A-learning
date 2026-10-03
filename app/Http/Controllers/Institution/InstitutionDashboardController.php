@@ -14,14 +14,36 @@ class InstitutionDashboardController extends Controller
     {
         $user = $request->user();
         $institution = $user->etablissement;
+        if ($institution) {
+            $institution->load('wilaya');
+        }
 
         $myTraineesCount = Trainee::where('etablissement_id', $user->etablissement_id)->count();
+        $certifiedCount = Trainee::where('etablissement_id', $user->etablissement_id)
+            ->whereNotNull('certified_at')
+            ->count();
+        $maleCount = Trainee::where('etablissement_id', $user->etablissement_id)
+            ->where('gender', 'MALE')
+            ->count();
+        $femaleCount = Trainee::where('etablissement_id', $user->etablissement_id)
+            ->where('gender', 'FEMALE')
+            ->count();
+
+        $recentTrainees = Trainee::where('etablissement_id', $user->etablissement_id)
+            ->with('specialty')
+            ->latest()
+            ->take(6)
+            ->get();
 
         return Inertia::render('Institution/Dashboard', [
             'institution' => $institution,
             'stats' => [
                 'traineesCount' => $myTraineesCount,
+                'certifiedCount' => $certifiedCount,
+                'maleCount' => $maleCount,
+                'femaleCount' => $femaleCount,
             ],
+            'recentTrainees' => $recentTrainees,
         ]);
     }
 

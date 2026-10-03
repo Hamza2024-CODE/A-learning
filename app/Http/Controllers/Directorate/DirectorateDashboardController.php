@@ -19,13 +19,31 @@ class DirectorateDashboardController extends Controller
 
         $etablissementsCount = Etablissement::where('IDDFEP', $user->wilaya_id)->count();
         $traineesCount = Trainee::where('wilaya_id', $user->wilaya_id)->count();
+        $certifiedTraineesCount = Trainee::where('wilaya_id', $user->wilaya_id)
+            ->whereNotNull('certified_at')
+            ->count();
+
+        $recentTrainees = Trainee::where('wilaya_id', $user->wilaya_id)
+            ->with(['etablissement', 'specialty'])
+            ->latest()
+            ->take(5)
+            ->get();
+
+        $institutions = Etablissement::where('IDDFEP', $user->wilaya_id)
+            ->withCount('trainees')
+            ->orderBy('trainees_count', 'desc')
+            ->take(6)
+            ->get();
 
         return Inertia::render('Directorate/Dashboard', [
             'wilaya' => $wilaya,
             'stats' => [
                 'etablissementsCount' => $etablissementsCount,
                 'traineesCount' => $traineesCount,
+                'certifiedTraineesCount' => $certifiedTraineesCount,
             ],
+            'recentTrainees' => $recentTrainees,
+            'institutions' => $institutions,
         ]);
     }
 
