@@ -1,0 +1,27 @@
+{
+  "name": "المنظومة الوطنية لمتابعة وتقييم متربصي دولة النيجر",
+  "short_name": "منظومة النيجر",
+  "description": "المنظومة الوطنية لمتابعة وتقييم وتوجيه متربصي دولة النيجر الشقيقة — وزارة التكوين والتعليم المهنيين",
+  "start_url": "/dashboard",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0A0713",
+  "theme_color": "#2E1065",
+  "orientation": "portrait-primary",
+  "dir": "rtl",
+  "lang": "ar",
+  "icons": [
+    {
+      "src": "/icons/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -5,6 +5,17 @@
         <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
+        <!-- PWA Primary Meta Tags -->
+        <meta name="theme-color" content="#2E1065">
+        <meta name="mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+        <meta name="apple-mobile-web-app-title" content="منظومة النيجر">
+        <meta name="application-name" content="منظومة النيجر">
+        <link rel="manifest" href="/manifest.json">
+        <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+        <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192x192.png">
+
         <title inertia>{{ config('app.name', 'منصة متابعة المتربصين - النيجر') }}</title>
 
         <!-- Google Fonts: Cairo & Tajawal for High-End Arabic Typography -->
@@ -17,6 +28,16 @@
         @viteReactRefresh
         @vite(['resources/js/app.tsx', "resources/js/Pages/{$page['component']}.tsx"])
         @inertiaHead
+
+        <script>
+            if ('serviceWorker' in navigator) {
+                window.addEventListener('load', () => {
+                    navigator.serviceWorker.register('/sw.js').catch(err => {
+                        console.log('ServiceWorker registration skipped or failed:', err);
+                    });
+                });
+            }
+        </script>
     </head>
     <body class="font-sans antialiased bg-slate-50 text-slate-800 dark:bg-[#0F0B1A] dark:text-slate-100 selection:bg-brand-500 selection:text-white overflow-x-hidden w-full relative">
         @inertia

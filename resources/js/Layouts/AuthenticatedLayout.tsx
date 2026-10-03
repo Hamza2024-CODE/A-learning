@@ -14,7 +14,8 @@ import {
     ChevronLeft,
     Clock,
     Sparkles,
-    Shield
+    Shield,
+    Download
 } from 'lucide-react';
 
 export default function AuthenticatedLayout({
@@ -23,6 +24,7 @@ export default function AuthenticatedLayout({
 }: PropsWithChildren<{ header?: ReactNode }>) {
     const user = usePage<PageProps>().props.auth.user;
     const [sidebarOpen, setSidebarOpen] = useState(false);
+    const [installPrompt, setInstallPrompt] = useState<any>(null);
 
     const isTrainee = user.role === 'TRAINEE';
     const canCreateTrainee = user.role ? ['SUPER_ADMIN', 'MINISTRY_ADMIN', 'INSTITUTION_ADMIN'].includes(user.role) : false;
@@ -82,7 +84,7 @@ export default function AuthenticatedLayout({
         },
     ];
 
-    // Scroll reveal observer on client mount
+    // Scroll reveal observer & PWA Install Listener
     useEffect(() => {
         const handleScroll = () => {
             const reveals = document.querySelectorAll('.scroll-reveal');
@@ -94,11 +96,29 @@ export default function AuthenticatedLayout({
             });
         };
 
-        window.addEventListener('scroll', handleScroll, { passive: true });
-        handleScroll(); // Trigger once on mount
+        const handleBeforeInstall = (e: any) => {
+            e.preventDefault();
+            setInstallPrompt(e);
+        };
 
-        return () => window.removeEventListener('scroll', handleScroll);
+        window.addEventListener('scroll', handleScroll, { passive: true });
+        window.addEventListener('beforeinstallprompt', handleBeforeInstall);
+        handleScroll();
+
+        return () => {
+            window.removeEventListener('scroll', handleScroll);
+            window.removeEventListener('beforeinstallprompt', handleBeforeInstall);
+        };
     }, []);
+
+    const handleInstallClick = async () => {
+        if (!installPrompt) return;
+        installPrompt.prompt();
+        const { outcome } = await installPrompt.userChoice;
+        if (outcome === 'accepted') {
+            setInstallPrompt(null);
+        }
+    };
 
     return (
         <div className="min-h-screen bg-slate-100/80 dark:bg-[#0A0713] text-zinc-900 dark:text-zinc-100 flex flex-col md:flex-row font-sans selection:bg-brand-500 selection:text-white" dir="rtl">
@@ -106,22 +126,15 @@ export default function AuthenticatedLayout({
             {/* Desktop Persistent Disera-Style Sidebar */}
             <aside className="hidden md:flex flex-col w-64 fixed inset-y-0 right-0 z-40 bg-white dark:bg-[#120E22] border-l border-zinc-200/80 dark:border-white/10 shadow-xs justify-between transition-all">
                 
-                {/* Sidebar Top: Logo & Platform Identity */}
+                {/* Sidebar Top: Ministry Logo (ministry-logo-trimmed.png) */}
                 <div className="p-4 sm:p-5">
-                    <Link href="/" className="flex items-center gap-3 group focus:outline-hidden pb-4 border-b border-zinc-100 dark:border-white/5">
-                        <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-brand-700 via-purple-700 to-indigo-600 text-white flex items-center justify-center shadow-md shadow-brand-600/25 shrink-0 group-hover:scale-105 transition-transform">
-                            <GraduationCap className="w-5 h-5 text-white" />
-                        </div>
-                        <div className="min-w-0 flex-1">
-                            <div className="flex items-center gap-1.5">
-                                <h2 className="font-black text-sm text-zinc-900 dark:text-white tracking-tight leading-tight">
-                                    منظومة النيجر
-                                </h2>
-                                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0" title="النظام متصل" />
-                            </div>
-                            <p className="text-[10px] font-bold text-brand-600 dark:text-purple-300 truncate mt-0.5">
-                                وزارة التكوين المهني
-                            </p>
+                    <Link href="/" className="block pb-4 border-b border-zinc-100 dark:border-white/5 focus:outline-hidden group">
+                        <div className="p-2.5 rounded-2xl bg-white dark:bg-white/5 border border-zinc-200/70 dark:border-white/10 shadow-xs flex items-center justify-center transition-all group-hover:border-purple-300">
+                            <img 
+                                src="/images/ministry-logo-trimmed.png" 
+                                alt="الجمهورية الجزائرية الديمقراطية الشعبية — وزارة التكوين والتعليم المهنيين" 
+                                className="w-full h-auto max-h-12 object-contain group-hover:scale-102 transition-transform duration-200"
+                            />
                         </div>
                     </Link>
 
@@ -151,10 +164,25 @@ export default function AuthenticatedLayout({
                                 </Link>
                             );
                         })}
+
+                        {/* PWA Install Button if available */}
+                        {installPrompt && (
+                            <button
+                                type="button"
+                                onClick={handleInstallClick}
+                                className="w-full mt-3 flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold bg-linear-to-r from-brand-600 to-purple-600 text-white shadow-md hover:scale-102 active:scale-98 transition"
+                            >
+                                <div className="flex items-center gap-2">
+                                    <Download className="w-4 h-4" />
+                                    <span>تثبيت تطبيق المنظومة</span>
+                                </div>
+                                <span className="text-[10px] bg-white/20 px-1.5 py-0.5 rounded">PWA</span>
+                            </button>
+                        )}
                     </nav>
                 </div>
 
-                {/* Sidebar Bottom: User Profile Capsule (Disera style) */}
+                {/* Sidebar Bottom: User Profile Capsule */}
                 <div className="p-3 border-t border-zinc-100 dark:border-white/10 m-3 rounded-2xl bg-zinc-50/80 dark:bg-[#171226]/80 border border-zinc-200/60">
                     <div className="flex items-center justify-between gap-2.5">
                         <Link href={route('profile.edit')} className="flex items-center gap-2.5 min-w-0 flex-1 hover:opacity-80 transition">
@@ -185,43 +213,43 @@ export default function AuthenticatedLayout({
             </aside>
 
             {/* Mobile Header Bar */}
-            <header className="md:hidden fixed top-0 inset-x-0 z-50 bg-white/95 dark:bg-[#120E22]/95 backdrop-blur-xl border-b border-zinc-200 dark:border-white/10 px-4 py-3 flex items-center justify-between shadow-xs">
-                <div className="flex items-center gap-3">
+            <header className="md:hidden fixed top-0 inset-x-0 z-50 bg-white/95 dark:bg-[#120E22]/95 backdrop-blur-xl border-b border-zinc-200 dark:border-white/10 px-4 py-2.5 flex items-center justify-between shadow-xs">
+                <div className="flex items-center gap-2.5">
                     <button
                         type="button"
                         onClick={() => setSidebarOpen(!sidebarOpen)}
                         aria-label="القائمة الجانبية"
-                        className="p-2 rounded-xl border border-zinc-200 dark:border-white/10 text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-white/5 active:scale-95 transition"
+                        className="p-1.5 rounded-xl border border-zinc-200 dark:border-white/10 text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-white/5 active:scale-95 transition"
                     >
                         {sidebarOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
                     </button>
 
-                    <div className="flex items-center gap-2">
-                        <div className="w-7 h-7 rounded-lg bg-gradient-to-tr from-brand-600 to-purple-600 text-white flex items-center justify-center">
-                            <GraduationCap className="w-4 h-4" />
-                        </div>
-                        <span className="font-bold text-xs text-zinc-900 dark:text-white">
-                            منظومة النيجر
-                        </span>
-                    </div>
+                    <Link href="/" className="block">
+                        <img 
+                            src="/images/ministry-logo-trimmed.png" 
+                            alt="وزارة التكوين والتعليم المهنيين" 
+                            className="h-8 w-auto max-w-[180px] object-contain"
+                        />
+                    </Link>
                 </div>
 
                 <div className="flex items-center gap-2">
+                    {installPrompt && (
+                        <button
+                            type="button"
+                            onClick={handleInstallClick}
+                            className="p-1.5 rounded-xl bg-purple-100 dark:bg-purple-950 text-purple-700 dark:text-purple-300 text-xs font-bold flex items-center gap-1"
+                            title="تثبيت التطبيق"
+                        >
+                            <Download className="w-4 h-4" />
+                        </button>
+                    )}
                     <Link
                         href={route('profile.edit')}
-                        className="w-8 h-8 rounded-lg bg-brand-600 text-white font-bold text-xs flex items-center justify-center"
+                        className="w-8 h-8 rounded-full bg-gradient-to-tr from-brand-600 to-purple-600 text-white font-black text-xs flex items-center justify-center shadow-xs"
                         title="الملف الشخصي"
                     >
                         {user.name ? user.name.charAt(0) : 'U'}
-                    </Link>
-                    <Link
-                        href={route('logout')}
-                        method="post"
-                        as="button"
-                        className="p-1.5 rounded-lg text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition"
-                        title="تسجيل الخروج"
-                    >
-                        <LogOut className="w-4 h-4" />
                     </Link>
                 </div>
             </header>
@@ -238,18 +266,16 @@ export default function AuthenticatedLayout({
                     >
                         <div>
                             <div className="flex items-center justify-between pb-4 border-b border-zinc-100 dark:border-white/10">
-                                <div className="flex items-center gap-2.5">
-                                    <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-brand-600 to-purple-600 text-white flex items-center justify-center">
-                                        <GraduationCap className="w-5 h-5" />
-                                    </div>
-                                    <div>
-                                        <h3 className="font-bold text-xs text-zinc-900 dark:text-white">منصة التكوين المهني</h3>
-                                        <p className="text-[10px] text-zinc-400">متابعة متربصي النيجر</p>
-                                    </div>
+                                <div className="p-2 rounded-xl bg-white dark:bg-white/5 border border-zinc-200 dark:border-white/10 flex-1 me-2">
+                                    <img 
+                                        src="/images/ministry-logo-trimmed.png" 
+                                        alt="وزارة التكوين والتعليم المهنيين" 
+                                        className="h-8 w-full object-contain"
+                                    />
                                 </div>
                                 <button
                                     onClick={() => setSidebarOpen(false)}
-                                    className="p-1 rounded-lg text-zinc-400 hover:text-zinc-600"
+                                    className="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-600"
                                 >
                                     <X className="w-5 h-5" />
                                 </button>
@@ -298,11 +324,97 @@ export default function AuthenticatedLayout({
             )}
 
             {/* Main Application Area */}
-            <main className="flex-1 md:mr-64 p-3 sm:p-5 lg:p-7 pt-16 md:pt-6 min-w-0 max-w-full overflow-x-hidden transition-all duration-300">
+            <main className="flex-1 md:mr-64 p-3 sm:p-5 lg:p-7 pt-16 md:pt-6 pb-28 md:pb-8 min-w-0 max-w-full overflow-x-hidden transition-all duration-300">
                 <div className="max-w-7xl mx-auto space-y-6">
                     {children}
                 </div>
             </main>
+
+            {/* PWA Floating Curved Bottom Dock (Matches Attached Image 1) */}
+            <nav className="md:hidden fixed bottom-3 inset-x-4 z-40 bg-white/95 dark:bg-[#16112C]/95 backdrop-blur-xl rounded-full shadow-2xl border border-zinc-200/80 dark:border-white/10 px-4 py-1.5 flex items-center justify-around transition-all">
+                {/* 1. Home / Dashboard */}
+                <Link
+                    href={route('dashboard')}
+                    className={`flex flex-col items-center justify-center py-1 px-2 rounded-full transition-all ${
+                        route().current('dashboard') || route().current('*.dashboard')
+                            ? 'text-brand-600 dark:text-brand-400 scale-105 font-black'
+                            : 'text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200'
+                    }`}
+                    title="الرئيسية"
+                >
+                    <LayoutDashboard className="w-5 h-5" />
+                    <span className="text-[9px] font-bold mt-0.5">الرئيسية</span>
+                </Link>
+
+                {/* 2. Trainees Registry */}
+                {!isTrainee && (
+                    <Link
+                        href={route('trainees.index')}
+                        className={`flex flex-col items-center justify-center py-1 px-2 rounded-full transition-all ${
+                            route().current('trainees.index')
+                                ? 'text-brand-600 dark:text-brand-400 scale-105 font-black'
+                                : 'text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200'
+                        }`}
+                        title="المتربصون"
+                    >
+                        <Users className="w-5 h-5" />
+                        <span className="text-[9px] font-bold mt-0.5">المتربصون</span>
+                    </Link>
+                )}
+
+                {/* 3. Center Elevated Floating Action Button (Elevated Circle like Image 1) */}
+                {canCreateTrainee ? (
+                    <Link
+                        href={route('trainees.create')}
+                        className="flex flex-col items-center -translate-y-4 group focus:outline-hidden"
+                        title="تسجيل متربص جديد"
+                    >
+                        <div className="w-12 h-12 rounded-full bg-linear-to-tr from-brand-600 via-purple-600 to-indigo-600 text-white flex items-center justify-center shadow-lg shadow-purple-600/40 ring-4 ring-white dark:ring-[#16112C] group-active:scale-95 transition-transform">
+                            <UserPlus className="w-5 h-5" />
+                        </div>
+                        <span className="text-[9px] font-black text-brand-600 dark:text-purple-300 mt-0.5">تسجيل</span>
+                    </Link>
+                ) : (
+                    <Link
+                        href={route('exams.index')}
+                        className="flex flex-col items-center -translate-y-4 group focus:outline-hidden"
+                        title="الامتحانات"
+                    >
+                        <div className="w-12 h-12 rounded-full bg-linear-to-tr from-brand-600 via-purple-600 to-indigo-600 text-white flex items-center justify-center shadow-lg shadow-purple-600/40 ring-4 ring-white dark:ring-[#16112C] group-active:scale-95 transition-transform">
+                            <GraduationCap className="w-5 h-5" />
+                        </div>
+                        <span className="text-[9px] font-black text-brand-600 dark:text-purple-300 mt-0.5">الامتحانات</span>
+                    </Link>
+                )}
+
+                {/* 4. Exams / Analytics */}
+                <Link
+                    href={isTrainee ? route('exams.index') : route('analytics.index')}
+                    className={`flex flex-col items-center justify-center py-1 px-2 rounded-full transition-all ${
+                        route().current('exams.*') || route().current('analytics.index')
+                            ? 'text-brand-600 dark:text-brand-400 scale-105 font-black'
+                            : 'text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200'
+                    }`}
+                    title={isTrainee ? 'الامتحانات' : 'المؤشرات'}
+                >
+                    {isTrainee ? <GraduationCap className="w-5 h-5" /> : <BarChart3 className="w-5 h-5" />}
+                    <span className="text-[9px] font-bold mt-0.5">{isTrainee ? 'الامتحانات' : 'المؤشرات'}</span>
+                </Link>
+
+                {/* 5. User Profile */}
+                <Link
+                    href={route('profile.edit')}
+                    className={`flex flex-col items-center justify-center py-1 px-2 rounded-full transition-all ${
+                        route().current('profile.edit')
+                            ? 'text-brand-600 dark:text-brand-400 scale-105 font-black'
+                            : 'text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200'
+                    }`}
+                    title="حسابي"
+                >
+                    <User className="w-5 h-5" />
+                    <span className="text-[9px] font-bold mt-0.5">حسابي</span>
+                </Link>
+            </nav>
 
         </div>
     );
