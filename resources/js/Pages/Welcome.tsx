@@ -14,14 +14,10 @@ import {
     QrCode,
     BarChart3,
     Compass,
-    ShieldCheck,
-    Lock,
-    Server,
     Phone,
     Mail,
     Globe2,
-    ChevronLeft,
-    CheckCircle2
+    ChevronLeft
 } from 'lucide-react';
 
 export default function Welcome({
@@ -323,14 +319,28 @@ export default function Welcome({
                 </section>
             </main>
 
+            {/* Smooth Aesthetic Curve Transition from Light Page into Deep Purple Footer */}
+            <div className="relative w-full overflow-hidden leading-none pointer-events-none -mb-px z-10">
+                <svg 
+                    className="relative block w-full h-10 sm:h-16 text-slate-50 dark:text-[#0F0B1A]" 
+                    viewBox="0 0 1200 120" 
+                    preserveAspectRatio="none"
+                >
+                    <path 
+                        d="M0,0 C200,80 400,10 650,55 C900,100 1080,25 1200,45 L1200,0 L0,0 Z" 
+                        fill="currentColor"
+                    />
+                </svg>
+            </div>
+
             {/* Ultra-Luxurious Sovereign Institutional Footer */}
-            <footer className="relative bg-[#090611] text-zinc-300 overflow-hidden border-t border-purple-500/20 pt-10 sm:pt-16 pb-6 sm:pb-8 w-full max-w-full">
+            <footer className="relative bg-[#090611] text-zinc-300 overflow-hidden pt-4 sm:pt-8 pb-6 sm:pb-8 w-full max-w-full">
                 {/* Background Image with Layered Royal Gradient */}
                 <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden">
                     <img 
                         src="/images/footer-bg.jpg" 
                         alt="خلفية المنظومة" 
-                        className="w-full h-full object-cover object-center filter blur-[0.6px] opacity-25 scale-105"
+                        className="w-full h-full object-cover object-center filter blur-[0.6px] opacity-20 scale-105"
                     />
                     {/* Deep multi-stop gradient ensuring 100% legibility */}
                     <div className="absolute inset-0 bg-gradient-to-b from-[#0F0B1A]/95 via-[#0E0A19]/90 to-[#06040A]/98" />
@@ -339,20 +349,17 @@ export default function Welcome({
                     <div className="absolute -bottom-32 left-1/4 w-96 h-96 bg-brand-500/10 rounded-full blur-3xl pointer-events-none" />
                 </div>
 
-                {/* Top Subtle Neon Edge */}
-                <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-purple-500/50 to-transparent" />
-
-                <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
-                    {/* Top Row: Institutional Multi-column Grid */}
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-10 pb-12 border-b border-white/10">
-                        {/* Col 1: Ministry Emblem & Institutional Statement (5 cols) */}
-                        <div className="lg:col-span-5 space-y-4 scroll-reveal delay-100">
+                <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+                    {/* Top Row: Institutional 3-column Grid (6 + 3 + 3 = 12) */}
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-12 pb-10 border-b border-white/10">
+                        {/* Col 1: Ministry Emblem & Institutional Statement (6 cols) */}
+                        <div className="lg:col-span-6 space-y-4 scroll-reveal delay-100">
                             <div className="flex items-center gap-3">
                                 <div className="p-2 bg-white rounded-2xl shadow-xl shadow-purple-950/40 border border-white/20">
                                     <img 
                                         src="/images/ministry-logo.png" 
                                         alt="شعار وزارة التكوين والتعليم المهنيين" 
-                                        className="h-12 w-auto object-contain"
+                                        className="h-11 sm:h-12 w-auto object-contain"
                                     />
                                 </div>
                                 <div>
@@ -368,29 +375,18 @@ export default function Welcome({
                                 </div>
                             </div>
                             
-                            <p className="text-xs text-zinc-300 leading-relaxed font-normal">
+                            <p className="text-xs sm:text-sm text-zinc-300 leading-relaxed font-normal max-w-xl">
                                 المنظومة الرقمية الوطنية الموحدة لإدارة ومتابعة وتقييم المسار التكويني للمتربصين الدوليين من دولة النيجر الشقيقة، بإشراف وتأطير قطاع التكوين المهني الجزائري في إطار معايير الجودة والسيادة الرقمية.
                             </p>
-
-                            <div className="flex flex-wrap gap-2 pt-2">
-                                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-purple-950/70 text-purple-200 border border-purple-500/30 backdrop-blur-md">
-                                    <ShieldCheck className="w-3.5 h-3.5 text-purple-400" />
-                                    منصة سيادية معتمدة ومؤمنة
-                                </span>
-                                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-brand-950/70 text-brand-200 border border-brand-500/30 backdrop-blur-md">
-                                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-                                    متابعة مستمرة لـ 58 ولاية
-                                </span>
-                            </div>
                         </div>
 
-                        {/* Col 2: Fast Navigation (2 cols) */}
-                        <div className="lg:col-span-2 space-y-3 scroll-reveal delay-200">
+                        {/* Col 2: Fast Navigation (3 cols) */}
+                        <div className="lg:col-span-3 space-y-3 scroll-reveal delay-200">
                             <h4 className="text-xs font-black text-white uppercase tracking-wider flex items-center gap-2">
                                 <span className="w-1.5 h-1.5 rounded-full bg-brand-400"></span>
                                 روابط المنظومة
                             </h4>
-                            <ul className="space-y-2 text-xs">
+                            <ul className="space-y-2.5 text-xs">
                                 <li>
                                     <Link href="/login" className="text-zinc-300 hover:text-white transition-colors flex items-center gap-1.5 group">
                                         <ChevronLeft className="w-3.5 h-3.5 text-brand-400 group-hover:-translate-x-1 transition-transform" />
@@ -418,8 +414,8 @@ export default function Welcome({
                             </ul>
                         </div>
 
-                        {/* Col 3: Official Institutional Contact (2 cols) */}
-                        <div className="lg:col-span-2 space-y-3 scroll-reveal delay-300">
+                        {/* Col 3: Official Institutional Contact (3 cols) */}
+                        <div className="lg:col-span-3 space-y-3 scroll-reveal delay-300">
                             <h4 className="text-xs font-black text-white uppercase tracking-wider flex items-center gap-2">
                                 <span className="w-1.5 h-1.5 rounded-full bg-brand-400"></span>
                                 التواصل الرسمي
@@ -442,30 +438,6 @@ export default function Welcome({
                                     <span>بوابة الجمهورية الرسمية</span>
                                 </li>
                             </ul>
-                        </div>
-
-                        {/* Col 4: Sovereignty & Cybersecurity Trust Badges (3 cols) */}
-                        <div className="lg:col-span-3 space-y-3 scroll-reveal delay-400">
-                            <h4 className="text-xs font-black text-white uppercase tracking-wider flex items-center gap-2">
-                                <span className="w-1.5 h-1.5 rounded-full bg-brand-400"></span>
-                                السيادة والأمن السيبراني
-                            </h4>
-                            <div className="space-y-2 text-xs">
-                                <div className="p-2.5 rounded-xl bg-white/[0.04] border border-white/10 flex items-start gap-2.5 backdrop-blur-sm">
-                                    <Server className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
-                                    <div>
-                                        <p className="text-white font-bold text-[11px]">استضافة سحابية وطنية 100%</p>
-                                        <p className="text-zinc-400 text-[10px] leading-tight">خوادم ومراكز بيانات مركزية داخل التراب الجزائري</p>
-                                    </div>
-                                </div>
-                                <div className="p-2.5 rounded-xl bg-white/[0.04] border border-white/10 flex items-start gap-2.5 backdrop-blur-sm">
-                                    <Lock className="w-4 h-4 text-purple-400 shrink-0 mt-0.5" />
-                                    <div>
-                                        <p className="text-white font-bold text-[11px]">تشفير معطيات عالي الحماية</p>
-                                        <p className="text-zinc-400 text-[10px] leading-tight">حماية تامة للمعطيات الشخصية وفق التشريعات الوطنية</p>
-                                    </div>
-                                </div>
-                            </div>
                         </div>
                     </div>
 
