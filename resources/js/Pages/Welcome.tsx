@@ -29,18 +29,18 @@ export default function Welcome({
 }: PageProps<{ laravelVersion: string; phpVersion: string }>) {
     return (
         <SmoothScroll>
-            <div className="min-h-screen bg-slate-50 dark:bg-[#0F0B1A] text-zinc-900 dark:text-zinc-100 flex flex-col font-sans selection:bg-brand-500 selection:text-white" dir="rtl">
+            <div className="min-h-screen bg-slate-50 dark:bg-[#0F0B1A] text-zinc-900 dark:text-zinc-100 flex flex-col font-sans selection:bg-brand-500 selection:text-white w-full max-w-full overflow-x-hidden" dir="rtl">
             <Head title="المنظومة الوطنية لمتابعة متربصي دولة النيجر — وزارة التكوين والتعليم المهنيين" />
 
             {/* WorldSkills Floating Pill Header */}
             <InstitutionalHeader />
 
-            <main className="flex-1">
+            <main className="flex-1 w-full max-w-full overflow-x-hidden">
                 {/* WorldSkills-Style Full Video Hero Section with Permanent Dark Theme */}
-                <section className="relative min-h-[88vh] sm:min-h-screen flex items-center overflow-hidden bg-[#0F0B1A] pt-24 pb-20">
+                <section className="relative min-h-[85vh] sm:min-h-screen flex items-center overflow-hidden bg-[#0F0B1A] pt-20 sm:pt-28 pb-16 sm:pb-20 w-full max-w-full">
                     
                     {/* Background Fullscreen YouTube Video covering 100% of viewport */}
-                    <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
+                    <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none w-full h-full max-w-full">
                         {/* Fallback image */}
                         <img 
                             src="/images/hero-bg.jpg" 
@@ -48,26 +48,35 @@ export default function Welcome({
                             className="absolute inset-0 w-full h-full object-cover filter blur-[1px] opacity-40 scale-105"
                         />
 
-                        {/* YouTube Background Video with 16:9 Aspect Math to Fill Screen without Letterbox */}
-                        <iframe
-                            src="https://www.youtube-nocookie.com/embed/OPcOsILLigk?autoplay=1&mute=1&controls=0&loop=1&playlist=OPcOsILLigk&playsinline=1&rel=0&showinfo=0&modestbranding=1"
-                            title="فيديو الافتتاح — كلمة السيدة الوزيرة"
-                            className="w-[100vw] h-[56.25vw] min-h-[100vh] min-w-[177.77vh] absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-75"
-                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                            allowFullScreen
-                        />
+                        {/* YouTube Background Video with 16:9 Aspect Math safely centered */}
+                        <div className="absolute inset-0 w-full h-full overflow-hidden flex items-center justify-center">
+                            <iframe
+                                src="https://www.youtube-nocookie.com/embed/OPcOsILLigk?autoplay=1&mute=1&controls=0&loop=1&playlist=OPcOsILLigk&playsinline=1&rel=0&showinfo=0&modestbranding=1"
+                                title="فيديو الافتتاح — كلمة السيدة الوزيرة"
+                                className="w-[100vw] h-[56.25vw] min-h-[100vh] min-w-[177.77vh] absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-75 pointer-events-none max-w-none"
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                allowFullScreen
+                            />
+                        </div>
                     </div>
 
                     {/* Dark Cinematic Vignette & Overlay */}
-                    <div className="absolute inset-0 z-1 bg-gradient-to-t from-[#0F0B1A] via-[#0F0B1A]/65 to-[#0F0B1A]/40 pointer-events-none" />
+                    <div className="absolute inset-0 z-1 bg-gradient-to-t from-[#0F0B1A] via-[#0F0B1A]/70 to-[#0F0B1A]/40 pointer-events-none" />
                     <div className="absolute inset-0 z-1 bg-radial from-brand-900/25 via-transparent to-black/60 pointer-events-none" />
 
-                    {/* Hero Content Over Video: Right-Aligned & Compact Size (WorldSkills Style) */}
-                    <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-right text-white flex justify-start">
-                        <div className="max-w-xl lg:max-w-2xl text-right flex flex-col items-start">
+                    {/* Hero Content Over Video: 100% Mobile Responsive */}
+                    <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-right text-white">
+                        <div className="max-w-xl lg:max-w-2xl text-right w-full">
                             
-                            {/* Refined Headline: Smaller & Right Aligned */}
-                            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight leading-snug sm:leading-tight drop-shadow-2xl">
+                            {/* Institutional Tag */}
+                            <div className="mb-3">
+                                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] sm:text-xs font-bold bg-white/10 border border-white/15 text-purple-200 backdrop-blur-md">
+                                    الجمهورية الجزائرية الديمقراطية الشعبية
+                                </span>
+                            </div>
+
+                            {/* Responsive Headline */}
+                            <h1 className="text-xl sm:text-3xl lg:text-4xl font-black tracking-tight leading-relaxed sm:leading-tight drop-shadow-2xl break-words">
                                 المنظومة الرقمية الوطنية لمتابعة وتقييم متربصي{' '}
                                 <span className="text-transparent bg-clip-text bg-gradient-to-r from-brand-300 via-purple-200 to-white">
                                     دولة النيجر
@@ -75,17 +84,17 @@ export default function Welcome({
                                 الشقيقة
                             </h1>
 
-                            {/* Subtitle Description: Smaller & Right Aligned */}
-                            <p className="mt-4 text-xs sm:text-sm lg:text-base text-zinc-200 leading-relaxed font-normal drop-shadow-md max-w-lg">
+                            {/* Subtitle Description */}
+                            <p className="mt-3 sm:mt-4 text-xs sm:text-sm lg:text-base text-zinc-200/90 leading-relaxed font-normal drop-shadow-md break-words">
                                 البوابة السيادية المعتمدة رسمياً لتسجيل المتربصين، المصادقة القانونية الإلزامية للمؤسسات التكوينية، وتوليد بطاقات المتابعة برمز QR، مع فضاء متكامل للاختبارات التقييمية الإلكترونية المؤتمتة.
                             </p>
 
-                            {/* Action Buttons: Right Aligned */}
-                            <div className="mt-7 flex flex-wrap items-center gap-3 sm:gap-4">
+                            {/* Action Buttons: Responsive Stack on Mobile, Row on Desktop */}
+                            <div className="mt-6 sm:mt-7 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-4 w-full sm:w-auto">
                                 {auth && auth.user ? (
                                     <Link
                                         href="/dashboard"
-                                        className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-brand-600 hover:bg-brand-700 text-white font-extrabold text-xs sm:text-sm shadow-xl shadow-brand-600/40 hover:scale-105 active:scale-95 transition-all duration-200"
+                                        className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-brand-600 hover:bg-brand-700 text-white font-extrabold text-xs sm:text-sm shadow-xl shadow-brand-600/40 hover:scale-105 active:scale-95 transition-all duration-200 w-full sm:w-auto text-center"
                                     >
                                         <LayoutDashboard className="w-4 h-4" />
                                         <span>لوحة القيادة ({auth.user.name})</span>
@@ -94,7 +103,7 @@ export default function Welcome({
                                     <>
                                         <a
                                             href="#features"
-                                            className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-brand-600 hover:bg-brand-700 text-white font-extrabold text-xs sm:text-sm shadow-xl shadow-brand-600/40 hover:scale-105 active:scale-95 transition-all duration-200"
+                                            className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-brand-600 hover:bg-brand-700 text-white font-extrabold text-xs sm:text-sm shadow-xl shadow-brand-600/40 hover:scale-105 active:scale-95 transition-all duration-200 w-full sm:w-auto text-center"
                                         >
                                             <Compass className="w-4 h-4" />
                                             <span>استكشاف الخدمات</span>
@@ -102,7 +111,7 @@ export default function Welcome({
 
                                         <Link
                                             href="/login"
-                                            className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white hover:bg-zinc-100 text-zinc-900 font-extrabold text-xs sm:text-sm shadow-xl hover:scale-105 active:scale-95 transition-all duration-200"
+                                            className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-white hover:bg-zinc-100 text-zinc-900 font-extrabold text-xs sm:text-sm shadow-xl hover:scale-105 active:scale-95 transition-all duration-200 w-full sm:w-auto text-center"
                                         >
                                             <LogIn className="w-4 h-4 text-brand-600" />
                                             <span>تسجيل الدخول للمنظومة</span>
@@ -130,7 +139,7 @@ export default function Welcome({
                 </section>
 
                 {/* Animated Dynamic Counters Section */}
-                <section id="stats-counter" className="py-16 bg-slate-50 dark:bg-[#0F0B1A] border-b border-zinc-200/80 dark:border-white/10 relative">
+                <section id="stats-counter" className="py-12 sm:py-16 bg-slate-50 dark:bg-[#0F0B1A] border-b border-zinc-200/80 dark:border-white/10 relative w-full max-w-full overflow-hidden">
                     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                         <div className="text-center max-w-2xl mx-auto mb-12 scroll-reveal">
                             <span className="text-xs font-black text-brand-600 dark:text-brand-400 tracking-wider uppercase px-3 py-1 rounded-full bg-brand-500/10 border border-brand-500/20">
@@ -145,7 +154,7 @@ export default function Welcome({
                         </div>
 
                         {/* Chrome Counter Cards Grid */}
-                        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-6">
                             
                             {/* Stat 1: 58 Wilayas */}
                             <div className="group p-6 rounded-3xl bg-white dark:bg-white/5 border border-zinc-200/80 dark:border-white/10 shadow-xl shadow-brand-950/5 dark:shadow-black/40 backdrop-blur-xl text-center hover:border-brand-500/60 hover:-translate-y-1 transition-all duration-300 scroll-reveal-scale delay-100">
@@ -199,7 +208,7 @@ export default function Welcome({
                 </section>
 
                 {/* Features Section */}
-                <section id="features" className="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <section id="features" className="py-12 sm:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full max-w-full overflow-hidden">
                     <div className="text-center max-w-2xl mx-auto mb-16 scroll-reveal">
                         <span className="text-xs font-black text-brand-600 dark:text-brand-400 tracking-wider uppercase px-3 py-1 rounded-full bg-brand-500/10 border border-brand-500/20">
                             خدمات ومزايا المنظومة
@@ -288,8 +297,8 @@ export default function Welcome({
                 </section>
 
                 {/* Institutional CTA Banner */}
-                <section id="about" className="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 scroll-reveal-scale">
-                    <div className="rounded-3xl bg-gradient-to-r from-brand-950 via-brand-900 to-purple-950 p-8 sm:p-14 text-white relative overflow-hidden shadow-2xl border border-white/20">
+                <section id="about" className="py-10 sm:py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 scroll-reveal-scale w-full max-w-full overflow-hidden">
+                    <div className="rounded-2xl sm:rounded-3xl bg-gradient-to-r from-brand-950 via-brand-900 to-purple-950 p-6 sm:p-14 text-white relative overflow-hidden shadow-2xl border border-white/20">
                         <div className="relative z-10 max-w-2xl text-right">
                             <span className="text-xs font-bold text-brand-300 px-3 py-1 rounded-full bg-white/10 border border-white/10">
                                 بوابة الدخول الرسمية
@@ -315,7 +324,7 @@ export default function Welcome({
             </main>
 
             {/* Ultra-Luxurious Sovereign Institutional Footer */}
-            <footer className="relative bg-[#090611] text-zinc-300 overflow-hidden border-t border-purple-500/20 pt-16 pb-8">
+            <footer className="relative bg-[#090611] text-zinc-300 overflow-hidden border-t border-purple-500/20 pt-10 sm:pt-16 pb-6 sm:pb-8 w-full max-w-full">
                 {/* Background Image with Layered Royal Gradient */}
                 <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden">
                     <img 

@@ -123,7 +123,7 @@ export default function SmoothScroll({ children }: { children?: React.ReactNode 
                 type="button"
                 onClick={scrollToTop}
                 aria-label="العودة إلى الأعلى"
-                className={`fixed bottom-6 left-6 z-50 p-3.5 rounded-2xl bg-brand-950/85 hover:bg-brand-900 border border-purple-500/30 text-white shadow-2xl backdrop-blur-xl transition-all duration-300 hover:scale-110 active:scale-95 group ${
+                className={`fixed bottom-4 left-4 sm:bottom-6 sm:left-6 z-50 p-2.5 sm:p-3.5 rounded-2xl bg-brand-950/85 hover:bg-brand-900 border border-purple-500/30 text-white shadow-2xl backdrop-blur-xl transition-all duration-300 hover:scale-110 active:scale-95 group ${
                     showBackToTop ? 'opacity-100 translate-y-0 pointer-events-auto' : 'opacity-0 translate-y-8 pointer-events-none'
                 }`}
             >
