@@ -12,7 +12,15 @@ import {
     LayoutDashboard,
     QrCode,
     BarChart3,
-    Compass
+    Compass,
+    ShieldCheck,
+    Lock,
+    Server,
+    Phone,
+    Mail,
+    Globe2,
+    ChevronLeft,
+    CheckCircle2
 } from 'lucide-react';
 
 export default function Welcome({
@@ -304,34 +312,166 @@ export default function Welcome({
                 </section>
             </main>
 
-            {/* Official Footer */}
-            <footer className="bg-white/80 dark:bg-[#171226]/80 border-t border-zinc-200/80 dark:border-white/10 py-10 text-zinc-600 dark:text-zinc-400 text-xs">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
-                    <div className="flex flex-col md:flex-row justify-between items-center gap-6 pb-6 border-b border-zinc-100 dark:border-white/10">
-                        <div className="text-right">
-                            <h4 className="font-extrabold text-zinc-900 dark:text-white text-sm">
-                                الجمهورية الجزائرية الديمقراطية الشعبية
-                            </h4>
-                            <p className="text-zinc-500 dark:text-zinc-400 text-xs mt-1">
-                                وزارة التكوين والتعليم المهنيين — برنامج التعاون والشراكة مع جمهورية النيجر
+            {/* Ultra-Luxurious Sovereign Institutional Footer */}
+            <footer className="relative bg-[#090611] text-zinc-300 overflow-hidden border-t border-purple-500/20 pt-16 pb-8">
+                {/* Background Image with Layered Royal Gradient */}
+                <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden">
+                    <img 
+                        src="/images/footer-bg.jpg" 
+                        alt="خلفية المنظومة" 
+                        className="w-full h-full object-cover object-center filter blur-[0.6px] opacity-25 scale-105"
+                    />
+                    {/* Deep multi-stop gradient ensuring 100% legibility */}
+                    <div className="absolute inset-0 bg-gradient-to-b from-[#0F0B1A]/95 via-[#0E0A19]/90 to-[#06040A]/98" />
+                    {/* Atmospheric Glow Highlights */}
+                    <div className="absolute -top-32 right-1/4 w-96 h-96 bg-purple-600/15 rounded-full blur-3xl pointer-events-none" />
+                    <div className="absolute -bottom-32 left-1/4 w-96 h-96 bg-brand-500/10 rounded-full blur-3xl pointer-events-none" />
+                </div>
+
+                {/* Top Subtle Neon Edge */}
+                <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-purple-500/50 to-transparent" />
+
+                <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+                    {/* Top Row: Institutional Multi-column Grid */}
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-10 pb-12 border-b border-white/10">
+                        {/* Col 1: Ministry Emblem & Institutional Statement (5 cols) */}
+                        <div className="lg:col-span-5 space-y-4">
+                            <div className="flex items-center gap-3">
+                                <div className="p-2 bg-white rounded-2xl shadow-xl shadow-purple-950/40 border border-white/20">
+                                    <img 
+                                        src="/images/ministry-logo.png" 
+                                        alt="شعار وزارة التكوين والتعليم المهنيين" 
+                                        className="h-12 w-auto object-contain"
+                                    />
+                                </div>
+                                <div>
+                                    <span className="text-[10px] font-bold text-brand-300 tracking-wider block">
+                                        الجمهورية الجزائرية الديمقراطية الشعبية
+                                    </span>
+                                    <h3 className="text-base font-black text-white leading-tight mt-0.5">
+                                        وزارة التكوين والتعليم المهنيين
+                                    </h3>
+                                    <p className="text-xs text-purple-200/70 font-medium">
+                                        برنامج الشراكة والتعاون الإفريقي — جمهورية النيجر
+                                    </p>
+                                </div>
+                            </div>
+                            
+                            <p className="text-xs text-zinc-300 leading-relaxed font-normal">
+                                المنظومة الرقمية الوطنية الموحدة لإدارة ومتابعة وتقييم المسار التكويني للمتربصين الدوليين من دولة النيجر الشقيقة، بإشراف وتأطير قطاع التكوين المهني الجزائري في إطار معايير الجودة والسيادة الرقمية.
                             </p>
+
+                            <div className="flex flex-wrap gap-2 pt-2">
+                                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-purple-950/70 text-purple-200 border border-purple-500/30 backdrop-blur-md">
+                                    <ShieldCheck className="w-3.5 h-3.5 text-purple-400" />
+                                    منصة سيادية معتمدة ومؤمنة
+                                </span>
+                                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-brand-950/70 text-brand-200 border border-brand-500/30 backdrop-blur-md">
+                                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+                                    متابعة مستمرة لـ 58 ولاية
+                                </span>
+                            </div>
                         </div>
-                        <div className="flex items-center gap-4 text-xs font-bold text-zinc-500">
-                            <Link href="/login" className="hover:text-brand-600">تسجيل الدخول</Link>
-                            <span>•</span>
-                            <a href="#stats-counter" className="hover:text-brand-600">المؤشرات الحية</a>
-                            <span>•</span>
-                            <a href="#features" className="hover:text-brand-600">الخدمات</a>
+
+                        {/* Col 2: Fast Navigation (2 cols) */}
+                        <div className="lg:col-span-2 space-y-3">
+                            <h4 className="text-xs font-black text-white uppercase tracking-wider flex items-center gap-2">
+                                <span className="w-1.5 h-1.5 rounded-full bg-brand-400"></span>
+                                روابط المنظومة
+                            </h4>
+                            <ul className="space-y-2 text-xs">
+                                <li>
+                                    <Link href="/login" className="text-zinc-300 hover:text-white transition-colors flex items-center gap-1.5 group">
+                                        <ChevronLeft className="w-3.5 h-3.5 text-brand-400 group-hover:-translate-x-1 transition-transform" />
+                                        <span>بوابة تسجيل الدخول</span>
+                                    </Link>
+                                </li>
+                                <li>
+                                    <a href="#stats-counter" className="text-zinc-300 hover:text-white transition-colors flex items-center gap-1.5 group">
+                                        <ChevronLeft className="w-3.5 h-3.5 text-brand-400 group-hover:-translate-x-1 transition-transform" />
+                                        <span>المؤشرات والإحصائيات</span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="#features" className="text-zinc-300 hover:text-white transition-colors flex items-center gap-1.5 group">
+                                        <ChevronLeft className="w-3.5 h-3.5 text-brand-400 group-hover:-translate-x-1 transition-transform" />
+                                        <span>الخدمات والمسارات</span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <Link href="/login" className="text-zinc-300 hover:text-white transition-colors flex items-center gap-1.5 group">
+                                        <ChevronLeft className="w-3.5 h-3.5 text-brand-400 group-hover:-translate-x-1 transition-transform" />
+                                        <span>فضاء الامتحانات والتقييم</span>
+                                    </Link>
+                                </li>
+                            </ul>
+                        </div>
+
+                        {/* Col 3: Official Institutional Contact (2 cols) */}
+                        <div className="lg:col-span-2 space-y-3">
+                            <h4 className="text-xs font-black text-white uppercase tracking-wider flex items-center gap-2">
+                                <span className="w-1.5 h-1.5 rounded-full bg-brand-400"></span>
+                                التواصل الرسمي
+                            </h4>
+                            <ul className="space-y-2.5 text-xs text-zinc-300">
+                                <li className="flex items-start gap-2">
+                                    <MapPin className="w-4 h-4 text-purple-400 shrink-0 mt-0.5" />
+                                    <span>الجزائر العاصمة، حي بن عكنون</span>
+                                </li>
+                                <li className="flex items-center gap-2">
+                                    <Mail className="w-4 h-4 text-purple-400 shrink-0" />
+                                    <span dir="ltr" className="text-zinc-200">contact@mfep.gov.dz</span>
+                                </li>
+                                <li className="flex items-center gap-2">
+                                    <Phone className="w-4 h-4 text-purple-400 shrink-0" />
+                                    <span dir="ltr" className="text-zinc-200">+213 (0) 23 38 00 00</span>
+                                </li>
+                                <li className="flex items-center gap-2">
+                                    <Globe2 className="w-4 h-4 text-purple-400 shrink-0" />
+                                    <span>بوابة الجمهورية الرسمية</span>
+                                </li>
+                            </ul>
+                        </div>
+
+                        {/* Col 4: Sovereignty & Cybersecurity Trust Badges (3 cols) */}
+                        <div className="lg:col-span-3 space-y-3">
+                            <h4 className="text-xs font-black text-white uppercase tracking-wider flex items-center gap-2">
+                                <span className="w-1.5 h-1.5 rounded-full bg-brand-400"></span>
+                                السيادة والأمن السيبراني
+                            </h4>
+                            <div className="space-y-2 text-xs">
+                                <div className="p-2.5 rounded-xl bg-white/[0.04] border border-white/10 flex items-start gap-2.5 backdrop-blur-sm">
+                                    <Server className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+                                    <div>
+                                        <p className="text-white font-bold text-[11px]">استضافة سحابية وطنية 100%</p>
+                                        <p className="text-zinc-400 text-[10px] leading-tight">خوادم ومراكز بيانات مركزية داخل التراب الجزائري</p>
+                                    </div>
+                                </div>
+                                <div className="p-2.5 rounded-xl bg-white/[0.04] border border-white/10 flex items-start gap-2.5 backdrop-blur-sm">
+                                    <Lock className="w-4 h-4 text-purple-400 shrink-0 mt-0.5" />
+                                    <div>
+                                        <p className="text-white font-bold text-[11px]">تشفير معطيات عالي الحماية</p>
+                                        <p className="text-zinc-400 text-[10px] leading-tight">حماية تامة للمعطيات الشخصية وفق التشريعات الوطنية</p>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
-                    <div className="flex flex-col sm:flex-row justify-between items-center gap-4 text-[11px] text-zinc-400">
-                        <p>
-                            جميع الحقوق محفوظة © {new Date().getFullYear()} — المنظومة الوطنية الموحدة لتسيير ومتابعة المتربصين الدوليين
-                        </p>
-                        <p>
-                            تطوير وتشغيل رقمي وفق أعلى معايير الحوكمة السيادية والأمن السيبراني
-                        </p>
+                    {/* Bottom Sub-ribbon */}
+                    <div className="flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-zinc-400 pt-2">
+                        <div className="flex items-center gap-2 text-center md:text-right">
+                            <p className="text-[11px]">
+                                جميع الحقوق محفوظة © {new Date().getFullYear()} — الجمهورية الجزائرية الديمقراطية الشعبية | وزارة التكوين والتعليم المهنيين
+                            </p>
+                        </div>
+                        <div className="flex items-center gap-4 text-[11px] text-zinc-400">
+                            <span className="hover:text-purple-300 transition-colors cursor-pointer">سياسة الخصوصية</span>
+                            <span>•</span>
+                            <span className="hover:text-purple-300 transition-colors cursor-pointer">ميثاق الأمان الرقمي</span>
+                            <span>•</span>
+                            <span className="hover:text-purple-300 transition-colors cursor-pointer">الحوكمة والشفافية</span>
+                        </div>
                     </div>
                 </div>
             </footer>
