@@ -27,7 +27,7 @@ export default function Welcome({
 
             <main className="flex-1">
                 {/* WorldSkills-Style Full Video Hero Section with Permanent Dark Theme */}
-                <section className="relative min-h-[90vh] sm:min-h-screen flex items-center justify-center overflow-hidden bg-[#0F0B1A] pt-24 pb-20">
+                <section className="relative min-h-[88vh] sm:min-h-screen flex items-center overflow-hidden bg-[#0F0B1A] pt-24 pb-20">
                     
                     {/* Background Fullscreen YouTube Video covering 100% of viewport */}
                     <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
@@ -52,54 +52,56 @@ export default function Welcome({
                     <div className="absolute inset-0 z-1 bg-gradient-to-t from-[#0F0B1A] via-[#0F0B1A]/65 to-[#0F0B1A]/40 pointer-events-none" />
                     <div className="absolute inset-0 z-1 bg-radial from-brand-900/25 via-transparent to-black/60 pointer-events-none" />
 
-                    {/* Hero Content Over Video (Clean, Bold, Zero Clutter) */}
-                    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center text-white">
-                        
-                        {/* Monumental Headline */}
-                        <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-[1.25] sm:leading-[1.18] drop-shadow-2xl max-w-4xl mx-auto">
-                            المنظومة الرقمية الوطنية لمتابعة وتقييم متربصي{' '}
-                            <span className="text-transparent bg-clip-text bg-gradient-to-r from-brand-300 via-purple-200 to-white">
-                                دولة النيجر
-                            </span>{' '}
-                            الشقيقة
-                        </h1>
+                    {/* Hero Content Over Video: Right-Aligned & Compact Size (WorldSkills Style) */}
+                    <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-right text-white flex justify-start">
+                        <div className="max-w-xl lg:max-w-2xl text-right flex flex-col items-start">
+                            
+                            {/* Refined Headline: Smaller & Right Aligned */}
+                            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight leading-snug sm:leading-tight drop-shadow-2xl">
+                                المنظومة الرقمية الوطنية لمتابعة وتقييم متربصي{' '}
+                                <span className="text-transparent bg-clip-text bg-gradient-to-r from-brand-300 via-purple-200 to-white">
+                                    دولة النيجر
+                                </span>{' '}
+                                الشقيقة
+                            </h1>
 
-                        {/* Subtitle Description */}
-                        <p className="mt-6 text-sm sm:text-lg text-zinc-200 leading-relaxed font-normal max-w-2xl mx-auto drop-shadow-md">
-                            البوابة السيادية المعتمدة رسمياً لتسجيل المتربصين، المصادقة القانونية الإلزامية للمؤسسات التكوينية، وتوليد بطاقات المتابعة برمز QR، مع فضاء متكامل للاختبارات التقييمية الإلكترونية المؤتمتة.
-                        </p>
+                            {/* Subtitle Description: Smaller & Right Aligned */}
+                            <p className="mt-4 text-xs sm:text-sm lg:text-base text-zinc-200 leading-relaxed font-normal drop-shadow-md max-w-lg">
+                                البوابة السيادية المعتمدة رسمياً لتسجيل المتربصين، المصادقة القانونية الإلزامية للمؤسسات التكوينية، وتوليد بطاقات المتابعة برمز QR، مع فضاء متكامل للاختبارات التقييمية الإلكترونية المؤتمتة.
+                            </p>
 
-                        {/* Action Buttons Directly Over Video (WorldSkills Style) */}
-                        <div className="mt-9 flex flex-wrap justify-center items-center gap-4">
-                            {auth && auth.user ? (
-                                <Link
-                                    href="/dashboard"
-                                    className="inline-flex items-center gap-2.5 px-8 py-3.5 rounded-full bg-brand-600 hover:bg-brand-700 text-white font-black text-sm sm:text-base shadow-xl shadow-brand-600/40 hover:scale-105 active:scale-95 transition-all duration-200"
-                                >
-                                    <LayoutDashboard className="w-5 h-5" />
-                                    <span>لوحة القيادة ({auth.user.name})</span>
-                                </Link>
-                            ) : (
-                                <>
-                                    <a
-                                        href="#features"
-                                        className="inline-flex items-center gap-2 px-8 py-3.5 rounded-full bg-brand-600 hover:bg-brand-700 text-white font-black text-sm sm:text-base shadow-xl shadow-brand-600/40 hover:scale-105 active:scale-95 transition-all duration-200"
-                                    >
-                                        <Compass className="w-4 h-4" />
-                                        <span>استكشاف الخدمات</span>
-                                    </a>
-
+                            {/* Action Buttons: Right Aligned */}
+                            <div className="mt-7 flex flex-wrap items-center gap-3 sm:gap-4">
+                                {auth && auth.user ? (
                                     <Link
-                                        href="/login"
-                                        className="inline-flex items-center gap-2 px-8 py-3.5 rounded-full bg-white hover:bg-zinc-100 text-zinc-900 font-black text-sm sm:text-base shadow-xl hover:scale-105 active:scale-95 transition-all duration-200"
+                                        href="/dashboard"
+                                        className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-brand-600 hover:bg-brand-700 text-white font-extrabold text-xs sm:text-sm shadow-xl shadow-brand-600/40 hover:scale-105 active:scale-95 transition-all duration-200"
                                     >
-                                        <LogIn className="w-4 h-4 text-brand-600" />
-                                        <span>تسجيل الدخول للمنظومة</span>
+                                        <LayoutDashboard className="w-4 h-4" />
+                                        <span>لوحة القيادة ({auth.user.name})</span>
                                     </Link>
-                                </>
-                            )}
-                        </div>
+                                ) : (
+                                    <>
+                                        <a
+                                            href="#features"
+                                            className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-brand-600 hover:bg-brand-700 text-white font-extrabold text-xs sm:text-sm shadow-xl shadow-brand-600/40 hover:scale-105 active:scale-95 transition-all duration-200"
+                                        >
+                                            <Compass className="w-4 h-4" />
+                                            <span>استكشاف الخدمات</span>
+                                        </a>
 
+                                        <Link
+                                            href="/login"
+                                            className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white hover:bg-zinc-100 text-zinc-900 font-extrabold text-xs sm:text-sm shadow-xl hover:scale-105 active:scale-95 transition-all duration-200"
+                                        >
+                                            <LogIn className="w-4 h-4 text-brand-600" />
+                                            <span>تسجيل الدخول للمنظومة</span>
+                                        </Link>
+                                    </>
+                                )}
+                            </div>
+
+                        </div>
                     </div>
 
                     {/* WorldSkills Iconic Bottom Organic Wave Curve */}
