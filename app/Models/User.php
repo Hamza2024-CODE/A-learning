@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\UserRole;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -37,6 +38,65 @@ class User extends Authenticatable
             'password' => 'hashed',
             'must_change_password' => 'boolean',
         ];
+    }
+
+    /**
+     * Role Helper Methods
+     */
+    public function isSuperAdmin(): bool
+    {
+        return $this->role === UserRole::SUPER_ADMIN->value;
+    }
+
+    public function isMinistryAdmin(): bool
+    {
+        return $this->role === UserRole::MINISTRY_ADMIN->value;
+    }
+
+    public function isDirectorateAdmin(): bool
+    {
+        return $this->role === UserRole::DIRECTORATE_ADMIN->value;
+    }
+
+    public function isInstitutionAdmin(): bool
+    {
+        return $this->role === UserRole::INSTITUTION_ADMIN->value;
+    }
+
+    public function isTrainee(): bool
+    {
+        return $this->role === UserRole::TRAINEE->value;
+    }
+
+    /**
+     * Check if user has any of the given roles
+     *
+     * @param string|array $roles
+     */
+    public function hasRole(string|array $roles): bool
+    {
+        if (is_string($roles)) {
+            $roles = explode(',', $roles);
+        }
+
+        $roles = array_map('trim', $roles);
+
+        return in_array($this->role, $roles, true);
+    }
+
+    /**
+     * Returns the appropriate dashboard route name for this user's role
+     */
+    public function dashboardRoute(): string
+    {
+        return match ($this->role) {
+            UserRole::SUPER_ADMIN->value => 'admin.dashboard',
+            UserRole::MINISTRY_ADMIN->value => 'ministry.dashboard',
+            UserRole::DIRECTORATE_ADMIN->value => 'directorate.dashboard',
+            UserRole::INSTITUTION_ADMIN->value => 'institution.dashboard',
+            UserRole::TRAINEE->value => 'trainee.dashboard',
+            default => 'dashboard',
+        };
     }
 
     /**

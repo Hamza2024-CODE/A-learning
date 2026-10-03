@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
+use App\Services\AuditLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -26,6 +27,7 @@ class AuthenticatedSessionController extends Controller
 
     /**
      * Handle an incoming authentication request.
+     * Redirects to the appropriate role dashboard or password change screen.
      */
     public function store(LoginRequest $request): RedirectResponse
     {
@@ -33,7 +35,14 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
-        return redirect()->intended(route('dashboard', absolute: false));
+        $user = Auth::user();
+
+        if ($user->must_change_password) {
+            return redirect()->route('password.change')
+                ->with('info', 'يرجى تعيين كلمة مرور جديدة لحسابك لمتابعة استخدام المنصة.');
+        }
+
+        return redirect()->intended(route($user->dashboardRoute(), absolute: false));
     }
 
     /**
@@ -41,6 +50,16 @@ class AuthenticatedSessionController extends Controller
      */
     public function destroy(Request $request): RedirectResponse
     {
+        $userId = Auth::id();
+
+        if ($userId) {
+            AuditLogger::log(
+                action: 'LOGOUT',
+                description: "User #{$userId} logged out",
+                userId: $userId
+            );
+        }
+
         Auth::guard('web')->logout();
 
         $request->session()->invalidate();

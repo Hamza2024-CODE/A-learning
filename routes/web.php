@@ -1,10 +1,17 @@
 <?php
 
+use App\Http\Controllers\Admin\AdminDashboardController;
+use App\Http\Controllers\Auth\ChangePasswordController;
+use App\Http\Controllers\Directorate\DirectorateDashboardController;
+use App\Http\Controllers\Institution\InstitutionDashboardController;
+use App\Http\Controllers\Ministry\MinistryDashboardController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\Trainee\TraineeDashboardController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
+// Public Landing Page
 Route::get('/', function () {
     return Inertia::render('Welcome', [
         'canLogin' => Route::has('login'),
@@ -12,13 +19,52 @@ Route::get('/', function () {
         'laravelVersion' => Application::VERSION,
         'phpVersion' => PHP_VERSION,
     ]);
+})->name('home');
+
+// Must Change Password Routes (Authenticated, but exempt from must.change.password middleware)
+Route::middleware('auth')->group(function () {
+    Route::get('/account/change-password', [ChangePasswordController::class, 'show'])
+        ->name('password.change');
+    Route::post('/account/change-password', [ChangePasswordController::class, 'update'])
+        ->name('password.change.update');
 });
 
+// Central Dashboard Router: Automatically redirects authenticated user to their role space
 Route::get('/dashboard', function () {
-    return Inertia::render('Dashboard');
-})->middleware(['auth', 'verified'])->name('dashboard');
+    return redirect()->route(auth()->user()->dashboardRoute());
+})->middleware(['auth', 'must.change.password'])->name('dashboard');
 
-Route::middleware('auth')->group(function () {
+// 1. Super Admin Area
+Route::middleware(['auth', 'must.change.password', 'role:SUPER_ADMIN'])->prefix('admin')->group(function () {
+    Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('admin.dashboard');
+});
+
+// 2. Ministry Central Management Area
+Route::middleware(['auth', 'must.change.password', 'role:SUPER_ADMIN,MINISTRY_ADMIN'])->prefix('ministry')->group(function () {
+    Route::get('/dashboard', [MinistryDashboardController::class, 'index'])->name('ministry.dashboard');
+});
+
+// 3. Directorate of Vocational Training Area (DFEP)
+Route::middleware(['auth', 'must.change.password', 'role:SUPER_ADMIN,MINISTRY_ADMIN,DIRECTORATE_ADMIN'])->prefix('directorate')->group(function () {
+    Route::get('/dashboard', [DirectorateDashboardController::class, 'index'])->name('directorate.dashboard');
+    Route::get('/institutions/{id}', [DirectorateDashboardController::class, 'showInstitution'])->name('directorate.institutions.show');
+    Route::get('/trainees/{id}', [DirectorateDashboardController::class, 'showTrainee'])->name('directorate.trainees.show');
+});
+
+// 4. Institution Area (CFPA / INSFP)
+Route::middleware(['auth', 'must.change.password', 'role:SUPER_ADMIN,INSTITUTION_ADMIN'])->prefix('institution')->group(function () {
+    Route::get('/dashboard', [InstitutionDashboardController::class, 'index'])->name('institution.dashboard');
+    Route::get('/trainees/{id}', [InstitutionDashboardController::class, 'showTrainee'])->name('institution.trainees.show');
+});
+
+// 5. Trainee Area
+Route::middleware(['auth', 'must.change.password', 'role:TRAINEE'])->prefix('trainee')->group(function () {
+    Route::get('/dashboard', [TraineeDashboardController::class, 'index'])->name('trainee.dashboard');
+    Route::get('/other/{id}', [TraineeDashboardController::class, 'showOtherTrainee'])->name('trainee.other.show');
+});
+
+// User Profile
+Route::middleware(['auth', 'must.change.password'])->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');

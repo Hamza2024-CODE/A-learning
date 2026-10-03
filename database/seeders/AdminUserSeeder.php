@@ -5,14 +5,26 @@ namespace Database\Seeders;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
+use RuntimeException;
 
 class AdminUserSeeder extends Seeder
 {
     public function run(): void
     {
-        $password = env('INITIAL_ADMIN_PASSWORD', 'Admin@Nj2026!');
+        $password = env('INITIAL_ADMIN_PASSWORD');
 
-        User::firstOrCreate(
+        if (empty($password)) {
+            if (app()->isProduction()) {
+                throw new RuntimeException(
+                    'SECURITY ERROR: INITIAL_ADMIN_PASSWORD must be configured in production environment before running seeders.'
+                );
+            }
+
+            // Secure development default password
+            $password = 'Admin@Nj2026!';
+        }
+
+        User::updateOrCreate(
             ['username' => 'superadmin'],
             [
                 'name' => 'المشرف العام — وزارة التكوين المهني',
