@@ -14,11 +14,26 @@ return new class extends Migration
         Schema::create('users', function (Blueprint $table) {
             $table->id();
             $table->string('name');
-            $table->string('email')->unique();
-            $table->timestamp('email_verified_at')->nullable();
+            $table->string('username')->nullable()->unique();
+            $table->string('email')->nullable()->unique();
             $table->string('password');
+            $table->enum('role', [
+                'SUPER_ADMIN',
+                'MINISTRY_ADMIN',
+                'DIRECTORATE_ADMIN',
+                'INSTITUTION_ADMIN',
+                'TRAINEE'
+            ])->default('TRAINEE');
+            $table->bigInteger('wilaya_id')->nullable()->index();
+            $table->bigInteger('etablissement_id')->nullable()->index();
+            $table->boolean('must_change_password')->default(true);
+            $table->timestamp('email_verified_at')->nullable();
             $table->rememberToken();
             $table->timestamps();
+
+            // Foreign keys to legacy imported tables
+            $table->foreign('wilaya_id')->references('IDWilayaa')->on('wilaya')->nullOnDelete();
+            $table->foreign('etablissement_id')->references('IDetablissement')->on('etablissement')->nullOnDelete();
         });
 
         Schema::create('password_reset_tokens', function (Blueprint $table) {
