@@ -11,9 +11,14 @@ import {
     ArrowRight, 
     CheckSquare, 
     AlertCircle, 
-    Image, 
+    Image as ImageIcon, 
     Camera,
-    Loader2
+    Loader2,
+    Sparkles,
+    Calendar,
+    MapPin,
+    GraduationCap,
+    Check
 } from 'lucide-react';
 
 interface Wilaya {
@@ -88,37 +93,33 @@ export default function Create({
             return;
         }
 
+        setLoadingEtabs(true);
         try {
-            setLoadingEtabs(true);
-            const res = await fetch(`/api/wilayas/${wilayaId}/etablissements`);
-            if (res.ok) {
-                const list = await res.json();
-                setEtablissements(list);
+            const response = await fetch(`/api/wilayas/${wilayaId}/etablissements`);
+            if (response.ok) {
+                const result = await response.json();
+                setEtablissements(result.etablissements || []);
             }
-        } catch (err) {
-            console.error('Failed to load etablissements', err);
+        } catch (error) {
+            console.error('Failed to load etablissements', error);
         } finally {
             setLoadingEtabs(false);
         }
     };
 
     const handlePhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        if (e.target.files && e.target.files[0]) {
-            const file = e.target.files[0];
+        const file = e.target.files?.[0];
+        if (file) {
             setData('photo', file);
             setPhotoPreview(URL.createObjectURL(file));
         }
     };
 
     const handlePassportChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        if (e.target.files && e.target.files[0]) {
-            const file = e.target.files[0];
+        const file = e.target.files?.[0];
+        if (file) {
             setData('passport_file', file);
-            if (file.type.startsWith('image/')) {
-                setPassportPreview(URL.createObjectURL(file));
-            } else {
-                setPassportPreview(null);
-            }
+            setPassportPreview(file.name);
         }
     };
 
@@ -130,55 +131,58 @@ export default function Create({
     };
 
     return (
-        <AuthenticatedLayout
-            header={
-                <div className="flex items-center justify-between">
-                    <div>
-                        <div className="flex items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400 mb-1">
-                            <Link href="/trainees" className="hover:text-brand-600 transition-colors">
-                                سجل المتربصين
-                            </Link>
-                            <span>/</span>
-                            <span>تسجيل جديد</span>
+        <AuthenticatedLayout>
+            <Head title="تسجيل متربص جديد — دولة النيجر" />
+
+            <div className="space-y-6">
+                
+                {/* 1. Top Disera Royal Purple Hero Banner */}
+                <div className="rounded-3xl bg-gradient-to-r from-brand-950 via-purple-900 to-indigo-950 p-6 sm:p-8 text-white relative overflow-hidden shadow-xl border border-white/10 animate-fade-in-up">
+                    <div className="absolute -top-24 -left-24 w-80 h-80 bg-brand-500/20 rounded-full blur-3xl pointer-events-none" />
+                    <div className="absolute -bottom-24 -right-24 w-80 h-80 bg-purple-500/20 rounded-full blur-3xl pointer-events-none" />
+
+                    <div className="relative z-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                        <div className="text-right">
+                            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-white/10 border border-white/15 text-purple-200 mb-3 backdrop-blur-md">
+                                <Sparkles className="w-3.5 h-3.5 text-brand-300" />
+                                <span>استمارة التسجيل والاعتماد الرسمي</span>
+                            </div>
+                            <h1 className="text-2xl sm:text-3xl font-black tracking-tight leading-snug">
+                                تسجيل متربص نيجيري جديد
+                            </h1>
+                            <p className="mt-2 text-xs sm:text-sm text-purple-100/90 leading-relaxed font-normal max-w-xl">
+                                إدخال بيانات المتربص، ربطه بالمؤسسة التكوينية المعتمدة، وتوليد وصل التسجيل الفوري برمز QR الرقمي.
+                            </p>
                         </div>
-                        <h1 className="text-2xl font-bold text-zinc-900 dark:text-white flex items-center gap-2">
-                            <UserPlus className="w-6 h-6 text-brand-600 dark:text-brand-400" />
-                            استمارة تسجيل ومصادقة متربص جديد (دولة النيجر)
-                        </h1>
+
+                        <Link
+                            href="/trainees"
+                            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white/15 hover:bg-white/25 border border-white/20 text-white font-bold text-xs backdrop-blur-md transition shrink-0 self-start sm:self-auto"
+                        >
+                            <ArrowRight className="w-4 h-4" />
+                            <span>العودة لسجل المتربصين</span>
+                        </Link>
                     </div>
-
-                    <Link
-                        href="/trainees"
-                        className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-zinc-300 dark:border-[#2D2247] text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-[#1E1733] text-sm font-semibold transition-colors"
-                    >
-                        <ArrowRight className="w-4 h-4" />
-                        العودة للسجل
-                    </Link>
                 </div>
-            }
-        >
-            <Head title="تسجيل متربص جديد" />
 
-            <div className="max-w-4xl mx-auto space-y-6">
+                {/* Form Container */}
                 <form onSubmit={handleSubmit} className="space-y-6">
                     
-                    {/* SECTION 1: PERSONAL INFORMATION */}
-                    <div className="bg-white dark:bg-[#171226] p-6 rounded-2xl border border-zinc-200 dark:border-[#2D2247] shadow-sm space-y-5">
-                        <div className="flex items-center gap-2.5 pb-3 border-b border-zinc-100 dark:border-[#2D2247]">
-                            <div className="p-2 rounded-lg bg-brand-500/10 text-brand-600 dark:text-brand-400">
-                                <User className="w-5 h-5" />
+                    {/* Section 1: Personal & Passport Info */}
+                    <div className="bg-white dark:bg-[#171226] rounded-3xl border border-zinc-200/80 dark:border-white/10 shadow-xs p-5 sm:p-7 space-y-5">
+                        <div className="flex items-center gap-3 pb-4 border-b border-zinc-100 dark:border-white/5">
+                            <div className="w-8 h-8 rounded-xl bg-purple-100 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 font-black text-xs flex items-center justify-center">
+                                1
                             </div>
                             <div>
-                                <h2 className="text-base font-bold text-zinc-900 dark:text-white">
-                                    البيانات الشخصية والمدنية للمتربص
+                                <h2 className="text-sm font-black text-zinc-900 dark:text-white">
+                                    البيانات الشخصية وهوية السفر
                                 </h2>
-                                <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                                    المعلومات الأساسية كما هي مطابقة في جواز السفر الدولي
-                                </p>
+                                <p className="text-[11px] text-zinc-400">بيانات المتربص وفقاً لجواز سفره الرسمي لدولة النيجر</p>
                             </div>
                         </div>
 
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                             {/* First Name */}
                             <div>
                                 <label className="block text-xs font-bold text-zinc-700 dark:text-zinc-300 mb-1.5">
@@ -186,18 +190,13 @@ export default function Create({
                                 </label>
                                 <input
                                     type="text"
+                                    required
                                     value={data.first_name}
                                     onChange={(e) => setData('first_name', e.target.value)}
-                                    placeholder="مثال: إبراهيم"
-                                    className="w-full px-4 py-2.5 text-sm rounded-xl border border-zinc-300 dark:border-[#2D2247] bg-zinc-50 dark:bg-[#0F0B1A] text-zinc-900 dark:text-white focus:ring-2 focus:ring-brand-500"
-                                    required
+                                    placeholder="مثال: عمر (Oumar)"
+                                    className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-zinc-300 dark:border-white/10 bg-zinc-50 dark:bg-white/5 text-zinc-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-brand-500"
                                 />
-                                {errors.first_name && (
-                                    <p className="text-xs text-rose-500 mt-1 flex items-center gap-1">
-                                        <AlertCircle className="w-3 h-3" />
-                                        {errors.first_name}
-                                    </p>
-                                )}
+                                {errors.first_name && <p className="text-[10px] text-rose-500 mt-1">{errors.first_name}</p>}
                             </div>
 
                             {/* Last Name */}
@@ -207,33 +206,13 @@ export default function Create({
                                 </label>
                                 <input
                                     type="text"
+                                    required
                                     value={data.last_name}
                                     onChange={(e) => setData('last_name', e.target.value)}
-                                    placeholder="مثال: مامان"
-                                    className="w-full px-4 py-2.5 text-sm rounded-xl border border-zinc-300 dark:border-[#2D2247] bg-zinc-50 dark:bg-[#0F0B1A] text-zinc-900 dark:text-white focus:ring-2 focus:ring-brand-500"
-                                    required
+                                    placeholder="مثال: إبراهيم (Ibrahim)"
+                                    className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-zinc-300 dark:border-white/10 bg-zinc-50 dark:bg-white/5 text-zinc-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-brand-500"
                                 />
-                                {errors.last_name && (
-                                    <p className="text-xs text-rose-500 mt-1 flex items-center gap-1">
-                                        <AlertCircle className="w-3 h-3" />
-                                        {errors.last_name}
-                                    </p>
-                                )}
-                            </div>
-
-                            {/* Gender */}
-                            <div>
-                                <label className="block text-xs font-bold text-zinc-700 dark:text-zinc-300 mb-1.5">
-                                    الجنس <span className="text-rose-500">*</span>
-                                </label>
-                                <select
-                                    value={data.gender}
-                                    onChange={(e) => setData('gender', e.target.value as 'MALE' | 'FEMALE')}
-                                    className="w-full px-4 py-2.5 text-sm rounded-xl border border-zinc-300 dark:border-[#2D2247] bg-zinc-50 dark:bg-[#0F0B1A] text-zinc-900 dark:text-white focus:ring-2 focus:ring-brand-500"
-                                >
-                                    <option value="MALE">ذكر</option>
-                                    <option value="FEMALE">أنثى</option>
-                                </select>
+                                {errors.last_name && <p className="text-[10px] text-rose-500 mt-1">{errors.last_name}</p>}
                             </div>
 
                             {/* Passport Number */}
@@ -243,18 +222,44 @@ export default function Create({
                                 </label>
                                 <input
                                     type="text"
-                                    value={data.passport_number}
-                                    onChange={(e) => setData('passport_number', e.target.value)}
-                                    placeholder="مثال: NE-1234567"
-                                    className="w-full px-4 py-2.5 text-sm font-mono rounded-xl border border-zinc-300 dark:border-[#2D2247] bg-zinc-50 dark:bg-[#0F0B1A] text-zinc-900 dark:text-white focus:ring-2 focus:ring-brand-500"
                                     required
+                                    value={data.passport_number}
+                                    onChange={(e) => setData('passport_number', e.target.value.toUpperCase())}
+                                    placeholder="مثال: NE1234567"
+                                    className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-zinc-300 dark:border-white/10 bg-zinc-50 dark:bg-white/5 text-zinc-900 dark:text-white font-mono uppercase focus:outline-hidden focus:ring-2 focus:ring-brand-500"
                                 />
-                                {errors.passport_number && (
-                                    <p className="text-xs text-rose-500 mt-1 flex items-center gap-1">
-                                        <AlertCircle className="w-3 h-3" />
-                                        {errors.passport_number}
-                                    </p>
-                                )}
+                                {errors.passport_number && <p className="text-[10px] text-rose-500 mt-1">{errors.passport_number}</p>}
+                            </div>
+
+                            {/* Gender Radio Capsules */}
+                            <div>
+                                <label className="block text-xs font-bold text-zinc-700 dark:text-zinc-300 mb-1.5">
+                                    الجنس <span className="text-rose-500">*</span>
+                                </label>
+                                <div className="grid grid-cols-2 gap-2">
+                                    <button
+                                        type="button"
+                                        onClick={() => setData('gender', 'MALE')}
+                                        className={`py-2 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-2 border ${
+                                            data.gender === 'MALE'
+                                                ? 'bg-purple-100 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 border-purple-300 dark:border-purple-800'
+                                                : 'bg-zinc-50 dark:bg-white/5 text-zinc-600 dark:text-zinc-400 border-zinc-200 dark:border-white/10'
+                                        }`}
+                                    >
+                                        <span>ذكر (Masculin)</span>
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => setData('gender', 'FEMALE')}
+                                        className={`py-2 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-2 border ${
+                                            data.gender === 'FEMALE'
+                                                ? 'bg-purple-100 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 border-purple-300 dark:border-purple-800'
+                                                : 'bg-zinc-50 dark:bg-white/5 text-zinc-600 dark:text-zinc-400 border-zinc-200 dark:border-white/10'
+                                        }`}
+                                    >
+                                        <span>أنثى (Féminin)</span>
+                                    </button>
+                                </div>
                             </div>
 
                             {/* Birth Date */}
@@ -264,17 +269,12 @@ export default function Create({
                                 </label>
                                 <input
                                     type="date"
+                                    required
                                     value={data.birth_date}
                                     onChange={(e) => setData('birth_date', e.target.value)}
-                                    className="w-full px-4 py-2.5 text-sm rounded-xl border border-zinc-300 dark:border-[#2D2247] bg-zinc-50 dark:bg-[#0F0B1A] text-zinc-900 dark:text-white focus:ring-2 focus:ring-brand-500"
-                                    required
+                                    className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-zinc-300 dark:border-white/10 bg-zinc-50 dark:bg-white/5 text-zinc-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-brand-500"
                                 />
-                                {errors.birth_date && (
-                                    <p className="text-xs text-rose-500 mt-1 flex items-center gap-1">
-                                        <AlertCircle className="w-3 h-3" />
-                                        {errors.birth_date}
-                                    </p>
-                                )}
+                                {errors.birth_date && <p className="text-[10px] text-rose-500 mt-1">{errors.birth_date}</p>}
                             </div>
 
                             {/* Birth Place */}
@@ -284,285 +284,209 @@ export default function Create({
                                 </label>
                                 <input
                                     type="text"
+                                    required
                                     value={data.birth_place}
                                     onChange={(e) => setData('birth_place', e.target.value)}
-                                    placeholder="مثال: نيامي، جمهورية النيجر"
-                                    className="w-full px-4 py-2.5 text-sm rounded-xl border border-zinc-300 dark:border-[#2D2247] bg-zinc-50 dark:bg-[#0F0B1A] text-zinc-900 dark:text-white focus:ring-2 focus:ring-brand-500"
-                                    required
+                                    placeholder="مثال: نيامي (Niamey) أو زندر (Zinder)"
+                                    className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-zinc-300 dark:border-white/10 bg-zinc-50 dark:bg-white/5 text-zinc-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-brand-500"
                                 />
-                                {errors.birth_place && (
-                                    <p className="text-xs text-rose-500 mt-1 flex items-center gap-1">
-                                        <AlertCircle className="w-3 h-3" />
-                                        {errors.birth_place}
-                                    </p>
-                                )}
+                                {errors.birth_place && <p className="text-[10px] text-rose-500 mt-1">{errors.birth_place}</p>}
                             </div>
                         </div>
                     </div>
 
-                    {/* SECTION 2: INSTITUTION & SPECIALTY */}
-                    <div className="bg-white dark:bg-[#171226] p-6 rounded-2xl border border-zinc-200 dark:border-[#2D2247] shadow-sm space-y-5">
-                        <div className="flex items-center gap-2.5 pb-3 border-b border-zinc-100 dark:border-[#2D2247]">
-                            <div className="p-2 rounded-lg bg-brand-500/10 text-brand-600 dark:text-brand-400">
-                                <Building2 className="w-5 h-5" />
+                    {/* Section 2: Institution & Specialty Assignment */}
+                    <div className="bg-white dark:bg-[#171226] rounded-3xl border border-zinc-200/80 dark:border-white/10 shadow-xs p-5 sm:p-7 space-y-5">
+                        <div className="flex items-center gap-3 pb-4 border-b border-zinc-100 dark:border-white/5">
+                            <div className="w-8 h-8 rounded-xl bg-purple-100 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 font-black text-xs flex items-center justify-center">
+                                2
                             </div>
                             <div>
-                                <h2 className="text-base font-bold text-zinc-900 dark:text-white">
-                                    المؤسسة التكوينية والشعبة المعتمدة
+                                <h2 className="text-sm font-black text-zinc-900 dark:text-white">
+                                    التوجيه البيداغوجي والمؤسسة التكوينية
                                 </h2>
-                                <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                                    تحديد مركز أو معهد التكوين المهني والتخصص الدراسي
-                                </p>
+                                <p className="text-[11px] text-zinc-400">تحديد الولاية، المعهد والشعبة التكوينية المقررة</p>
                             </div>
                         </div>
 
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                             {/* Wilaya Selection */}
                             <div>
                                 <label className="block text-xs font-bold text-zinc-700 dark:text-zinc-300 mb-1.5">
-                                    الولاية المقيم بها <span className="text-rose-500">*</span>
+                                    ولاية التكوين <span className="text-rose-500">*</span>
                                 </label>
                                 <select
-                                    value={data.wilaya_id}
-                                    disabled={isInstitutionLocked || isDirectorateLocked}
-                                    onChange={(e) => handleWilayaChange(e.target.value)}
-                                    className="w-full px-4 py-2.5 text-sm rounded-xl border border-zinc-300 dark:border-[#2D2247] bg-zinc-50 dark:bg-[#0F0B1A] text-zinc-900 dark:text-white focus:ring-2 focus:ring-brand-500 disabled:opacity-60"
                                     required
+                                    disabled={isDirectorateLocked || isInstitutionLocked}
+                                    value={data.wilaya_id}
+                                    onChange={(e) => handleWilayaChange(e.target.value)}
+                                    className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-zinc-300 dark:border-white/10 bg-zinc-50 dark:bg-white/5 text-zinc-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-brand-500 disabled:opacity-60"
                                 >
-                                    <option value="">— اختر الولاية —</option>
+                                    <option value="">اختر ولاية التكوين</option>
                                     {wilayas.map((w) => (
                                         <option key={w.IDWilayaa} value={w.IDWilayaa}>
                                             {w.IDWilayaa} - {w.Wilayaa}
                                         </option>
                                     ))}
                                 </select>
-                                {errors.wilaya_id && (
-                                    <p className="text-xs text-rose-500 mt-1 flex items-center gap-1">
-                                        <AlertCircle className="w-3 h-3" />
-                                        {errors.wilaya_id}
-                                    </p>
-                                )}
+                                {errors.wilaya_id && <p className="text-[10px] text-rose-500 mt-1">{errors.wilaya_id}</p>}
                             </div>
 
                             {/* Etablissement Selection */}
                             <div>
-                                <label className="block text-xs font-bold text-zinc-700 dark:text-zinc-300 mb-1.5">
-                                    المعهد أو المركز التكويني <span className="text-rose-500">*</span>
+                                <label className="block text-xs font-bold text-zinc-700 dark:text-zinc-300 mb-1.5 flex items-center justify-between">
+                                    <span>المؤسسة التكوينية <span className="text-rose-500">*</span></span>
+                                    {loadingEtabs && <Loader2 className="w-3 h-3 animate-spin text-brand-600" />}
                                 </label>
                                 <select
-                                    value={data.etablissement_id}
-                                    disabled={isInstitutionLocked || loadingEtabs}
-                                    onChange={(e) => setData('etablissement_id', e.target.value)}
-                                    className="w-full px-4 py-2.5 text-sm rounded-xl border border-zinc-300 dark:border-[#2D2247] bg-zinc-50 dark:bg-[#0F0B1A] text-zinc-900 dark:text-white focus:ring-2 focus:ring-brand-500 disabled:opacity-60"
                                     required
+                                    disabled={isInstitutionLocked || loadingEtabs}
+                                    value={data.etablissement_id}
+                                    onChange={(e) => setData('etablissement_id', e.target.value)}
+                                    className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-zinc-300 dark:border-white/10 bg-zinc-50 dark:bg-white/5 text-zinc-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-brand-500 disabled:opacity-60"
                                 >
-                                    <option value="">
-                                        {loadingEtabs ? 'جاري تحميل مؤسسات الولاية...' : '— اختر المؤسسة التكوينية —'}
-                                    </option>
+                                    <option value="">اختر المؤسسة التكوينية</option>
                                     {etablissements.map((etab) => (
                                         <option key={etab.IDetablissement} value={etab.IDetablissement}>
                                             {etab.NomAr || etab.NomFr}
                                         </option>
                                     ))}
                                 </select>
-                                {errors.etablissement_id && (
-                                    <p className="text-xs text-rose-500 mt-1 flex items-center gap-1">
-                                        <AlertCircle className="w-3 h-3" />
-                                        {errors.etablissement_id}
-                                    </p>
-                                )}
+                                {errors.etablissement_id && <p className="text-[10px] text-rose-500 mt-1">{errors.etablissement_id}</p>}
                             </div>
 
                             {/* Specialty Selection */}
-                            <div className="md:col-span-2">
+                            <div>
                                 <label className="block text-xs font-bold text-zinc-700 dark:text-zinc-300 mb-1.5">
-                                    التخصص والشعبة التكوينية <span className="text-rose-500">*</span>
+                                    الشعبة والتخصص التكويني <span className="text-rose-500">*</span>
                                 </label>
                                 <select
+                                    required
                                     value={data.specialty_id}
                                     onChange={(e) => setData('specialty_id', e.target.value)}
-                                    className="w-full px-4 py-2.5 text-sm rounded-xl border border-zinc-300 dark:border-[#2D2247] bg-zinc-50 dark:bg-[#0F0B1A] text-zinc-900 dark:text-white focus:ring-2 focus:ring-brand-500"
-                                    required
+                                    className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-zinc-300 dark:border-white/10 bg-zinc-50 dark:bg-white/5 text-zinc-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-brand-500"
                                 >
-                                    <option value="">— اختر التخصص التكويني —</option>
+                                    <option value="">اختر التخصص التكويني</option>
                                     {specialties.map((s) => (
                                         <option key={s.id} value={s.id}>
-                                            {s.name_ar} {s.code && `(${s.code})`}
+                                            {s.name_ar} {s.code ? `(${s.code})` : ''}
                                         </option>
                                     ))}
                                 </select>
-                                {errors.specialty_id && (
-                                    <p className="text-xs text-rose-500 mt-1 flex items-center gap-1">
-                                        <AlertCircle className="w-3 h-3" />
-                                        {errors.specialty_id}
-                                    </p>
-                                )}
+                                {errors.specialty_id && <p className="text-[10px] text-rose-500 mt-1">{errors.specialty_id}</p>}
                             </div>
                         </div>
                     </div>
 
-                    {/* SECTION 3: DOCUMENT UPLOADS */}
-                    <div className="bg-white dark:bg-[#171226] p-6 rounded-2xl border border-zinc-200 dark:border-[#2D2247] shadow-sm space-y-5">
-                        <div className="flex items-center gap-2.5 pb-3 border-b border-zinc-100 dark:border-[#2D2247]">
-                            <div className="p-2 rounded-lg bg-brand-500/10 text-brand-600 dark:text-brand-400">
-                                <Upload className="w-5 h-5" />
+                    {/* Section 3: Digital Files & Photo */}
+                    <div className="bg-white dark:bg-[#171226] rounded-3xl border border-zinc-200/80 dark:border-white/10 shadow-xs p-5 sm:p-7 space-y-5">
+                        <div className="flex items-center gap-3 pb-4 border-b border-zinc-100 dark:border-white/5">
+                            <div className="w-8 h-8 rounded-xl bg-purple-100 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 font-black text-xs flex items-center justify-center">
+                                3
                             </div>
                             <div>
-                                <h2 className="text-base font-bold text-zinc-900 dark:text-white">
-                                    رفع الوثائق الرسمية والمستندات
+                                <h2 className="text-sm font-black text-zinc-900 dark:text-white">
+                                    الصورة الشخصية والوثائق الرقمية
                                 </h2>
-                                <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                                    يتم تخزين جميع الملفات في خادم داخلي آمن ومشفر
-                                </p>
+                                <p className="text-[11px] text-zinc-400">إرفاق الصورة الرسمية للوصل ونسخة جواز السفر</p>
                             </div>
                         </div>
 
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                            {/* Personal Photo */}
-                            <div className="space-y-3">
-                                <label className="block text-xs font-bold text-zinc-700 dark:text-zinc-300">
-                                    الصورة الشخصية الرسمية للمتربص <span className="text-rose-500">*</span>
-                                </label>
-                                <div className="flex items-center gap-4">
-                                    <div className="w-24 h-28 rounded-xl border-2 border-dashed border-zinc-300 dark:border-[#2D2247] bg-zinc-50 dark:bg-[#0F0B1A] overflow-hidden flex items-center justify-center">
-                                        {photoPreview ? (
-                                            <img src={photoPreview} alt="معاينة الصورة" className="w-full h-full object-cover" />
-                                        ) : (
-                                            <Camera className="w-8 h-8 text-zinc-400" />
-                                        )}
-                                    </div>
-                                    <div className="space-y-2 flex-1">
-                                        <input
-                                            type="file"
-                                            id="photo-upload"
-                                            accept="image/png,image/jpeg,image/webp"
-                                            onChange={handlePhotoChange}
-                                            className="hidden"
-                                            required
-                                        />
-                                        <label
-                                            htmlFor="photo-upload"
-                                            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-zinc-100 dark:bg-[#2D2247] hover:bg-zinc-200 dark:hover:bg-[#3D2E60] text-zinc-800 dark:text-zinc-200 text-xs font-bold cursor-pointer transition-colors"
-                                        >
-                                            <Upload className="w-3.5 h-3.5" />
-                                            اختيار ملف الصورة
-                                        </label>
-                                        <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
-                                            صيغ JPEG, PNG, WEBP بحجم أقصى 3MB
-                                        </p>
-                                    </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                            
+                            {/* Photo Upload with Live Preview */}
+                            <div className="p-4 rounded-2xl border border-dashed border-zinc-300 dark:border-white/15 bg-zinc-50/50 dark:bg-white/[0.02] flex items-center gap-4">
+                                <div className="w-16 h-16 rounded-2xl bg-zinc-200 dark:bg-white/10 flex items-center justify-center overflow-hidden shrink-0">
+                                    {photoPreview ? (
+                                        <img src={photoPreview} alt="معاينة" className="w-full h-full object-cover" />
+                                    ) : (
+                                        <Camera className="w-6 h-6 text-zinc-400" />
+                                    )}
                                 </div>
-                                {errors.photo && (
-                                    <p className="text-xs text-rose-500 mt-1 flex items-center gap-1">
-                                        <AlertCircle className="w-3 h-3" />
-                                        {errors.photo}
-                                    </p>
-                                )}
+                                <div className="flex-1 min-w-0">
+                                    <label className="block text-xs font-bold text-zinc-800 dark:text-white">
+                                        الصورة الشخصية الرسمية (35x45 mm)
+                                    </label>
+                                    <p className="text-[10px] text-zinc-400 mt-0.5">JPG أو PNG لا يتجاوز 2MB</p>
+                                    <input
+                                        type="file"
+                                        accept="image/jpeg,image/png"
+                                        onChange={handlePhotoChange}
+                                        className="mt-2 text-[11px] file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-purple-100 dark:file:bg-purple-950 file:text-purple-700 dark:file:text-purple-300 hover:file:bg-purple-200"
+                                    />
+                                    {errors.photo && <p className="text-[10px] text-rose-500 mt-1">{errors.photo}</p>}
+                                </div>
                             </div>
 
-                            {/* Passport Scan */}
-                            <div className="space-y-3">
-                                <label className="block text-xs font-bold text-zinc-700 dark:text-zinc-300">
-                                    نسخة واضحة من جواز السفر <span className="text-rose-500">*</span>
-                                </label>
-                                <div className="flex items-center gap-4">
-                                    <div className="w-24 h-28 rounded-xl border-2 border-dashed border-zinc-300 dark:border-[#2D2247] bg-zinc-50 dark:bg-[#0F0B1A] overflow-hidden flex items-center justify-center">
-                                        {passportPreview ? (
-                                            <img src={passportPreview} alt="معاينة الجواز" className="w-full h-full object-cover" />
-                                        ) : (
-                                            <FileText className="w-8 h-8 text-zinc-400" />
-                                        )}
-                                    </div>
-                                    <div className="space-y-2 flex-1">
-                                        <input
-                                            type="file"
-                                            id="passport-upload"
-                                            accept="image/png,image/jpeg,image/webp,application/pdf"
-                                            onChange={handlePassportChange}
-                                            className="hidden"
-                                            required
-                                        />
-                                        <label
-                                            htmlFor="passport-upload"
-                                            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-zinc-100 dark:bg-[#2D2247] hover:bg-zinc-200 dark:hover:bg-[#3D2E60] text-zinc-800 dark:text-zinc-200 text-xs font-bold cursor-pointer transition-colors"
-                                        >
-                                            <Upload className="w-3.5 h-3.5" />
-                                            اختيار ملف الجواز
-                                        </label>
-                                        <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
-                                            صورة ضوئية أو PDF لصفحة المعلومات بحجم أقصى 5MB
-                                        </p>
-                                    </div>
+                            {/* Passport File Upload */}
+                            <div className="p-4 rounded-2xl border border-dashed border-zinc-300 dark:border-white/15 bg-zinc-50/50 dark:bg-white/[0.02] flex items-center gap-4">
+                                <div className="w-16 h-16 rounded-2xl bg-zinc-200 dark:bg-white/10 flex items-center justify-center shrink-0">
+                                    <FileText className="w-6 h-6 text-zinc-400" />
                                 </div>
-                                {errors.passport_file && (
-                                    <p className="text-xs text-rose-500 mt-1 flex items-center gap-1">
-                                        <AlertCircle className="w-3 h-3" />
-                                        {errors.passport_file}
+                                <div className="flex-1 min-w-0">
+                                    <label className="block text-xs font-bold text-zinc-800 dark:text-white">
+                                        نسخة جواز السفر (PDF / JPG)
+                                    </label>
+                                    <p className="text-[10px] text-zinc-400 mt-0.5">
+                                        {passportPreview || 'ملف رقمي واضح للصفحة البيومترية'}
                                     </p>
-                                )}
+                                    <input
+                                        type="file"
+                                        accept="application/pdf,image/jpeg,image/png"
+                                        onChange={handlePassportChange}
+                                        className="mt-2 text-[11px] file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-purple-100 dark:file:bg-purple-950 file:text-purple-700 dark:file:text-purple-300 hover:file:bg-purple-200"
+                                    />
+                                    {errors.passport_file && <p className="text-[10px] text-rose-500 mt-1">{errors.passport_file}</p>}
+                                </div>
                             </div>
                         </div>
-                    </div>
 
-                    {/* SECTION 4: FORMAL CERTIFICATION STATEMENT */}
-                    <div className="bg-brand-500/5 dark:bg-brand-950/20 p-6 rounded-2xl border-2 border-brand-500/30 space-y-4">
-                        <div className="flex items-start gap-3">
-                            <input
-                                type="checkbox"
-                                id="certify_checkbox"
-                                checked={data.certification_statement}
-                                onChange={(e) => setData('certification_statement', e.target.checked)}
-                                className="mt-1 w-5 h-5 rounded text-brand-600 focus:ring-brand-500 border-zinc-300 dark:border-[#2D2247] bg-white dark:bg-[#171226] cursor-pointer"
-                                required
-                            />
-                            <label htmlFor="certify_checkbox" className="cursor-pointer select-none">
-                                <span className="block text-sm font-bold text-zinc-900 dark:text-white">
-                                    الإشهاد والمصادقة الرسمية على صحة البيانات:
-                                </span>
-                                <span className="block text-sm font-semibold text-brand-700 dark:text-brand-300 mt-1">
-                                    «أنا أشهد بجميع المعلومات المدخلة وأصادق عليها رسميًا بصفتي المسؤول المعتمد»
-                                </span>
-                                <span className="block text-xs text-zinc-500 dark:text-zinc-400 mt-1">
-                                    تنبيه: سيتم إصدار وصل تسجيل رسمي برمز QR وتوليد حساب دخول رقمي موحد فور إتمام المصادقة.
+                        {/* Statement Declaration Checkbox */}
+                        <div className="pt-3 border-t border-zinc-100 dark:border-white/5">
+                            <label className="flex items-start gap-3 cursor-pointer">
+                                <input
+                                    type="checkbox"
+                                    required
+                                    checked={data.certification_statement}
+                                    onChange={(e) => setData('certification_statement', e.target.checked)}
+                                    className="mt-0.5 rounded text-brand-600 focus:ring-brand-500"
+                                />
+                                <span className="text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed">
+                                    أقر بصحة ودقة كافة البيانات والوثائق المدخلة الخاصة بمتربص دولة النيجر الشقيقة، وتحمل المسؤولية الإدارية عن مطابقتها مع الملف الأصلي.
                                 </span>
                             </label>
                         </div>
-                        {errors.certification_statement && (
-                            <p className="text-xs text-rose-500 mt-1 flex items-center gap-1 pr-8">
-                                <AlertCircle className="w-3 h-3" />
-                                {errors.certification_statement}
-                            </p>
-                        )}
                     </div>
 
-                    {/* SUBMIT BUTTON ACTIONS */}
-                    <div className="flex items-center justify-end gap-3 pt-2">
+                    {/* Submit Actions */}
+                    <div className="flex flex-col sm:flex-row items-center justify-end gap-3 pt-2">
                         <Link
                             href="/trainees"
-                            className="px-5 py-2.5 rounded-xl border border-zinc-300 dark:border-[#2D2247] text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-[#1E1733] text-sm font-semibold transition-colors"
+                            className="w-full sm:w-auto px-6 py-3 rounded-2xl border border-zinc-300 dark:border-white/10 text-zinc-700 dark:text-zinc-300 text-xs font-bold text-center hover:bg-zinc-100 dark:hover:bg-white/5 transition"
                         >
                             إلغاء
                         </Link>
-
                         <button
                             type="submit"
-                            disabled={processing || !data.certification_statement}
-                            className="inline-flex items-center gap-2 px-6 py-2.5 bg-brand-600 hover:bg-brand-700 active:bg-brand-800 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-xl text-sm font-bold shadow-md hover:shadow-lg transition-all"
+                            disabled={processing}
+                            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3 rounded-2xl bg-brand-600 hover:bg-brand-700 active:bg-brand-800 text-white text-xs font-black shadow-lg shadow-brand-600/30 hover:scale-105 active:scale-95 transition-all disabled:opacity-50"
                         >
                             {processing ? (
                                 <>
                                     <Loader2 className="w-4 h-4 animate-spin" />
-                                    جاري الحفظ والاعتماد...
+                                    <span>جاري الحفظ وتوليد الـ QR...</span>
                                 </>
                             ) : (
                                 <>
-                                    <ShieldCheck className="w-4 h-4" />
-                                    اعتماد وحفظ تسجيل المتربص
+                                    <Check className="w-4 h-4" />
+                                    <span>تأكيد التسجيل وإصدار الوصل</span>
                                 </>
                             )}
                         </button>
                     </div>
+
                 </form>
+
             </div>
         </AuthenticatedLayout>
     );

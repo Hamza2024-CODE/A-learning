@@ -2,18 +2,24 @@ import React, { useState } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import TraineeDrawer, { TraineeDetail } from '@/Components/TraineeDrawer';
+import Badge from '@/Components/Badge';
 import { 
     Search, 
     Filter, 
     UserPlus, 
     Eye, 
-    FileText, 
+    Printer, 
     ChevronLeft, 
     ChevronRight, 
     Building2, 
     ShieldCheck, 
     X,
-    User
+    User,
+    Sparkles,
+    GraduationCap,
+    MapPin,
+    FileText,
+    Calendar
 } from 'lucide-react';
 
 interface PaginatedData<T> {
@@ -129,62 +135,72 @@ export default function Index({ trainees, filters, wilayas, etablissements, spec
     };
 
     return (
-        <AuthenticatedLayout
-            header={
-                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                    <div>
-                        <h1 className="text-2xl font-bold text-zinc-900 dark:text-white flex items-center gap-2">
-                            <Building2 className="w-6 h-6 text-brand-600 dark:text-brand-400" />
-                            إدارة وسجل المتربصين (دولة النيجر)
-                        </h1>
-                        <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-1">
-                            المنظومة الرقمية لإدارة تسجيل، توجيه وفحص ملفات المتربصين التكوينيين
-                        </p>
-                    </div>
+        <AuthenticatedLayout>
+            <Head title="سجل المتربصين — دولة النيجر" />
 
-                    {canCreate && (
-                        <Link
-                            href="/trainees/create"
-                            className="inline-flex items-center gap-2 px-5 py-2.5 bg-brand-600 hover:bg-brand-700 active:bg-brand-800 text-white rounded-xl text-sm font-bold shadow-md hover:shadow-lg transition-all self-start sm:self-auto"
-                        >
-                            <UserPlus className="w-4 h-4" />
-                            تسجيل متربص جديد
-                        </Link>
-                    )}
-                </div>
-            }
-        >
-            <Head title="سجل المتربصين" />
-
-            <div className="max-w-7xl mx-auto space-y-6">
+            <div className="space-y-6">
                 
-                {/* Search & Filter Bar Card */}
-                <div className="bg-white dark:bg-[#171226] p-5 rounded-2xl border border-zinc-200 dark:border-[#2D2247] shadow-sm space-y-4">
-                    <form onSubmit={handleSearch} className="grid grid-cols-1 md:grid-cols-12 gap-3">
-                        {/* Search Input */}
-                        <div className="md:col-span-4 relative">
-                            <input
-                                type="text"
-                                placeholder="بحث بالاسم، رقم الجواز أو رقم التسجيل..."
-                                value={searchTerm}
-                                onChange={(e) => setSearchTerm(e.target.value)}
-                                className="w-full pl-4 pr-10 py-2.5 text-sm rounded-xl border border-zinc-300 dark:border-[#2D2247] bg-zinc-50 dark:bg-[#0F0B1A] text-zinc-900 dark:text-white focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all"
-                            />
-                            <Search className="w-4 h-4 text-zinc-400 absolute right-3.5 top-3.5" />
+                {/* 1. Disera Top Royal Purple Hero Banner */}
+                <div className="rounded-3xl bg-gradient-to-r from-brand-950 via-purple-900 to-indigo-950 p-6 sm:p-8 text-white relative overflow-hidden shadow-xl border border-white/10 animate-fade-in-up">
+                    <div className="absolute -top-24 -left-24 w-80 h-80 bg-brand-500/20 rounded-full blur-3xl pointer-events-none" />
+                    <div className="absolute -bottom-24 -right-24 w-80 h-80 bg-purple-500/20 rounded-full blur-3xl pointer-events-none" />
+
+                    <div className="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+                        <div className="max-w-2xl text-right">
+                            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-white/10 border border-white/15 text-purple-200 mb-3 backdrop-blur-md">
+                                <Sparkles className="w-3.5 h-3.5 text-brand-300" />
+                                <span>السجل الوطني الرسمي لمتربصي دولة النيجر</span>
+                            </div>
+                            <h1 className="text-2xl sm:text-3xl font-black tracking-tight leading-snug">
+                                إدارة وفحص سجلات المتربصين الدوليين
+                            </h1>
+                            <p className="mt-2 text-xs sm:text-sm text-purple-100/90 leading-relaxed font-normal">
+                                قاعدة بيانات موحدة ومعتمدة تشمل كافة المتربصين المسجلين، مع إمكانية الفحص الفوري للوثائق، معاينة جوازات السفر، وطباعة وصولات التسجيل الرسمية المزودة برمز QR.
+                            </p>
                         </div>
 
-                        {/* Wilaya Filter (if present) */}
+                        {canCreate && (
+                            <div className="shrink-0">
+                                <Link
+                                    href="/trainees/create"
+                                    className="inline-flex items-center gap-2.5 px-6 py-3 rounded-2xl bg-white hover:bg-purple-50 text-brand-950 font-black text-xs sm:text-sm shadow-xl hover:scale-105 active:scale-95 transition-all"
+                                >
+                                    <UserPlus className="w-4 h-4 text-brand-600" />
+                                    <span>تسجيل متربص جديد</span>
+                                </Link>
+                            </div>
+                        )}
+                    </div>
+                </div>
+
+                {/* 2. Modern Filter Card */}
+                <div className="bg-white dark:bg-[#171226] p-4 sm:p-5 rounded-3xl border border-zinc-200/80 dark:border-white/10 shadow-xs space-y-4">
+                    <form onSubmit={handleSearch} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3">
+                        
+                        {/* Search Input */}
+                        <div className="sm:col-span-2 lg:col-span-4 relative">
+                            <input
+                                type="text"
+                                placeholder="بحث بالاسم، رقم الجواز أو رمز التسجيل..."
+                                value={searchTerm}
+                                onChange={(e) => setSearchTerm(e.target.value)}
+                                className="w-full ps-9 pe-3 py-2.5 text-xs rounded-xl border border-zinc-300 dark:border-white/10 bg-zinc-50 dark:bg-white/5 text-zinc-900 dark:text-white placeholder-zinc-400 focus:outline-hidden focus:ring-2 focus:ring-brand-500"
+                            />
+                            <Search className="w-4 h-4 text-zinc-400 absolute start-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                        </div>
+
+                        {/* Wilaya Filter */}
                         {wilayas.length > 0 && (
-                            <div className="md:col-span-2">
+                            <div className="lg:col-span-2">
                                 <select
                                     value={selectedWilaya}
                                     onChange={(e) => {
                                         setSelectedWilaya(e.target.value);
                                         applyFilters({ wilaya_id: e.target.value, etablissement_id: '' });
                                     }}
-                                    className="w-full py-2.5 px-3 text-sm rounded-xl border border-zinc-300 dark:border-[#2D2247] bg-zinc-50 dark:bg-[#0F0B1A] text-zinc-900 dark:text-white focus:ring-2 focus:ring-brand-500"
+                                    className="w-full py-2.5 px-3 text-xs rounded-xl border border-zinc-300 dark:border-white/10 bg-zinc-50 dark:bg-white/5 text-zinc-800 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-brand-500"
                                 >
-                                    <option value="">جميع الولايات</option>
+                                    <option value="">جميع الولايات (59)</option>
                                     {wilayas.map((w) => (
                                         <option key={w.IDWilayaa} value={w.IDWilayaa}>
                                             {w.IDWilayaa} - {w.Wilayaa}
@@ -196,16 +212,16 @@ export default function Index({ trainees, filters, wilayas, etablissements, spec
 
                         {/* Etablissement Filter */}
                         {etablissements.length > 0 && (
-                            <div className="md:col-span-3">
+                            <div className="lg:col-span-3">
                                 <select
                                     value={selectedEtablissement}
                                     onChange={(e) => {
                                         setSelectedEtablissement(e.target.value);
                                         applyFilters({ etablissement_id: e.target.value });
                                     }}
-                                    className="w-full py-2.5 px-3 text-sm rounded-xl border border-zinc-300 dark:border-[#2D2247] bg-zinc-50 dark:bg-[#0F0B1A] text-zinc-900 dark:text-white focus:ring-2 focus:ring-brand-500"
+                                    className="w-full py-2.5 px-3 text-xs rounded-xl border border-zinc-300 dark:border-white/10 bg-zinc-50 dark:bg-white/5 text-zinc-800 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-brand-500"
                                 >
-                                    <option value="">جميع المؤسسات التكوينية</option>
+                                    <option value="">جميع المؤسسات والمراكز</option>
                                     {etablissements.map((etab) => (
                                         <option key={etab.IDetablissement} value={etab.IDetablissement}>
                                             {etab.NomAr || etab.NomFr}
@@ -216,16 +232,16 @@ export default function Index({ trainees, filters, wilayas, etablissements, spec
                         )}
 
                         {/* Specialty Filter */}
-                        <div className="md:col-span-2">
+                        <div className="lg:col-span-2">
                             <select
                                 value={selectedSpecialty}
                                 onChange={(e) => {
                                     setSelectedSpecialty(e.target.value);
                                     applyFilters({ specialty_id: e.target.value });
                                 }}
-                                className="w-full py-2.5 px-3 text-sm rounded-xl border border-zinc-300 dark:border-[#2D2247] bg-zinc-50 dark:bg-[#0F0B1A] text-zinc-900 dark:text-white focus:ring-2 focus:ring-brand-500"
+                                className="w-full py-2.5 px-3 text-xs rounded-xl border border-zinc-300 dark:border-white/10 bg-zinc-50 dark:bg-white/5 text-zinc-800 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-brand-500"
                             >
-                                <option value="">جميع التخصصات</option>
+                                <option value="">كافة التخصصات</option>
                                 {specialties.map((s) => (
                                     <option key={s.id} value={s.id}>
                                         {s.name_ar}
@@ -234,145 +250,188 @@ export default function Index({ trainees, filters, wilayas, etablissements, spec
                             </select>
                         </div>
 
-                        {/* Status Filter */}
-                        <div className="md:col-span-1">
-                            <select
-                                value={selectedStatus}
-                                onChange={(e) => {
-                                    setSelectedStatus(e.target.value);
-                                    applyFilters({ status: e.target.value });
-                                }}
-                                className="w-full py-2.5 px-2 text-sm rounded-xl border border-zinc-300 dark:border-[#2D2247] bg-zinc-50 dark:bg-[#0F0B1A] text-zinc-900 dark:text-white focus:ring-2 focus:ring-brand-500"
+                        {/* Submit Button */}
+                        <div className="lg:col-span-1">
+                            <button
+                                type="submit"
+                                className="w-full py-2.5 px-3 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-xs font-bold transition shadow-xs"
                             >
-                                <option value="">الحالة</option>
-                                <option value="CERTIFIED">معتمد</option>
-                                <option value="ACTIVE">قيد التكوين</option>
-                                <option value="DRAFT">مسودة</option>
-                            </select>
+                                تصفية
+                            </button>
                         </div>
                     </form>
 
-                    {/* Filter Action Tags & Reset */}
+                    {/* Filter Active Chips */}
                     {(searchTerm || selectedWilaya || selectedEtablissement || selectedSpecialty || selectedStatus) && (
-                        <div className="flex items-center justify-between pt-2 border-t border-zinc-100 dark:border-[#2D2247] text-xs">
-                            <div className="flex items-center gap-2 text-zinc-500">
+                        <div className="flex items-center justify-between pt-3 border-t border-zinc-100 dark:border-white/5 text-xs">
+                            <div className="flex items-center gap-1.5 text-zinc-500 dark:text-zinc-400">
                                 <Filter className="w-3.5 h-3.5 text-brand-600" />
-                                <span>تم تطبيق معايير تصفية محددة</span>
+                                <span>تم تطبيق معايير تصفية محددة ({trainees.total} نتيجة)</span>
                             </div>
                             <button
                                 onClick={clearFilters}
-                                className="inline-flex items-center gap-1 text-brand-600 dark:text-brand-400 hover:underline font-semibold"
+                                className="inline-flex items-center gap-1 text-xs text-rose-600 hover:underline font-bold"
                             >
                                 <X className="w-3 h-3" />
-                                إعادة ضبط الفلاتر
+                                إلغاء التصفية
                             </button>
                         </div>
                     )}
                 </div>
 
-                {/* Trainees Data Table */}
-                <div className="bg-white dark:bg-[#171226] rounded-2xl border border-zinc-200 dark:border-[#2D2247] shadow-sm overflow-hidden">
+                {/* 3. Trainees Content (Responsive: Cards on Mobile, Table on Desktop) */}
+                
+                {/* Mobile Cards View (Visible on < md) */}
+                <div className="md:hidden space-y-3">
+                    {trainees.data.length === 0 ? (
+                        <div className="p-8 bg-white dark:bg-[#171226] rounded-3xl text-center text-zinc-400 text-xs border border-zinc-200 dark:border-white/10">
+                            لا يوجد متربصون مطابقون لمعايير البحث
+                        </div>
+                    ) : (
+                        trainees.data.map((trainee) => (
+                            <div 
+                                key={trainee.id}
+                                className="p-4 bg-white dark:bg-[#171226] rounded-2xl border border-zinc-200/80 dark:border-white/10 shadow-xs space-y-3"
+                            >
+                                <div className="flex items-start justify-between gap-3">
+                                    <div className="flex items-center gap-2.5">
+                                        <div className="w-10 h-10 rounded-xl bg-purple-100 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 font-bold text-xs flex items-center justify-center shrink-0">
+                                            {trainee.photo_path ? (
+                                                <img src={"/storage/" + trainee.photo_path} alt="" className="w-full h-full object-cover rounded-xl" />
+                                            ) : (
+                                                `${trainee.first_name[0]}${trainee.last_name[0]}`
+                                            )}
+                                        </div>
+                                        <div>
+                                            <h3 className="text-xs font-black text-zinc-900 dark:text-white">
+                                                {trainee.first_name} {trainee.last_name}
+                                            </h3>
+                                            <p className="text-[10px] text-zinc-400 font-mono mt-0.5">
+                                                جواز: {trainee.passport_number}
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <Badge variant="success" className="text-[10px]">
+                                        {trainee.status || 'مسجل'}
+                                    </Badge>
+                                </div>
+
+                                <div className="text-[11px] text-zinc-600 dark:text-zinc-400 space-y-1 pt-2 border-t border-zinc-100 dark:border-white/5">
+                                    <p className="flex items-center gap-1.5">
+                                        <GraduationCap className="w-3.5 h-3.5 text-brand-600 shrink-0" />
+                                        <span>{trainee.specialty?.name_ar || 'تخصص مهني'}</span>
+                                    </p>
+                                    <p className="flex items-center gap-1.5">
+                                        <Building2 className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
+                                        <span className="truncate">{trainee.etablissement?.NomAr || trainee.etablissement?.NomFr || 'معهد تكويني'}</span>
+                                    </p>
+                                </div>
+
+                                <div className="flex items-center gap-2 pt-2 border-t border-zinc-100 dark:border-white/5">
+                                    <button
+                                        onClick={() => handleOpenDrawer(trainee)}
+                                        className="flex-1 py-2 px-3 rounded-xl bg-purple-50 dark:bg-purple-950/50 text-purple-700 dark:text-purple-300 font-bold text-xs text-center flex items-center justify-center gap-1.5"
+                                    >
+                                        <Eye className="w-3.5 h-3.5" />
+                                        <span>معاينة الملف</span>
+                                    </button>
+                                    <Link
+                                        href={`/trainees/${trainee.id}/receipt`}
+                                        className="py-2 px-3 rounded-xl border border-zinc-200 dark:border-white/10 text-zinc-600 dark:text-zinc-300 font-bold text-xs flex items-center justify-center gap-1.5"
+                                    >
+                                        <Printer className="w-3.5 h-3.5" />
+                                        <span>الوصل</span>
+                                    </Link>
+                                </div>
+                            </div>
+                        ))
+                    )}
+                </div>
+
+                {/* Desktop Table View (Visible on md and up) */}
+                <div className="hidden md:block bg-white dark:bg-[#171226] rounded-3xl border border-zinc-200/80 dark:border-white/10 shadow-xs overflow-hidden">
                     <div className="overflow-x-auto">
-                        <table className="w-full text-right text-sm">
-                            <thead className="bg-zinc-50 dark:bg-[#0F0B1A] text-zinc-700 dark:text-zinc-300 font-bold border-b border-zinc-200 dark:border-[#2D2247]">
+                        <table className="w-full text-right text-xs">
+                            <thead className="bg-zinc-50 dark:bg-white/[0.02] text-zinc-600 dark:text-zinc-400 font-bold border-b border-zinc-100 dark:border-white/5">
                                 <tr>
-                                    <th className="py-4 px-4 w-12 text-center">#</th>
-                                    <th className="py-4 px-4">الصورة</th>
-                                    <th className="py-4 px-4">الاسم واللقب</th>
-                                    <th className="py-4 px-4">رقم التسجيل</th>
-                                    <th className="py-4 px-4">الجنس</th>
-                                    <th className="py-4 px-4">الولاية</th>
-                                    <th className="py-4 px-4">المؤسسة التكوينية</th>
-                                    <th className="py-4 px-4">التخصص</th>
-                                    <th className="py-4 px-4">الحالة</th>
-                                    <th className="py-4 px-4">تاريخ التسجيل</th>
-                                    <th className="py-4 px-4 text-center">الإجراءات</th>
+                                    <th className="py-3.5 px-4 w-12 text-center">#</th>
+                                    <th className="py-3.5 px-4">المتربص</th>
+                                    <th className="py-3.5 px-4">رقم الجواز</th>
+                                    <th className="py-3.5 px-4">رمز التسجيل</th>
+                                    <th className="py-3.5 px-4">الولاية والمؤسسة</th>
+                                    <th className="py-3.5 px-4">التخصص</th>
+                                    <th className="py-3.5 px-4">الحالة</th>
+                                    <th className="py-3.5 px-4 text-center">الإجراءات</th>
                                 </tr>
                             </thead>
-                            <tbody className="divide-y divide-zinc-200 dark:divide-[#2D2247]">
+                            <tbody className="divide-y divide-zinc-100 dark:divide-white/5">
                                 {trainees.data.length === 0 ? (
                                     <tr>
-                                        <td colSpan={11} className="py-12 text-center text-zinc-500 dark:text-zinc-400">
-                                            <div className="flex flex-col items-center justify-center space-y-2">
-                                                <User className="w-10 h-10 text-zinc-400" />
-                                                <p className="text-base font-semibold">لم يتم العثور على أي متربصين مطابقين</p>
-                                                <p className="text-xs">جرّب تعديل كلمات البحث أو تصفية المعايير المحددة.</p>
-                                            </div>
+                                        <td colSpan={8} className="py-12 text-center text-zinc-400">
+                                            لا توجد سجلات مطابقة لمعايير البحث الحالية
                                         </td>
                                     </tr>
                                 ) : (
-                                    trainees.data.map((trainee, index) => (
-                                        <tr
-                                            key={trainee.id}
-                                            onClick={() => handleOpenDrawer(trainee)}
-                                            className="hover:bg-zinc-50/80 dark:hover:bg-[#1E1733] cursor-pointer transition-colors"
-                                        >
-                                            <td className="py-3.5 px-4 text-center text-xs text-zinc-400">
-                                                {trainees.from + index}
+                                    trainees.data.map((trainee, idx) => (
+                                        <tr key={trainee.id} className="hover:bg-purple-50/40 dark:hover:bg-white/[0.02] transition">
+                                            <td className="py-3.5 px-4 text-center font-mono text-zinc-400">
+                                                {trainees.from + idx}
                                             </td>
                                             <td className="py-3.5 px-4">
-                                                <div className="relative w-10 h-10 rounded-lg overflow-hidden border border-zinc-200 dark:border-[#2D2247] bg-zinc-100 dark:bg-[#0F0B1A] flex items-center justify-center">
-                                                    <img
-                                                        src={`/trainees/${trainee.id}/document/photo`}
-                                                        alt={trainee.first_name}
-                                                        className="w-full h-full object-cover"
-                                                        onError={(e) => {
-                                                            (e.target as HTMLElement).style.display = 'none';
-                                                        }}
-                                                    />
-                                                    <User className="w-5 h-5 text-zinc-400 -z-10 absolute" />
+                                                <div className="flex items-center gap-2.5">
+                                                    <div className="w-8 h-8 rounded-xl bg-purple-100 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 font-bold text-xs flex items-center justify-center shrink-0">
+                                                        {trainee.first_name[0]}{trainee.last_name[0]}
+                                                    </div>
+                                                    <div>
+                                                        <p className="font-black text-zinc-900 dark:text-white">
+                                                            {trainee.first_name} {trainee.last_name}
+                                                        </p>
+                                                        <span className="text-[10px] text-zinc-400">
+                                                            {trainee.gender === 'MALE' ? 'ذكر' : 'أنثى'}
+                                                        </span>
+                                                    </div>
                                                 </div>
                                             </td>
-                                            <td className="py-3.5 px-4 font-bold text-zinc-900 dark:text-white">
-                                                <div>{trainee.first_name} {trainee.last_name}</div>
-                                                <div className="text-xs font-mono font-normal text-zinc-400">
-                                                    جواز: {trainee.passport_number}
-                                                </div>
+                                            <td className="py-3.5 px-4 font-mono font-bold text-zinc-700 dark:text-zinc-300">
+                                                {trainee.passport_number}
                                             </td>
-                                            <td className="py-3.5 px-4 font-mono font-semibold text-brand-600 dark:text-brand-400">
-                                                {trainee.registration_code}
-                                            </td>
-                                            <td className="py-3.5 px-4">
-                                                <span className="text-xs px-2.5 py-1 rounded-md bg-zinc-100 dark:bg-[#0F0B1A] font-medium">
-                                                    {trainee.gender === 'MALE' ? 'ذكر' : 'أنثى'}
+                                            <td className="py-3.5 px-4 font-mono text-purple-700 dark:text-purple-300">
+                                                <span className="px-2 py-0.5 rounded-md bg-purple-50 dark:bg-purple-950/60">
+                                                    {trainee.registration_code}
                                                 </span>
                                             </td>
-                                            <td className="py-3.5 px-4 text-zinc-600 dark:text-zinc-300">
-                                                {trainee.wilaya?.Wilayaa || '—'}
+                                            <td className="py-3.5 px-4">
+                                                <p className="font-bold text-zinc-800 dark:text-zinc-200">
+                                                    {trainee.wilaya?.Wilayaa || 'ولاية'}
+                                                </p>
+                                                <p className="text-[10px] text-zinc-400 truncate max-w-xs">
+                                                    {trainee.etablissement?.NomAr || trainee.etablissement?.NomFr || 'مؤسسة تكوينية'}
+                                                </p>
                                             </td>
-                                            <td className="py-3.5 px-4 text-zinc-600 dark:text-zinc-300 max-w-[200px] truncate" title={trainee.etablissement?.NomAr || trainee.etablissement?.NomFr}>
-                                                {trainee.etablissement?.NomAr || trainee.etablissement?.NomFr || '—'}
-                                            </td>
-                                            <td className="py-3.5 px-4 text-zinc-600 dark:text-zinc-300 max-w-[180px] truncate" title={trainee.specialty?.name_ar}>
-                                                {trainee.specialty?.name_ar || '—'}
+                                            <td className="py-3.5 px-4 font-medium text-zinc-700 dark:text-zinc-300">
+                                                {trainee.specialty?.name_ar || 'تكوين عام'}
                                             </td>
                                             <td className="py-3.5 px-4">
-                                                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-brand-500/10 text-brand-600 dark:text-brand-400 border border-brand-500/20">
-                                                    <ShieldCheck className="w-3 h-3" />
-                                                    {trainee.status === 'CERTIFIED' ? 'معتمد' : trainee.status}
-                                                </span>
+                                                <Badge variant="success" className="text-[10px]">
+                                                    {trainee.status || 'مسجل'}
+                                                </Badge>
                                             </td>
-                                            <td className="py-3.5 px-4 font-mono text-xs text-zinc-500 dark:text-zinc-400">
-                                                {new Date(trainee.created_at).toLocaleDateString('ar-DZ')}
-                                            </td>
-                                            <td className="py-3.5 px-4 text-center" onClick={(e) => e.stopPropagation()}>
+                                            <td className="py-3.5 px-4 text-center">
                                                 <div className="flex items-center justify-center gap-1.5">
                                                     <button
                                                         onClick={() => handleOpenDrawer(trainee)}
-                                                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-brand-500/10 hover:bg-brand-500/20 text-brand-600 dark:text-brand-400 text-xs font-bold transition-colors"
+                                                        className="p-1.5 rounded-lg text-purple-600 hover:bg-purple-50 dark:hover:bg-purple-950/50 transition"
+                                                        title="فحص ومعاينة الملف"
                                                     >
-                                                        <Eye className="w-3.5 h-3.5" />
-                                                        عرض الملف
+                                                        <Eye className="w-4 h-4" />
                                                     </button>
-                                                    <a
+                                                    <Link
                                                         href={`/trainees/${trainee.id}/receipt`}
-                                                        target="_blank"
-                                                        rel="noopener noreferrer"
-                                                        className="p-1.5 rounded-lg hover:bg-zinc-100 dark:hover:bg-[#2D2247] text-zinc-500 hover:text-zinc-900 dark:hover:text-white transition-colors"
-                                                        title="طباعة وصل التسجيل"
+                                                        className="p-1.5 rounded-lg text-zinc-400 hover:text-brand-600 hover:bg-zinc-100 dark:hover:bg-white/5 transition"
+                                                        title="طباعة وصل التسجيل والـ QR"
                                                     >
-                                                        <FileText className="w-4 h-4" />
-                                                    </a>
+                                                        <Printer className="w-4 h-4" />
+                                                    </Link>
                                                 </div>
                                             </td>
                                         </tr>
@@ -381,70 +440,36 @@ export default function Index({ trainees, filters, wilayas, etablissements, spec
                             </tbody>
                         </table>
                     </div>
-
-                    {/* Pagination Bar */}
-                    {trainees.total > 0 && (
-                        <div className="px-6 py-4 border-t border-zinc-200 dark:border-[#2D2247] flex flex-col sm:flex-row items-center justify-between gap-4 text-sm bg-zinc-50 dark:bg-[#0F0B1A]">
-                            <div className="text-zinc-500 dark:text-zinc-400 text-xs">
-                                عرض من <span className="font-bold">{trainees.from}</span> إلى{' '}
-                                <span className="font-bold">{trainees.to}</span> من أصل{' '}
-                                <span className="font-bold">{trainees.total}</span> متربص مسجل
-                            </div>
-
-                            <div className="flex items-center gap-1">
-                                {trainees.links.map((link, idx) => {
-                                    if (link.label.includes('Previous') || link.label.includes('&laquo;')) {
-                                        return (
-                                            <button
-                                                key={idx}
-                                                disabled={!link.url}
-                                                onClick={() => link.url && router.get(link.url, {}, { preserveState: true })}
-                                                className="p-2 rounded-lg border border-zinc-300 dark:border-[#2D2247] disabled:opacity-30 disabled:cursor-not-allowed hover:bg-zinc-200/50 dark:hover:bg-[#2D2247] text-zinc-700 dark:text-zinc-300"
-                                                title="السابق"
-                                            >
-                                                <ChevronRight className="w-4 h-4" />
-                                            </button>
-                                        );
-                                    }
-                                    if (link.label.includes('Next') || link.label.includes('&raquo;')) {
-                                        return (
-                                            <button
-                                                key={idx}
-                                                disabled={!link.url}
-                                                onClick={() => link.url && router.get(link.url, {}, { preserveState: true })}
-                                                className="p-2 rounded-lg border border-zinc-300 dark:border-[#2D2247] disabled:opacity-30 disabled:cursor-not-allowed hover:bg-zinc-200/50 dark:hover:bg-[#2D2247] text-zinc-700 dark:text-zinc-300"
-                                                title="التالي"
-                                            >
-                                                <ChevronLeft className="w-4 h-4" />
-                                            </button>
-                                        );
-                                    }
-                                    return (
-                                        <button
-                                            key={idx}
-                                            onClick={() => link.url && router.get(link.url, {}, { preserveState: true })}
-                                            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ${
-                                                link.active
-                                                    ? 'bg-brand-600 text-white shadow-sm'
-                                                    : 'border border-zinc-300 dark:border-[#2D2247] text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200/50 dark:hover:bg-[#2D2247]'
-                                            }`}
-                                        >
-                                            {link.label}
-                                        </button>
-                                    );
-                                })}
-                            </div>
-                        </div>
-                    )}
                 </div>
-            </div>
 
-            {/* Slide-over Drawer / Modal */}
-            <TraineeDrawer
-                trainee={selectedTrainee}
-                isOpen={isDrawerOpen}
-                onClose={() => setIsDrawerOpen(false)}
-            />
+                {/* 4. Pagination */}
+                {trainees.links.length > 3 && (
+                    <div className="flex items-center justify-center gap-1.5 pt-4">
+                        {trainees.links.map((link, idx) => (
+                            <Link
+                                key={idx}
+                                href={link.url || '#'}
+                                dangerouslySetInnerHTML={{ __html: link.label }}
+                                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition ${
+                                    link.active
+                                        ? 'bg-brand-600 text-white shadow-xs'
+                                        : link.url
+                                        ? 'bg-white dark:bg-[#171226] text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 border border-zinc-200 dark:border-white/10'
+                                        : 'text-zinc-300 dark:text-zinc-600 cursor-not-allowed'
+                                }`}
+                            />
+                        ))}
+                    </div>
+                )}
+
+                {/* Trainee Details Drawer */}
+                <TraineeDrawer
+                    isOpen={isDrawerOpen}
+                    onClose={() => setIsDrawerOpen(false)}
+                    trainee={selectedTrainee}
+                />
+
+            </div>
         </AuthenticatedLayout>
     );
 }
