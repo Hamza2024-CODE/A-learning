@@ -28,16 +28,14 @@ class ExamController extends Controller
                 abort(404, 'ملف المتربص غير موجود.');
             }
 
-            // Exams matching trainee's specialty or general exams
-            $exams = Exam::where('is_active', true)
-                ->where(function ($q) use ($trainee) {
-                    $q->where('specialty_id', $trainee->specialty_id)
-                        ->orWhereNull('specialty_id');
-                })
-                ->with(['specialty'])
-                ->withCount('questions')
-                ->get()
-                ->map(function ($exam) use ($trainee) {
+            // Exams matching trainee's specialty strictly
+            $exams = ($trainee->specialty_id)
+                ? Exam::where('is_active', true)
+                    ->where('specialty_id', $trainee->specialty_id)
+                    ->with(['specialty'])
+                    ->withCount('questions')
+                    ->get()
+                    ->map(function ($exam) use ($trainee) {
                     $latestAttempt = TraineeExamAttempt::where('trainee_id', $trainee->id)
                         ->where('exam_id', $exam->id)
                         ->latest()
@@ -59,8 +57,9 @@ class ExamController extends Controller
                             'passed' => $latestAttempt->passed,
                             'completed_at' => $latestAttempt->completed_at?->toDateTimeString(),
                         ] : null,
-                    ];
-                });
+                        ];
+                    })
+                : collect([]);
 
             return Inertia::render('Exams/TraineeIndex', [
                 'exams' => $exams,
@@ -69,7 +68,17 @@ class ExamController extends Controller
         }
 
         // Administrative view of all exams and results
-        $exams = Exam::with(['specialty', 'creator:id,name', 'questions'])
+        $exams = Exam::with([
+            'specialty',
+            'creator:id,name',
+            'questions' => function ($q) {
+                $q->orderBy('id', 'asc');
+            },
+            'attempts' => function ($q) {
+                $q->with(['trainee.wilaya', 'trainee.etablissement', 'trainee.specialty'])
+                  ->orderBy('id', 'desc');
+            }
+        ])
             ->withCount(['questions', 'attempts'])
             ->orderBy('id', 'desc')
             ->get();
@@ -78,9 +87,30 @@ class ExamController extends Controller
             ->orderBy('name_ar')
             ->get();
 
+        $attemptsQuery = TraineeExamAttempt::with([
+            'exam:id,title,total_score,passing_score,specialty_id',
+            'exam.specialty:id,name_ar,code',
+            'trainee.wilaya',
+            'trainee.etablissement',
+            'trainee.specialty'
+        ])->orderBy('id', 'desc');
+
+        if ($user->isInstitutionAdmin()) {
+            $attemptsQuery->whereHas('trainee', function ($q) use ($user) {
+                $q->where('etablissement_id', $user->etablissement_id);
+            });
+        } elseif ($user->isDirectorateAdmin()) {
+            $attemptsQuery->whereHas('trainee', function ($q) use ($user) {
+                $q->where('wilaya_id', $user->wilaya_id);
+            });
+        }
+
+        $attempts = $attemptsQuery->get();
+
         return Inertia::render('Exams/Index', [
             'exams' => $exams,
             'specialties' => $specialties,
+            'attempts' => $attempts,
             'canManage' => $user->isSuperAdmin() || $user->isMinistryAdmin(),
         ]);
     }
@@ -229,6 +259,11 @@ class ExamController extends Controller
             abort(404, 'ملف المتربص غير موجود.');
         }
 
+        // Verify that exam is assigned to trainee's specialty
+        if ($exam->specialty_id && (int) $exam->specialty_id !== (int) $trainee->specialty_id) {
+            abort(403, 'هذا الامتحان مخصص لتخصص دراسي آخر وغير متاح لتخصصك الحالي.');
+        }
+
         // Check if trainee already completed this exam
         $completedAttempt = TraineeExamAttempt::where('trainee_id', $trainee->id)
             ->where('exam_id', $exam->id)
@@ -272,6 +307,11 @@ class ExamController extends Controller
         $trainee = $user->trainee;
         if (! $trainee) {
             abort(404);
+        }
+
+        // Verify that exam is assigned to trainee's specialty
+        if ($exam->specialty_id && (int) $exam->specialty_id !== (int) $trainee->specialty_id) {
+            abort(403, 'هذا الامتحان مخصص لتخصص دراسي آخر وغير متاح لتخصصك الحالي.');
         }
 
         $validated = $request->validate([

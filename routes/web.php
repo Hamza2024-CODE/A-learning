@@ -10,8 +10,11 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Trainee\TraineeDashboardController;
 use App\Http\Controllers\TraineeController;
 use App\Http\Controllers\ExamController;
+use App\Http\Controllers\ExamQuestionController;
 use App\Http\Controllers\SpecialtyController;
 use App\Http\Controllers\AnalyticsController;
+use App\Http\Controllers\IdCardController;
+use App\Http\Controllers\ReportExportController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -46,6 +49,7 @@ Route::middleware(['auth', 'must.change.password'])->group(function () {
     Route::post('/trainees', [TraineeController::class, 'store'])->name('trainees.store');
     Route::get('/trainees/{trainee}', [TraineeController::class, 'show'])->name('trainees.show');
     Route::get('/trainees/{trainee}/document/{type}', [TraineeController::class, 'document'])->name('trainees.document');
+    Route::get('/trainees/{trainee}/photo', fn(Illuminate\Http\Request $req, App\Models\Trainee $trainee) => app(App\Http\Controllers\TraineeController::class)->document($req, $trainee, 'photo'))->name('trainees.document.photo');
     Route::get('/trainees/{trainee}/receipt', [TraineeController::class, 'receipt'])->name('trainees.receipt');
 
     // Dynamic Wilaya -> Etablissements helper API
@@ -57,6 +61,9 @@ Route::middleware(['auth', 'must.change.password'])->group(function () {
     Route::post('/exams', [ExamController::class, 'store'])->name('exams.store');
     Route::patch('/exams/{exam}/toggle-active', [ExamController::class, 'toggleActive'])->name('exams.toggle-active');
     Route::put('/exams/{exam}', [ExamController::class, 'update'])->name('exams.update');
+    Route::post('/exams/{exam}/questions', [ExamQuestionController::class, 'store'])->name('exams.questions.store');
+    Route::put('/exams/questions/{question}', [ExamQuestionController::class, 'update'])->name('exams.questions.update');
+    Route::delete('/exams/questions/{question}', [ExamQuestionController::class, 'destroy'])->name('exams.questions.destroy');
     Route::post('/specialties', [SpecialtyController::class, 'store'])->name('specialties.store');
     Route::put('/specialties/{specialty}', [SpecialtyController::class, 'update'])->name('specialties.update');
     Route::patch('/specialties/{specialty}/toggle-active', [SpecialtyController::class, 'toggleActive'])->name('specialties.toggle-active');
@@ -66,7 +73,20 @@ Route::middleware(['auth', 'must.change.password'])->group(function () {
 
     // Analytics & Central Reports
     Route::get('/analytics', [AnalyticsController::class, 'index'])->name('analytics.index');
+
+    // Advanced Export & Ministerial Reporting
+    Route::get('/reports/annual', [ReportExportController::class, 'annualReport'])->name('reports.annual');
+    Route::get('/reports/export/trainees', [ReportExportController::class, 'exportTrainees'])->name('reports.export.trainees');
+    Route::get('/reports/export/exams', [ReportExportController::class, 'exportExams'])->name('reports.export.exams');
+    Route::get('/reports/export/wilayas', [ReportExportController::class, 'exportWilayas'])->name('reports.export.wilayas');
+
+    // Official Identity & Professional Card Routes
+    Route::get('/id-card', [IdCardController::class, 'myCard'])->name('idcard.my');
+    Route::get('/trainees/{trainee}/id-card', [IdCardController::class, 'traineeCard'])->name('trainees.idcard');
 });
+
+// Public Card Authenticity Verification QR Route
+Route::get('/verify/card/{code}', [IdCardController::class, 'verifyPublic'])->name('idcard.verify');
 
 // 1. Super Admin Area
 Route::middleware(['auth', 'must.change.password', 'role:SUPER_ADMIN'])->prefix('admin')->group(function () {

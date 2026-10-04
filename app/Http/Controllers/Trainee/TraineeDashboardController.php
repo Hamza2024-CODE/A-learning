@@ -18,10 +18,16 @@ class TraineeDashboardController extends Controller
         $trainee = $user->trainee;
 
         $attempts = $trainee 
-            ? TraineeExamAttempt::where('trainee_id', $trainee->id)->with('exam')->get()
+            ? TraineeExamAttempt::where('trainee_id', $trainee->id)->with('exam.specialty')->get()
             : collect([]);
 
-        $availableExams = Exam::where('is_active', true)->get();
+        $availableExams = ($trainee && $trainee->specialty_id)
+            ? Exam::where('is_active', true)
+                ->where('specialty_id', $trainee->specialty_id)
+                ->with(['specialty'])
+                ->withCount('questions')
+                ->get()
+            : collect([]);
 
         return Inertia::render('Trainee/Dashboard', [
             'trainee' => $trainee ? $trainee->load(['etablissement', 'wilaya', 'specialty']) : null,

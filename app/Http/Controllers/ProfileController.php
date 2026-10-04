@@ -65,6 +65,11 @@ class ProfileController extends Controller
         $user->avatar_path = $path;
         $user->save();
 
+        if ($user->isTrainee() && $user->trainee) {
+            $user->trainee->photo_path = $path;
+            $user->trainee->save();
+        }
+
         AuditLogger::log(
             action: 'USER_AVATAR_UPDATED',
             description: "قام المستخدم {$user->name} ({$user->username}) بتحديث صورته الشخصية",
@@ -88,6 +93,11 @@ class ProfileController extends Controller
 
         $user->avatar_path = null;
         $user->save();
+
+        if ($user->isTrainee() && $user->trainee) {
+            $user->trainee->photo_path = null;
+            $user->trainee->save();
+        }
 
         AuditLogger::log(
             action: 'USER_AVATAR_REMOVED',

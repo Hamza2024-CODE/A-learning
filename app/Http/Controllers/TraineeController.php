@@ -37,7 +37,7 @@ class TraineeController extends Controller
                 'wilaya:IDWilayaa,Nom,NomFr,Code',
                 'etablissement:IDetablissement,Nom,NomFr,IDDFEP',
                 'specialty:id,name_ar,name_fr,code',
-                'user:id,username,email',
+                'user:id,username,email,avatar_path',
             ]);
 
         // Multi-tenant scope isolation
@@ -348,11 +348,16 @@ class TraineeController extends Controller
     {
         Gate::authorize('view', $trainee);
 
+        if (! $trainee->photo_path && $trainee->user?->avatar_path) {
+            $trainee->photo_path = $trainee->user->avatar_path;
+            $trainee->saveQuietly();
+        }
+
         $trainee->load([
             'wilaya:IDWilayaa,Nom,NomFr,Code',
             'etablissement:IDetablissement,Nom,NomFr,IDDFEP',
             'specialty:id,name_ar,name_fr,code,description',
-            'user:id,username,email,created_at',
+            'user:id,username,email,avatar_path,created_at',
             'certifier:id,name,role',
             'documents',
             'examAttempts.exam',
@@ -372,12 +377,21 @@ class TraineeController extends Controller
         Gate::authorize('view', $trainee);
 
         $path = match ($type) {
-            'photo' => $trainee->photo_path,
+            'photo' => $trainee->photo_path ?: $trainee->user?->avatar_path,
             'passport' => $trainee->passport_path,
             default => null,
         };
 
         if (! $path || ! Storage::disk('local')->exists($path)) {
+            if ($type === 'photo') {
+                $fallback = public_path('images/ministry-logo-trimmed.png');
+                if (file_exists($fallback)) {
+                    return response()->file($fallback, [
+                        'Content-Type' => 'image/png',
+                        'Cache-Control' => 'public, max-age=86400',
+                    ]);
+                }
+            }
             abort(404, 'الوثيقة المطلوبة غير موجودة.');
         }
 

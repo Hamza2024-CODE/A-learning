@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useLanguage } from '@/Contexts/LanguageContext';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import Badge from '@/Components/Badge';
 import DashboardCalendar from '@/Components/DashboardCalendar';
@@ -51,6 +52,7 @@ interface Props {
 }
 
 export default function InstitutionDashboard({ institution, stats, recentTrainees = [] }: Props) {
+    const { isFr, isRtl } = useLanguage();
     const user = usePage<PageProps>().props.auth.user;
     const instName = institution ? (institution.NomAr || institution.NomFr || institution.Nom || 'المؤسسة التكوينية') : 'مؤسستك التكوينية';
     const [searchTerm, setSearchTerm] = useState('');
@@ -62,9 +64,9 @@ export default function InstitutionDashboard({ institution, stats, recentTrainee
 
     return (
         <AuthenticatedLayout>
-            <Head title={`لوحة قيادة ${instName} — المنظومة الوطنية`} />
+            <Head title={isFr ? `Tableau de Bord — ${institution?.NomFr || instName}` : `لوحة قيادة ${instName} — المنظومة الوطنية`} />
 
-            <div className="space-y-6">
+            <div className="space-y-6" dir={isRtl ? "rtl" : "ltr"}>
                 
                 {/* 1. Disera Top Royal Purple Gradient Banner */}
                 <div className="rounded-3xl bg-gradient-to-r from-brand-950 via-purple-900 to-indigo-950 p-6 sm:p-8 text-white relative overflow-hidden shadow-xl border border-white/10">
@@ -75,10 +77,10 @@ export default function InstitutionDashboard({ institution, stats, recentTrainee
                         <div className="max-w-xl text-right">
                             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-white/10 border border-white/15 text-purple-200 mb-3 backdrop-blur-md">
                                 <Sparkles className="w-3.5 h-3.5 text-brand-300" />
-                                <span>لوحة قيادة المؤسسة التكوينية (Institution Admin)</span>
+                                <span>{isFr ? "Tableau de Bord de l'Établissement (Administration)" : "لوحة قيادة المؤسسة التكوينية (Institution Admin)"}</span>
                             </div>
                             <h1 className="text-2xl sm:text-3xl font-black tracking-tight leading-snug">
-                                مرحباً بعودتك، {user.name}!
+                                {isFr ? `Bienvenue, ${user.name} !` : `مرحباً بعودتك، ${user.name}!`}
                             </h1>
                             <p className="mt-2 text-xs sm:text-sm text-purple-100/90 leading-relaxed font-normal">
                                 فضاء إدارة ومتابعة متربصي دولة النيجر الشقيقة في: <strong className="font-bold text-white">{instName}</strong>. تسجيل الملفات وإصدار وصولات التسجيل بالباركود والـ QR.
@@ -92,7 +94,7 @@ export default function InstitutionDashboard({ institution, stats, recentTrainee
                                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-white hover:bg-purple-50 text-brand-950 font-black text-xs shadow-lg transition-all hover:scale-105 active:scale-95"
                             >
                                 <UserPlus className="w-4 h-4 text-brand-600" />
-                                <span>تسجيل متربص جديد</span>
+                                <span>{isFr ? "Nouvelle Inscription" : "تسجيل متربص جديد"}</span>
                             </Link>
 
                             <Link
@@ -100,7 +102,7 @@ export default function InstitutionDashboard({ institution, stats, recentTrainee
                                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-white/15 hover:bg-white/25 border border-white/20 text-white font-bold text-xs backdrop-blur-md transition-all hover:scale-105"
                             >
                                 <Users className="w-4 h-4 text-purple-200" />
-                                <span>سجل المتربصين الكامل</span>
+                                <span>{isFr ? "Registre des Stagiaires" : "سجل المتربصين الكامل"}</span>
                             </Link>
                         </div>
                     </div>
@@ -112,7 +114,7 @@ export default function InstitutionDashboard({ institution, stats, recentTrainee
                     {/* Stat 1: Total Trainees */}
                     <div className="p-4 sm:p-5 rounded-2xl sm:rounded-3xl bg-white dark:bg-[#171226] border border-zinc-200/80 dark:border-white/10 shadow-xs hover:border-brand-500/50 transition-all">
                         <div className="flex items-center justify-between">
-                            <span className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400">متربصو المؤسسة</span>
+                            <span className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400">{isFr ? "Stagiaires de l'Institut" : "متربصو المؤسسة"}</span>
                             <div className="p-2 rounded-xl bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-300">
                                 <Users className="w-4 h-4" />
                             </div>
@@ -126,7 +128,7 @@ export default function InstitutionDashboard({ institution, stats, recentTrainee
                     {/* Stat 2: Certified Trainees */}
                     <div className="p-4 sm:p-5 rounded-2xl sm:rounded-3xl bg-white dark:bg-[#171226] border border-zinc-200/80 dark:border-white/10 shadow-xs hover:border-brand-500/50 transition-all">
                         <div className="flex items-center justify-between">
-                            <span className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400">الشهادات الممنوحة</span>
+                            <span className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400">{isFr ? "Attestations Délivrées" : "الشهادات الممنوحة"}</span>
                             <div className="p-2 rounded-xl bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-300">
                                 <Award className="w-4 h-4" />
                             </div>
@@ -140,7 +142,7 @@ export default function InstitutionDashboard({ institution, stats, recentTrainee
                     {/* Stat 3: Male Trainees */}
                     <div className="p-4 sm:p-5 rounded-2xl sm:rounded-3xl bg-white dark:bg-[#171226] border border-zinc-200/80 dark:border-white/10 shadow-xs hover:border-brand-500/50 transition-all">
                         <div className="flex items-center justify-between">
-                            <span className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400">الذكور</span>
+                            <span className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400">{isFr ? "Hommes" : "الذكور"}</span>
                             <div className="p-2 rounded-xl bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-300">
                                 <Users className="w-4 h-4" />
                             </div>
@@ -154,7 +156,7 @@ export default function InstitutionDashboard({ institution, stats, recentTrainee
                     {/* Stat 4: Female Trainees */}
                     <div className="p-4 sm:p-5 rounded-2xl sm:rounded-3xl bg-white dark:bg-[#171226] border border-zinc-200/80 dark:border-white/10 shadow-xs hover:border-brand-500/50 transition-all">
                         <div className="flex items-center justify-between">
-                            <span className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400">الإناث</span>
+                            <span className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400">{isFr ? "Femmes" : "الإناث"}</span>
                             <div className="p-2 rounded-xl bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-300">
                                 <Users className="w-4 h-4" />
                             </div>
@@ -203,7 +205,7 @@ export default function InstitutionDashboard({ institution, stats, recentTrainee
                                     </div>
                                     <div>
                                         <h3 className="text-sm font-black text-zinc-900 dark:text-white">
-                                            متربصو المؤسسة المسجلون
+                                            {isFr ? "Stagiaires de l'Institut" : "متربصو المؤسسة"} المسجلون
                                         </h3>
                                         <p className="text-[11px] text-zinc-400">بيانات حقيقية مسترجعة من قاعدة البيانات</p>
                                     </div>

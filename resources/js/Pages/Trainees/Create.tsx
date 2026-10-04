@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Head, Link, useForm } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
+import { useLanguage } from '@/Contexts/LanguageContext';
 import { 
     UserPlus, 
     User, 
@@ -57,6 +58,7 @@ export default function Create({
     userWilayaId, 
     userEtablissementId 
 }: Props) {
+    const { isFr, isRtl, l, t, locale } = useLanguage();
     const isInstitutionLocked = userRole === 'INSTITUTION_ADMIN';
     const isDirectorateLocked = userRole === 'DIRECTORATE_ADMIN';
 
@@ -134,7 +136,7 @@ export default function Create({
         <AuthenticatedLayout>
             <Head title="تسجيل متربص جديد — دولة النيجر" />
 
-            <div className="space-y-6">
+            <div className="space-y-6" dir={isRtl ? "rtl" : "ltr"}>
                 
                 {/* 1. Top Disera Royal Purple Hero Banner */}
                 <div className="rounded-3xl bg-gradient-to-r from-brand-950 via-purple-900 to-indigo-950 p-6 sm:p-8 text-white relative overflow-hidden shadow-xl border border-white/10 animate-fade-in-up">
@@ -145,13 +147,13 @@ export default function Create({
                         <div className="text-right">
                             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-white/10 border border-white/15 text-purple-200 mb-3 backdrop-blur-md">
                                 <Sparkles className="w-3.5 h-3.5 text-brand-300" />
-                                <span>استمارة التسجيل والاعتماد الرسمي</span>
+                                <span>{isFr ? "Formulaire d'Inscription & Homologation" : "استمارة التسجيل والاعتماد الرسمي"}</span>
                             </div>
                             <h1 className="text-2xl sm:text-3xl font-black tracking-tight leading-snug">
-                                تسجيل متربص نيجيري جديد
+                                {isFr ? "Inscription d'un Nouveau Stagiaire Nigérien" : "تسجيل متربص نيجيري جديد"}
                             </h1>
                             <p className="mt-2 text-xs sm:text-sm text-purple-100/90 leading-relaxed font-normal max-w-xl">
-                                إدخال بيانات المتربص، ربطه بالمؤسسة التكوينية المعتمدة، وتوليد وصل التسجيل الفوري برمز QR الرقمي.
+                                {isFr ? "Saisie des données du stagiaire, affectation à l'institut et génération du récépissé avec code QR." : "إدخال بيانات المتربص، ربطه بالمؤسسة التكوينية المعتمدة، وتوليد وصل التسجيل الفوري برمز QR الرقمي."}
                             </p>
                         </div>
 
@@ -160,7 +162,7 @@ export default function Create({
                             className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white/15 hover:bg-white/25 border border-white/20 text-white font-bold text-xs backdrop-blur-md transition shrink-0 self-start sm:self-auto"
                         >
                             <ArrowRight className="w-4 h-4" />
-                            <span>العودة لسجل المتربصين</span>
+                            <span>{isFr ? "Retour au Registre des Stagiaires" : "العودة لسجل المتربصين"}</span>
                         </Link>
                     </div>
                 </div>
@@ -176,9 +178,9 @@ export default function Create({
                             </div>
                             <div>
                                 <h2 className="text-sm font-black text-zinc-900 dark:text-white">
-                                    البيانات الشخصية وهوية السفر
+                                    {isFr ? "Informations Personnelles & Pièces de Voyage" : "البيانات الشخصية وهوية السفر"}
                                 </h2>
-                                <p className="text-[11px] text-zinc-400">بيانات المتربص وفقاً لجواز سفره الرسمي لدولة النيجر</p>
+                                <p className="text-[11px] text-zinc-400">{isFr ? "Données du stagiaire conformes à son passeport officiel du Niger" : "بيانات المتربص وفقاً لجواز سفره الرسمي لدولة النيجر"}</p>
                             </div>
                         </div>
 
@@ -186,7 +188,7 @@ export default function Create({
                             {/* First Name */}
                             <div>
                                 <label className="block text-xs font-bold text-zinc-700 dark:text-zinc-300 mb-1.5">
-                                    الاسم الشخصي <span className="text-rose-500">*</span>
+                                    {isFr ? "Prénom" : "الاسم الشخصي"} <span className="text-rose-500">*</span>
                                 </label>
                                 <input
                                     type="text"
@@ -202,7 +204,7 @@ export default function Create({
                             {/* Last Name */}
                             <div>
                                 <label className="block text-xs font-bold text-zinc-700 dark:text-zinc-300 mb-1.5">
-                                    اللقب العائلي <span className="text-rose-500">*</span>
+                                    {isFr ? "Nom de famille" : "اللقب العائلي"} <span className="text-rose-500">*</span>
                                 </label>
                                 <input
                                     type="text"
@@ -218,7 +220,7 @@ export default function Create({
                             {/* Passport Number */}
                             <div>
                                 <label className="block text-xs font-bold text-zinc-700 dark:text-zinc-300 mb-1.5">
-                                    رقم جواز السفر <span className="text-rose-500">*</span>
+                                    {isFr ? "Numéro de Passeport" : "رقم جواز السفر"} <span className="text-rose-500">*</span>
                                 </label>
                                 <input
                                     type="text"
@@ -234,7 +236,7 @@ export default function Create({
                             {/* Gender Radio Capsules */}
                             <div>
                                 <label className="block text-xs font-bold text-zinc-700 dark:text-zinc-300 mb-1.5">
-                                    الجنس <span className="text-rose-500">*</span>
+                                    {isFr ? "Genre" : "الجنس"} <span className="text-rose-500">*</span>
                                 </label>
                                 <div className="grid grid-cols-2 gap-2">
                                     <button
@@ -246,7 +248,7 @@ export default function Create({
                                                 : 'bg-zinc-50 dark:bg-white/5 text-zinc-600 dark:text-zinc-400 border-zinc-200 dark:border-white/10'
                                         }`}
                                     >
-                                        <span>ذكر (Masculin)</span>
+                                        <span>{isFr ? "Masculin (Homme)" : "ذكر (Masculin)"}</span>
                                     </button>
                                     <button
                                         type="button"
@@ -257,7 +259,7 @@ export default function Create({
                                                 : 'bg-zinc-50 dark:bg-white/5 text-zinc-600 dark:text-zinc-400 border-zinc-200 dark:border-white/10'
                                         }`}
                                     >
-                                        <span>أنثى (Féminin)</span>
+                                        <span>{isFr ? "Féminin (Femme)" : "أنثى (Féminin)"}</span>
                                     </button>
                                 </div>
                             </div>
@@ -265,7 +267,7 @@ export default function Create({
                             {/* Birth Date */}
                             <div>
                                 <label className="block text-xs font-bold text-zinc-700 dark:text-zinc-300 mb-1.5">
-                                    تاريخ الميلاد <span className="text-rose-500">*</span>
+                                    {isFr ? "Date de Naissance" : "تاريخ الميلاد"} <span className="text-rose-500">*</span>
                                 </label>
                                 <input
                                     type="date"
@@ -280,7 +282,7 @@ export default function Create({
                             {/* Birth Place */}
                             <div>
                                 <label className="block text-xs font-bold text-zinc-700 dark:text-zinc-300 mb-1.5">
-                                    مكان الميلاد <span className="text-rose-500">*</span>
+                                    {isFr ? "Lieu de Naissance" : "مكان الميلاد"} <span className="text-rose-500">*</span>
                                 </label>
                                 <input
                                     type="text"
@@ -303,9 +305,9 @@ export default function Create({
                             </div>
                             <div>
                                 <h2 className="text-sm font-black text-zinc-900 dark:text-white">
-                                    التوجيه البيداغوجي والمؤسسة التكوينية
+                                    {isFr ? "Affectation Pédagogique & Établissement" : "التوجيه البيداغوجي والمؤسسة التكوينية"}
                                 </h2>
-                                <p className="text-[11px] text-zinc-400">تحديد الولاية، المعهد والشعبة التكوينية المقررة</p>
+                                <p className="text-[11px] text-zinc-400">{isFr ? "Définition de la wilaya, de l'institut et de la filière de formation" : "تحديد الولاية، المعهد والشعبة التكوينية المقررة"}</p>
                             </div>
                         </div>
 
@@ -313,7 +315,7 @@ export default function Create({
                             {/* Wilaya Selection */}
                             <div>
                                 <label className="block text-xs font-bold text-zinc-700 dark:text-zinc-300 mb-1.5">
-                                    ولاية التكوين <span className="text-rose-500">*</span>
+                                    {isFr ? "Wilaya de Formation" : "ولاية التكوين"} <span className="text-rose-500">*</span>
                                 </label>
                                 <select
                                     required
@@ -322,7 +324,7 @@ export default function Create({
                                     onChange={(e) => handleWilayaChange(e.target.value)}
                                     className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-zinc-300 dark:border-white/10 bg-zinc-50 dark:bg-white/5 text-zinc-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-brand-500 disabled:opacity-60"
                                 >
-                                    <option value="">اختر ولاية التكوين</option>
+                                    <option value="">{isFr ? "Sélectionner la wilaya de formation" : "اختر ولاية التكوين"}</option>
                                     {wilayas.map((w) => (
                                         <option key={w.IDWilayaa} value={w.IDWilayaa}>
                                             {w.IDWilayaa} - {w.Wilayaa}
@@ -335,7 +337,7 @@ export default function Create({
                             {/* Etablissement Selection */}
                             <div>
                                 <label className="block text-xs font-bold text-zinc-700 dark:text-zinc-300 mb-1.5 flex items-center justify-between">
-                                    <span>المؤسسة التكوينية <span className="text-rose-500">*</span></span>
+                                    <span>{isFr ? "Établissement de Formation" : "المؤسسة التكوينية"} <span className="text-rose-500">*</span></span>
                                     {loadingEtabs && <Loader2 className="w-3 h-3 animate-spin text-brand-600" />}
                                 </label>
                                 <select
@@ -345,7 +347,7 @@ export default function Create({
                                     onChange={(e) => setData('etablissement_id', e.target.value)}
                                     className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-zinc-300 dark:border-white/10 bg-zinc-50 dark:bg-white/5 text-zinc-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-brand-500 disabled:opacity-60"
                                 >
-                                    <option value="">اختر المؤسسة التكوينية</option>
+                                    <option value="">{isFr ? "Sélectionner l'établissement" : "اختر المؤسسة التكوينية"}</option>
                                     {etablissements.map((etab) => (
                                         <option key={etab.IDetablissement} value={etab.IDetablissement}>
                                             {etab.NomAr || etab.NomFr}
@@ -366,7 +368,7 @@ export default function Create({
                                     onChange={(e) => setData('specialty_id', e.target.value)}
                                     className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-zinc-300 dark:border-white/10 bg-zinc-50 dark:bg-white/5 text-zinc-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-brand-500"
                                 >
-                                    <option value="">اختر التخصص التكويني</option>
+                                    <option value="">{isFr ? "Sélectionner la spécialité" : "اختر التخصص التكويني"}</option>
                                     {specialties.map((s) => (
                                         <option key={s.id} value={s.id}>
                                             {s.name_ar} {s.code ? `(${s.code})` : ''}
@@ -386,9 +388,9 @@ export default function Create({
                             </div>
                             <div>
                                 <h2 className="text-sm font-black text-zinc-900 dark:text-white">
-                                    الصورة الشخصية والوثائق الرقمية
+                                    {isFr ? "Photo d'Identité & Documents Numériques" : "الصورة الشخصية والوثائق الرقمية"}
                                 </h2>
-                                <p className="text-[11px] text-zinc-400">إرفاق الصورة الرسمية للوصل ونسخة جواز السفر</p>
+                                <p className="text-[11px] text-zinc-400">{isFr ? "Photo officielle pour récépissé et copie numérique du passeport" : "إرفاق الصورة الرسمية للوصل ونسخة جواز السفر"}</p>
                             </div>
                         </div>
 
@@ -405,7 +407,7 @@ export default function Create({
                                 </div>
                                 <div className="flex-1 min-w-0">
                                     <label className="block text-xs font-bold text-zinc-800 dark:text-white">
-                                        الصورة الشخصية الرسمية (35x45 mm)
+                                        {isFr ? "Photo d'Identité Officielle (35x45 mm)" : "الصورة الشخصية الرسمية (35x45 mm)"}
                                     </label>
                                     <p className="text-[10px] text-zinc-400 mt-0.5">JPG أو PNG لا يتجاوز 2MB</p>
                                     <input
@@ -425,7 +427,7 @@ export default function Create({
                                 </div>
                                 <div className="flex-1 min-w-0">
                                     <label className="block text-xs font-bold text-zinc-800 dark:text-white">
-                                        نسخة جواز السفر (PDF / JPG)
+                                        {isFr ? "Copie du Passeport (PDF / JPG)" : "نسخة جواز السفر (PDF / JPG)"}
                                     </label>
                                     <p className="text-[10px] text-zinc-400 mt-0.5">
                                         {passportPreview || 'ملف رقمي واضح للصفحة البيومترية'}
@@ -452,7 +454,7 @@ export default function Create({
                                     className="mt-0.5 rounded text-brand-600 focus:ring-brand-500"
                                 />
                                 <span className="text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed">
-                                    أقر بصحة ودقة كافة البيانات والوثائق المدخلة الخاصة بمتربص دولة النيجر الشقيقة، وتحمل المسؤولية الإدارية عن مطابقتها مع الملف الأصلي.
+                                    {isFr ? "Je certifie sur l'honneur l'exactitude des informations et documents fournis concernant le stagiaire de la République du Niger." : "أقر بصحة ودقة كافة البيانات والوثائق المدخلة الخاصة بمتربص دولة النيجر الشقيقة، وتحمل المسؤولية الإدارية عن مطابقتها مع الملف الأصلي."}
                                 </span>
                             </label>
                         </div>
@@ -464,7 +466,7 @@ export default function Create({
                             href="/trainees"
                             className="w-full sm:w-auto px-6 py-3 rounded-2xl border border-zinc-300 dark:border-white/10 text-zinc-700 dark:text-zinc-300 text-xs font-bold text-center hover:bg-zinc-100 dark:hover:bg-white/5 transition"
                         >
-                            إلغاء
+                            {isFr ? "Annuler" : "إلغاء"}
                         </Link>
                         <button
                             type="submit"
@@ -474,12 +476,12 @@ export default function Create({
                             {processing ? (
                                 <>
                                     <Loader2 className="w-4 h-4 animate-spin" />
-                                    <span>جاري الحفظ وتوليد الـ QR...</span>
+                                    <span>{isFr ? "Enregistrement & Génération du QR en cours..." : "جاري الحفظ وتوليد الـ QR..."}</span>
                                 </>
                             ) : (
                                 <>
                                     <Check className="w-4 h-4" />
-                                    <span>تأكيد التسجيل وإصدار الوصل</span>
+                                    <span>{isFr ? "Confirmer l'Inscription & Émettre le Récépissé" : "تأكيد التسجيل وإصدار الوصل"}</span>
                                 </>
                             )}
                         </button>

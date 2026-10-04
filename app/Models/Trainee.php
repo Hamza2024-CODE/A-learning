@@ -70,4 +70,9 @@ class Trainee extends Model
     {
         return $this->hasMany(RegistrationApproval::class, 'trainee_id');
     }
+
+    public function examAttempts(): HasMany
+    {
+        return $this->hasMany(TraineeExamAttempt::class, 'trainee_id');
+    }
 }

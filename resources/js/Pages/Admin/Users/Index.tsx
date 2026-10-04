@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
+import { useLanguage } from '@/Contexts/LanguageContext';
 import Badge from '@/Components/Badge';
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import { PageProps } from '@/Types';
@@ -86,6 +87,7 @@ interface Props {
 }
 
 export default function UsersIndex({ users, stats, filters, wilayas }: Props) {
+    const { isFr, isRtl, l, t, locale } = useLanguage();
     const authUser = usePage<PageProps>().props.auth.user;
 
     const [search, setSearch] = useState(filters.search || '');
@@ -200,7 +202,7 @@ export default function UsersIndex({ users, stats, filters, wilayas }: Props) {
         <AuthenticatedLayout>
             <Head title="إدارة المستخدمين وحسابات النظام" />
 
-            <div className="space-y-6">
+            <div className="space-y-6" dir={isRtl ? "rtl" : "ltr"}>
                 
                 {/* 1. Header Banner with Action Buttons */}
                 <div className="rounded-3xl bg-gradient-to-r from-brand-950 via-purple-900 to-indigo-950 p-6 sm:p-8 text-white relative overflow-hidden shadow-xl border border-white/10 animate-fade-in-up">
@@ -229,7 +231,7 @@ export default function UsersIndex({ users, stats, filters, wilayas }: Props) {
                                 className="inline-flex items-center gap-2 px-5 py-2.5 bg-brand-600 hover:bg-brand-500 active:bg-brand-700 text-white rounded-2xl text-xs font-black shadow-lg shadow-purple-900/40 border border-white/20 transition-all hover:scale-102"
                             >
                                 <UserPlus className="w-4 h-4" />
-                                <span>إضافة مستخدم جديد</span>
+                                <span>{isFr ? "Nouvel Utilisateur" : "إضافة مستخدم جديد"}</span>
                             </button>
                         </div>
                     </div>
@@ -332,7 +334,7 @@ export default function UsersIndex({ users, stats, filters, wilayas }: Props) {
                                     onClick={handleReset}
                                     className="px-3 py-2 text-xs font-semibold text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300"
                                 >
-                                    إعادة ضبط
+                                    {isFr ? "Réinitialiser" : "إعادة ضبط"}
                                 </button>
                             )}
                         </div>
@@ -414,7 +416,7 @@ export default function UsersIndex({ users, stats, filters, wilayas }: Props) {
                                                     ) : (
                                                         <span className="inline-flex items-center gap-1 text-[11px] font-bold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/50 px-2.5 py-1 rounded-full border border-rose-200 dark:border-rose-800/40">
                                                             <XCircle className="w-3.5 h-3.5 text-rose-500" />
-                                                            <span>معطل</span>
+                                                            <span>{isFr ? "Désactivé" : "معطل"}</span>
                                                         </span>
                                                     )}
                                                 </td>
@@ -438,12 +440,12 @@ export default function UsersIndex({ users, stats, filters, wilayas }: Props) {
                                                             {u.is_active ? (
                                                                 <>
                                                                     <UserX className="w-3.5 h-3.5" />
-                                                                    <span>تعطيل الحساب</span>
+                                                                    <span>{isFr ? "Désactiver le Compte" : "تعطيل الحساب"}</span>
                                                                 </>
                                                             ) : (
                                                                 <>
                                                                     <UserCheck className="w-3.5 h-3.5" />
-                                                                    <span>تفعيل الحساب</span>
+                                                                    <span>{isFr ? "Activer le Compte" : "تفعيل الحساب"}</span>
                                                                 </>
                                                             )}
                                                         </button>
@@ -554,7 +556,7 @@ export default function UsersIndex({ users, stats, filters, wilayas }: Props) {
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 <div>
                                     <label className="block font-bold text-zinc-700 dark:text-zinc-300 mb-1">
-                                        البريد الإلكتروني <span className="text-rose-500">*</span>
+                                        {isFr ? "Adresse Email" : "البريد الإلكتروني"} <span className="text-rose-500">*</span>
                                     </label>
                                     <input
                                         type="email"
@@ -636,7 +638,7 @@ export default function UsersIndex({ users, stats, filters, wilayas }: Props) {
                                     {addForm.role === 'INSTITUTION_ADMIN' && (
                                         <div>
                                             <label className="block font-bold text-zinc-700 dark:text-zinc-300 mb-1">
-                                                المؤسسة التكوينية <span className="text-rose-500">*</span>
+                                                {isFr ? "Établissement de Formation" : "المؤسسة التكوينية"} <span className="text-rose-500">*</span>
                                             </label>
                                             <select
                                                 required
@@ -680,7 +682,7 @@ export default function UsersIndex({ users, stats, filters, wilayas }: Props) {
                                     onClick={() => setIsAddUserOpen(false)}
                                     className="px-4 py-2 rounded-xl border border-zinc-300 dark:border-white/10 font-bold text-zinc-700 dark:text-zinc-300"
                                 >
-                                    إلغاء
+                                    {isFr ? "Annuler" : "إلغاء"}
                                 </button>
                                 <button
                                     type="submit"

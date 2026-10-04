@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useLanguage } from '@/Contexts/LanguageContext';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import Badge from '@/Components/Badge';
 import DashboardCalendar from '@/Components/DashboardCalendar';
@@ -50,6 +51,7 @@ interface Props {
 }
 
 export default function DirectorateDashboard({ wilaya, stats, recentTrainees = [], institutions = [] }: Props) {
+    const { isFr, isRtl } = useLanguage();
     const user = usePage<PageProps>().props.auth.user;
     const [searchTerm, setSearchTerm] = useState('');
 
@@ -60,9 +62,9 @@ export default function DirectorateDashboard({ wilaya, stats, recentTrainees = [
 
     return (
         <AuthenticatedLayout>
-            <Head title={`لوحة مديرية التكوين المهني — ولاية ${wilaya?.Nom || ''}`} />
+            <Head title={isFr ? `Direction de Wilaya — ${wilaya?.NomFr || wilaya?.Nom || ""}` : `لوحة مديرية التكوين المهني — ولاية ${wilaya?.Nom || ""}`} />
 
-            <div className="space-y-6">
+            <div className="space-y-6" dir={isRtl ? "rtl" : "ltr"}>
                 
                 {/* 1. Disera Top Royal Purple Gradient Banner */}
                 <div className="rounded-3xl bg-gradient-to-r from-brand-950 via-purple-900 to-indigo-950 p-6 sm:p-8 text-white relative overflow-hidden shadow-xl border border-white/10">
@@ -73,10 +75,10 @@ export default function DirectorateDashboard({ wilaya, stats, recentTrainees = [
                         <div className="max-w-xl text-right">
                             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-white/10 border border-white/15 text-purple-200 mb-3 backdrop-blur-md">
                                 <Sparkles className="w-3.5 h-3.5 text-brand-300" />
-                                <span>لوحة قيادة مديرية التكوين والتعليم المهنيين (DFEP)</span>
+                                <span>{isFr ? "Direction de la Formation et de l'Enseignement Professionnels (DFEP)" : "لوحة قيادة مديرية التكوين والتعليم المهنيين (DFEP)"}</span>
                             </div>
                             <h1 className="text-2xl sm:text-3xl font-black tracking-tight leading-snug">
-                                مرحباً بعودتك، {user.name}!
+                                {isFr ? `Bienvenue, ${user.name} !` : `مرحباً بعودتك، ${user.name}!`}
                             </h1>
                             <p className="mt-2 text-xs sm:text-sm text-purple-100/90 leading-relaxed font-normal">
                                 إشراف ولائي مباشر على مؤسسات التكوين المهني ومتابعة مسار متربصي دولة النيجر الشقيقة بولاية {wilaya?.Nom || 'الولاية'}.
@@ -90,7 +92,7 @@ export default function DirectorateDashboard({ wilaya, stats, recentTrainees = [
                                     type="text"
                                     value={searchTerm}
                                     onChange={(e) => setSearchTerm(e.target.value)}
-                                    placeholder="بحث سريع في مؤسسات الولاية..."
+                                    placeholder={isFr ? "Recherche rapide dans les établissements..." : "بحث سريع في مؤسسات الولاية..."}
                                     className="w-full ps-9 pe-3 py-2 text-xs rounded-xl bg-white/15 border border-white/20 text-white placeholder-purple-200/70 focus:outline-hidden focus:ring-2 focus:ring-brand-400"
                                 />
                                 <Search className="w-4 h-4 text-purple-200 absolute start-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -101,7 +103,7 @@ export default function DirectorateDashboard({ wilaya, stats, recentTrainees = [
                                     href="/trainees"
                                     className="px-2.5 py-1 rounded-lg bg-white/20 hover:bg-white/30 text-white font-bold transition"
                                 >
-                                    سجل متربصي الولاية
+                                    {isFr ? "Registre des Stagiaires de la Wilaya" : "سجل متربصي الولاية"}
                                 </Link>
                                 <span className="px-2.5 py-1 rounded-lg bg-white/10 text-purple-200 font-mono">
                                     رمز الولاية: {wilaya?.Code || '—'}
@@ -131,7 +133,7 @@ export default function DirectorateDashboard({ wilaya, stats, recentTrainees = [
                     {/* Stat 2: Registered Trainees */}
                     <div className="p-4 sm:p-5 rounded-2xl sm:rounded-3xl bg-white dark:bg-[#171226] border border-zinc-200/80 dark:border-white/10 shadow-xs hover:border-brand-500/50 transition-all">
                         <div className="flex items-center justify-between">
-                            <span className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400">متربصو الولاية</span>
+                            <span className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400">{isFr ? "Stagiaires de la Wilaya" : "متربصو الولاية"}</span>
                             <div className="p-2 rounded-xl bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-300">
                                 <Users className="w-4 h-4" />
                             </div>

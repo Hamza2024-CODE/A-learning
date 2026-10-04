@@ -3,6 +3,7 @@ import { Head, Link } from '@inertiajs/react';
 import InstitutionalHeader from '@/Components/InstitutionalHeader';
 import AnimatedCounter from '@/Components/AnimatedCounter';
 import SmoothScroll from '@/Components/SmoothScroll';
+import { useLanguage } from '@/Contexts/LanguageContext';
 import { PageProps } from '@/Types';
 import { 
     Building2, 
@@ -17,16 +18,25 @@ import {
     Phone,
     Mail,
     Globe2,
-    ChevronLeft
+    ChevronLeft,
+    ChevronRight,
+    FileText,
+    ShieldCheck
 } from 'lucide-react';
 
 export default function Welcome({
     auth,
 }: PageProps<{ laravelVersion: string; phpVersion: string }>) {
+    const { t, isRtl, locale } = useLanguage();
+    const ChevronIcon = isRtl ? ChevronLeft : ChevronRight;
+
     return (
         <SmoothScroll>
-            <div className="min-h-screen bg-slate-50 dark:bg-[#0F0B1A] text-zinc-900 dark:text-zinc-100 flex flex-col font-sans selection:bg-brand-500 selection:text-white w-full max-w-full overflow-x-hidden" dir="rtl">
-            <Head title="المنظومة الوطنية لمتابعة متربصي دولة النيجر — وزارة التكوين والتعليم المهنيين" />
+            <div 
+                className="min-h-screen bg-slate-50 dark:bg-[#0F0B1A] text-zinc-900 dark:text-zinc-100 flex flex-col font-sans selection:bg-brand-500 selection:text-white w-full max-w-full overflow-x-hidden" 
+                dir={isRtl ? 'rtl' : 'ltr'}
+            >
+            <Head title={t('welcome.headTitle')} />
 
             {/* WorldSkills Floating Pill Header */}
             <InstitutionalHeader />
@@ -40,15 +50,15 @@ export default function Welcome({
                         {/* Fallback image */}
                         <img 
                             src="/images/hero-bg.jpg" 
-                            alt="خلفية المنظومة" 
+                            alt={t('platform.title')} 
                             className="absolute inset-0 w-full h-full object-cover filter blur-[1px] opacity-40 scale-105"
                         />
 
                         {/* YouTube Background Video with 16:9 Aspect Math safely centered */}
                         <div className="absolute inset-0 w-full h-full overflow-hidden flex items-center justify-center">
                             <iframe
-                                src="https://www.youtube-nocookie.com/embed/OPcOsILLigk?autoplay=1&mute=1&controls=0&loop=1&playlist=OPcOsILLigk&playsinline=1&rel=0&showinfo=0&modestbranding=1"
-                                title="فيديو الافتتاح — كلمة السيدة الوزيرة"
+                                src="https://www.youtube-nocookie.com/embed/3VTl7fjLtyA?autoplay=1&mute=1&controls=0&loop=1&playlist=3VTl7fjLtyA&playsinline=1&rel=0&showinfo=0&modestbranding=1"
+                                title="Allocution Officielle MFEP"
                                 className="w-[100vw] h-[56.25vw] min-h-[100vh] min-w-[177.77vh] absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-75 pointer-events-none max-w-none"
                                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                                 allowFullScreen
@@ -61,28 +71,28 @@ export default function Welcome({
                     <div className="absolute inset-0 z-1 bg-radial from-brand-900/25 via-transparent to-black/60 pointer-events-none" />
 
                     {/* Hero Content Over Video: 100% Mobile Responsive */}
-                    <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-right text-white">
-                        <div className="max-w-xl lg:max-w-2xl text-right w-full">
+                    <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-start text-white">
+                        <div className="max-w-xl lg:max-w-2xl text-start w-full">
                             
                             {/* Institutional Tag */}
                             <div className="mb-3">
                                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] sm:text-xs font-bold bg-white/10 border border-white/15 text-purple-200 backdrop-blur-md">
-                                    الجمهورية الجزائرية الديمقراطية الشعبية
+                                    {t('welcome.republicTag')}
                                 </span>
                             </div>
 
                             {/* Responsive Headline */}
                             <h1 className="text-xl sm:text-3xl lg:text-4xl font-black tracking-tight leading-relaxed sm:leading-tight drop-shadow-2xl break-words">
-                                المنظومة الرقمية الوطنية لمتابعة وتقييم متربصي{' '}
+                                {t('welcome.heroTitle1')}{' '}
                                 <span className="text-transparent bg-clip-text bg-gradient-to-r from-brand-300 via-purple-200 to-white">
-                                    دولة النيجر
+                                    {t('welcome.heroTitle2')}
                                 </span>{' '}
-                                الشقيقة
+                                {t('welcome.heroTitle3')}
                             </h1>
 
                             {/* Subtitle Description */}
                             <p className="mt-3 sm:mt-4 text-xs sm:text-sm lg:text-base text-zinc-200/90 leading-relaxed font-normal drop-shadow-md break-words">
-                                البوابة السيادية المعتمدة رسمياً لتسجيل المتربصين، المصادقة القانونية الإلزامية للمؤسسات التكوينية، وتوليد بطاقات المتابعة برمز QR، مع فضاء متكامل للاختبارات التقييمية الإلكترونية المؤتمتة.
+                                {t('welcome.heroSubtitle')}
                             </p>
 
                             {/* Action Buttons: Responsive Stack on Mobile, Row on Desktop */}
@@ -93,7 +103,7 @@ export default function Welcome({
                                         className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-brand-600 hover:bg-brand-700 text-white font-extrabold text-xs sm:text-sm shadow-xl shadow-brand-600/40 hover:scale-105 active:scale-95 transition-all duration-200 w-full sm:w-auto text-center"
                                     >
                                         <LayoutDashboard className="w-4 h-4" />
-                                        <span>لوحة القيادة ({auth.user.name})</span>
+                                        <span>{t('nav.dashboard')} ({auth.user.name})</span>
                                     </Link>
                                 ) : (
                                     <>
@@ -102,15 +112,15 @@ export default function Welcome({
                                             className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-brand-600 hover:bg-brand-700 text-white font-extrabold text-xs sm:text-sm shadow-xl shadow-brand-600/40 hover:scale-105 active:scale-95 transition-all duration-200 w-full sm:w-auto text-center"
                                         >
                                             <Compass className="w-4 h-4" />
-                                            <span>استكشاف الخدمات</span>
+                                            <span>{t('btn.exploreServices')}</span>
                                         </a>
 
                                         <Link
                                             href="/login"
-                                            className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-white hover:bg-zinc-100 text-zinc-900 font-extrabold text-xs sm:text-sm shadow-xl hover:scale-105 active:scale-95 transition-all duration-200 w-full sm:w-auto text-center"
+                                            className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-white/95 hover:bg-white text-zinc-900 font-extrabold text-xs sm:text-sm shadow-lg hover:scale-105 active:scale-95 transition-all duration-200 w-full sm:w-auto text-center"
                                         >
                                             <LogIn className="w-4 h-4 text-brand-600" />
-                                            <span>تسجيل الدخول للمنظومة</span>
+                                            <span>{t('btn.enterSystem')}</span>
                                         </Link>
                                     </>
                                 )}
@@ -139,17 +149,17 @@ export default function Welcome({
                     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                         <div className="text-center max-w-2xl mx-auto mb-12 scroll-reveal">
                             <span className="text-xs font-black text-brand-600 dark:text-brand-400 tracking-wider uppercase px-3 py-1 rounded-full bg-brand-500/10 border border-brand-500/20">
-                                مؤشرات التغطية والجاهزية الوطنية
+                                {t('welcome.statsTag')}
                             </span>
                             <h2 className="mt-3 text-2xl sm:text-4xl font-black text-zinc-900 dark:text-white">
-                                إحصائيات المنظومة الحية بالجزائر
+                                {t('welcome.statsTitle')}
                             </h2>
                             <p className="mt-2 text-xs sm:text-sm text-zinc-500 dark:text-zinc-400">
-                                أرقام متجددة ومربوطة مباشرة بقواعد بيانات مديريات التكوين المهني عبر الوطن
+                                {t('welcome.statsSubtitle')}
                             </p>
                         </div>
 
-                        {/* Chrome Counter Cards Grid */}
+                        {/* Counter Cards Grid */}
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-6">
                             
                             {/* Stat 1: 58 Wilayas */}
@@ -160,8 +170,8 @@ export default function Welcome({
                                 <div className="text-3xl sm:text-5xl font-black text-brand-950 dark:text-white">
                                     <AnimatedCounter end={58} duration={1500} />
                                 </div>
-                                <div className="text-xs sm:text-sm text-zinc-700 dark:text-zinc-300 mt-2 font-black">ولاية عبر الوطن</div>
-                                <div className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-1">مديريات التكوين والتعليم المهنيين</div>
+                                <div className="text-xs sm:text-sm text-zinc-700 dark:text-zinc-300 mt-2 font-black">{t('welcome.statWilayas')}</div>
+                                <div className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-1">{t('welcome.statWilayasSub')}</div>
                             </div>
 
                             {/* Stat 2: 2,046 Establishments */}
@@ -172,8 +182,8 @@ export default function Welcome({
                                 <div className="text-3xl sm:text-5xl font-black text-brand-950 dark:text-white">
                                     <AnimatedCounter end={2046} duration={2000} prefix="+" />
                                 </div>
-                                <div className="text-xs sm:text-sm text-zinc-700 dark:text-zinc-300 mt-2 font-black">مؤسسة ومعهد تكويني</div>
-                                <div className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-1">مربوطة بالنظام المركزي والمحلي</div>
+                                <div className="text-xs sm:text-sm text-zinc-700 dark:text-zinc-300 mt-2 font-black">{t('welcome.statInstitutes')}</div>
+                                <div className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-1">{t('welcome.statInstitutesSub')}</div>
                             </div>
 
                             {/* Stat 3: 100% Certified */}
@@ -184,8 +194,8 @@ export default function Welcome({
                                 <div className="text-3xl sm:text-5xl font-black text-brand-950 dark:text-white">
                                     <AnimatedCounter end={100} duration={1600} suffix="%" />
                                 </div>
-                                <div className="text-xs sm:text-sm text-zinc-700 dark:text-zinc-300 mt-2 font-black">مصادقة وتوثيق قانوني</div>
-                                <div className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-1">وصل رسمي برمز استجابة QR</div>
+                                <div className="text-xs sm:text-sm text-zinc-700 dark:text-zinc-300 mt-2 font-black">{t('welcome.statCertified')}</div>
+                                <div className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-1">{t('welcome.statCertifiedSub')}</div>
                             </div>
 
                             {/* Stat 4: Automated Evaluation */}
@@ -194,30 +204,29 @@ export default function Welcome({
                                     <Laptop className="w-6 h-6" />
                                 </div>
                                 <div className="text-3xl sm:text-5xl font-black text-brand-950 dark:text-white">
-                                    <AnimatedCounter end={15} duration={1200} prefix="+" suffix=" تخصص" />
+                                    <AnimatedCounter end={15} duration={1200} prefix="+" suffix=" Filières" />
                                 </div>
-                                <div className="text-xs sm:text-sm text-zinc-700 dark:text-zinc-300 mt-2 font-black">امتحانات تقييمية مؤتمتة</div>
-                                <div className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-1">تصحيح آلي فوري وإصدار كشوف النقاط</div>
+                                <div className="text-xs sm:text-sm text-zinc-700 dark:text-zinc-300 mt-2 font-black">{t('welcome.statExams')}</div>
+                                <div className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-1">{t('welcome.statExamsSub')}</div>
                             </div>
+
                         </div>
                     </div>
                 </section>
 
-                {/* Features Section */}
-                <section id="features" className="py-12 sm:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full max-w-full overflow-hidden">
-                    <div className="text-center max-w-2xl mx-auto mb-16 scroll-reveal">
+                {/* Modern Interactive Services Grid */}
+                <section id="features" className="py-16 sm:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative w-full max-w-full overflow-hidden">
+                    <div className="text-center max-w-3xl mx-auto mb-16 scroll-reveal">
                         <span className="text-xs font-black text-brand-600 dark:text-brand-400 tracking-wider uppercase px-3 py-1 rounded-full bg-brand-500/10 border border-brand-500/20">
-                            خدمات ومزايا المنظومة
+                            {t('welcome.featuresTag')}
                         </span>
-                        <h2 className="mt-3 text-3xl sm:text-4xl font-black text-zinc-900 dark:text-white">
-                            أركان التحول الرقمي للتكوين والتعليم المهنيين
+                        <h2 className="mt-3 text-2xl sm:text-4xl font-black text-zinc-900 dark:text-white">
+                            {t('welcome.featuresTitle')}
                         </h2>
-                        <p className="mt-2 text-sm sm:text-base text-zinc-600 dark:text-zinc-400">
-                            بنية تحتية رقمية متكاملة مصممة وفق المعايير المؤسسية لتسهيل إجراءات التسجيل والمتابعة
-                        </p>
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                        
                         {/* Feature 1 */}
                         <div className="group p-7 rounded-3xl bg-white dark:bg-white/5 border border-zinc-200/80 dark:border-white/10 shadow-xl shadow-brand-950/5 dark:shadow-black/40 backdrop-blur-xl hover:border-brand-500 hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between scroll-reveal delay-100">
                             <div>
@@ -225,14 +234,14 @@ export default function Welcome({
                                     <FileCheck2 className="w-6 h-6" />
                                 </div>
                                 <h3 className="text-lg font-bold text-zinc-900 dark:text-white mb-2">
-                                    استمارة التسجيل والمصادقة
+                                    {t('welcome.feature1Title')}
                                 </h3>
                                 <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
-                                    إدخال بيانات المتربص، التخصص، ورقم الجواز مع اشتراط التعهد القانوني للمؤسسة التكوينية وإرفاق الوثائق الرسمية في تخزين مشفر ومحمي.
+                                    {t('welcome.feature1Desc')}
                                 </p>
                             </div>
                             <div className="mt-6 pt-4 border-t border-zinc-100 dark:border-white/10 text-xs font-bold text-brand-600 dark:text-brand-400 flex items-center gap-1">
-                                <span>تحقق ديناميكي للمؤسسات</span>
+                                <span>{t('welcome.feature1Tag')}</span>
                             </div>
                         </div>
 
@@ -243,14 +252,14 @@ export default function Welcome({
                                     <QrCode className="w-6 h-6" />
                                 </div>
                                 <h3 className="text-lg font-bold text-zinc-900 dark:text-white mb-2">
-                                    بطاقة التسجيل والرمز QR
+                                    {t('welcome.feature2Title')}
                                 </h3>
                                 <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
-                                    توليد وصل تسجيل رسمي يتضمن ختم الوزارة والرمز الشريطي QR Code القابل للمسح والطباعة لتسهيل المعاملات الإدارية للمتربص.
+                                    {t('welcome.feature2Desc')}
                                 </p>
                             </div>
                             <div className="mt-6 pt-4 border-t border-zinc-100 dark:border-white/10 text-xs font-bold text-brand-600 dark:text-brand-400 flex items-center gap-1">
-                                <span>قابلية الطباعة الفورية</span>
+                                <span>{t('welcome.feature2Tag')}</span>
                             </div>
                         </div>
 
@@ -261,14 +270,14 @@ export default function Welcome({
                                     <Laptop className="w-6 h-6" />
                                 </div>
                                 <h3 className="text-lg font-bold text-zinc-900 dark:text-white mb-2">
-                                    فضاء الامتحانات الإلكترونية
+                                    {t('welcome.feature3Title')}
                                 </h3>
                                 <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
-                                    فضاء خاص بالمتربص لإجراء الامتحانات التقييمية الإلكترونية مع توقيت مضبوط آلياً وتصحيح فوري يحفظ مباشرة في سجله الأكاديمي.
+                                    {t('welcome.feature3Desc')}
                                 </p>
                             </div>
                             <div className="mt-6 pt-4 border-t border-zinc-100 dark:border-white/10 text-xs font-bold text-brand-600 dark:text-brand-400 flex items-center gap-1">
-                                <span>تصحيح فوري وكشف نقاط</span>
+                                <span>{t('welcome.feature3Tag')}</span>
                             </div>
                         </div>
 
@@ -279,14 +288,14 @@ export default function Welcome({
                                     <BarChart3 className="w-6 h-6" />
                                 </div>
                                 <h3 className="text-lg font-bold text-zinc-900 dark:text-white mb-2">
-                                    لوحة القيادة والتحليلات
+                                    {t('welcome.feature4Title')}
                                 </h3>
                                 <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
-                                    مؤشرات إحصائية تفاعلية، نسب توزيع المتربصين حسب الولايات، التخصصات، والجنس، مع أدوات متقدمة لتوليد التقارير الوزارية.
+                                    {t('welcome.feature4Desc')}
                                 </p>
                             </div>
                             <div className="mt-6 pt-4 border-t border-zinc-100 dark:border-white/10 text-xs font-bold text-brand-600 dark:text-brand-400 flex items-center gap-1">
-                                <span>إحصائيات ولائية ومركزية</span>
+                                <span>{t('welcome.feature4Tag')}</span>
                             </div>
                         </div>
                     </div>
@@ -295,15 +304,15 @@ export default function Welcome({
                 {/* Institutional CTA Banner */}
                 <section id="about" className="py-10 sm:py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 scroll-reveal-scale w-full max-w-full overflow-hidden">
                     <div className="rounded-2xl sm:rounded-3xl bg-gradient-to-r from-brand-950 via-brand-900 to-purple-950 p-6 sm:p-14 text-white relative overflow-hidden shadow-2xl border border-white/20">
-                        <div className="relative z-10 max-w-2xl text-right">
+                        <div className="relative z-10 max-w-2xl text-start">
                             <span className="text-xs font-bold text-brand-300 px-3 py-1 rounded-full bg-white/10 border border-white/10">
-                                بوابة الدخول الرسمية
+                                {t('welcome.ctaTag')}
                             </span>
                             <h2 className="mt-3 text-2xl sm:text-4xl font-black leading-tight">
-                                هل أنت مدير مؤسسة أو متربص مسجل؟
+                                {t('welcome.ctaTitle')}
                             </h2>
                             <p className="mt-3 text-sm sm:text-base text-brand-100/90 leading-relaxed font-normal">
-                                ادخل الآن عبر بوابة تسجيل الدخول الموحدة للوصول إلى استمارات التسجيل، لوحات القيادة الإحصائية، وفضاء الامتحانات الإلكترونية.
+                                {t('welcome.ctaDesc')}
                             </p>
                             <div className="mt-8 flex flex-wrap gap-4">
                                 <Link
@@ -311,7 +320,7 @@ export default function Welcome({
                                     className="inline-flex items-center gap-2.5 px-8 py-3.5 rounded-2xl bg-white hover:bg-brand-50 text-brand-950 font-black text-sm shadow-xl transition-all hover:scale-105"
                                 >
                                     <LogIn className="w-4 h-4" />
-                                    <span>الدخول إلى الحساب</span>
+                                    <span>{t('btn.accessAccount')}</span>
                                 </Link>
                             </div>
                         </div>
@@ -339,44 +348,44 @@ export default function Welcome({
                 <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden">
                     <img 
                         src="/images/footer-bg.jpg" 
-                        alt="خلفية المنظومة" 
+                        alt={t('platform.title')} 
                         className="w-full h-full object-cover object-center filter blur-[0.6px] opacity-20 scale-105"
                     />
-                    {/* Deep multi-stop gradient ensuring 100% legibility */}
                     <div className="absolute inset-0 bg-gradient-to-b from-[#0F0B1A]/95 via-[#0E0A19]/90 to-[#06040A]/98" />
-                    {/* Atmospheric Glow Highlights */}
                     <div className="absolute -top-32 right-1/4 w-96 h-96 bg-purple-600/15 rounded-full blur-3xl pointer-events-none" />
                     <div className="absolute -bottom-32 left-1/4 w-96 h-96 bg-brand-500/10 rounded-full blur-3xl pointer-events-none" />
                 </div>
 
-                <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-                    {/* Top Row: Institutional 3-column Grid (6 + 3 + 3 = 12) */}
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-12 pb-10 border-b border-white/10">
-                        {/* Col 1: Ministry Emblem & Institutional Statement (6 cols) */}
+                <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+                    
+                    {/* Top Tier: Brand, Fast Links, Contacts */}
+                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 pb-8 border-b border-white/10">
+                        
+                        {/* Col 1: Brand & Sovereignty (6 cols) */}
                         <div className="lg:col-span-6 space-y-4 scroll-reveal delay-100">
                             <div className="flex items-center gap-3">
                                 <div className="p-2 bg-white rounded-2xl shadow-xl shadow-purple-950/40 border border-white/20">
                                     <img 
                                         src="/images/ministry-logo.png" 
-                                        alt="شعار وزارة التكوين والتعليم المهنيين" 
+                                        alt={t('ministry.name')} 
                                         className="h-11 sm:h-12 w-auto object-contain"
                                     />
                                 </div>
                                 <div>
                                     <span className="text-[10px] font-bold text-brand-300 tracking-wider block">
-                                        الجمهورية الجزائرية الديمقراطية الشعبية
+                                        {t('country.algeria')}
                                     </span>
                                     <h3 className="text-base font-black text-white leading-tight mt-0.5">
-                                        وزارة التكوين والتعليم المهنيين
+                                        {t('ministry.name')}
                                     </h3>
                                     <p className="text-xs text-purple-200/70 font-medium">
-                                        برنامج الشراكة والتعاون الإفريقي — جمهورية النيجر
+                                        Partenariat Stratégique — {t('country.niger')}
                                     </p>
                                 </div>
                             </div>
                             
                             <p className="text-xs sm:text-sm text-zinc-300 leading-relaxed font-normal max-w-xl">
-                                المنظومة الرقمية الوطنية الموحدة لإدارة ومتابعة وتقييم المسار التكويني للمتربصين الدوليين من دولة النيجر الشقيقة، بإشراف وتأطير قطاع التكوين المهني الجزائري في إطار معايير الجودة والسيادة الرقمية.
+                                {t('welcome.footerAbout')}
                             </p>
                         </div>
 
@@ -384,31 +393,31 @@ export default function Welcome({
                         <div className="lg:col-span-3 space-y-3 scroll-reveal delay-200">
                             <h4 className="text-xs font-black text-white uppercase tracking-wider flex items-center gap-2">
                                 <span className="w-1.5 h-1.5 rounded-full bg-brand-400"></span>
-                                روابط المنظومة
+                                {t('welcome.footerNavTitle')}
                             </h4>
                             <ul className="space-y-2.5 text-xs">
                                 <li>
                                     <Link href="/login" className="text-zinc-300 hover:text-white transition-colors flex items-center gap-1.5 group">
-                                        <ChevronLeft className="w-3.5 h-3.5 text-brand-400 group-hover:-translate-x-1 transition-transform" />
-                                        <span>بوابة تسجيل الدخول</span>
+                                        <ChevronIcon className="w-3.5 h-3.5 text-brand-400 group-hover:-translate-x-1 transition-transform" />
+                                        <span>{t('btn.enterSystem')}</span>
                                     </Link>
                                 </li>
                                 <li>
                                     <a href="#stats-counter" className="text-zinc-300 hover:text-white transition-colors flex items-center gap-1.5 group">
-                                        <ChevronLeft className="w-3.5 h-3.5 text-brand-400 group-hover:-translate-x-1 transition-transform" />
-                                        <span>المؤشرات والإحصائيات</span>
+                                        <ChevronIcon className="w-3.5 h-3.5 text-brand-400 group-hover:-translate-x-1 transition-transform" />
+                                        <span>{t('nav.indicators')}</span>
                                     </a>
                                 </li>
                                 <li>
                                     <a href="#features" className="text-zinc-300 hover:text-white transition-colors flex items-center gap-1.5 group">
-                                        <ChevronLeft className="w-3.5 h-3.5 text-brand-400 group-hover:-translate-x-1 transition-transform" />
-                                        <span>الخدمات والمسارات</span>
+                                        <ChevronIcon className="w-3.5 h-3.5 text-brand-400 group-hover:-translate-x-1 transition-transform" />
+                                        <span>{t('nav.services')}</span>
                                     </a>
                                 </li>
                                 <li>
                                     <Link href="/login" className="text-zinc-300 hover:text-white transition-colors flex items-center gap-1.5 group">
-                                        <ChevronLeft className="w-3.5 h-3.5 text-brand-400 group-hover:-translate-x-1 transition-transform" />
-                                        <span>فضاء الامتحانات والتقييم</span>
+                                        <ChevronIcon className="w-3.5 h-3.5 text-brand-400 group-hover:-translate-x-1 transition-transform" />
+                                        <span>{t('nav.exams')}</span>
                                     </Link>
                                 </li>
                             </ul>
@@ -418,12 +427,12 @@ export default function Welcome({
                         <div className="lg:col-span-3 space-y-3 scroll-reveal delay-300">
                             <h4 className="text-xs font-black text-white uppercase tracking-wider flex items-center gap-2">
                                 <span className="w-1.5 h-1.5 rounded-full bg-brand-400"></span>
-                                التواصل الرسمي
+                                {t('welcome.footerContactTitle')}
                             </h4>
                             <ul className="space-y-2.5 text-xs text-zinc-300">
                                 <li className="flex items-start gap-2">
                                     <MapPin className="w-4 h-4 text-purple-400 shrink-0 mt-0.5" />
-                                    <span>الجزائر العاصمة، حي بن عكنون</span>
+                                    <span>{t('welcome.footerAddress')}</span>
                                 </li>
                                 <li className="flex items-center gap-2">
                                     <Mail className="w-4 h-4 text-purple-400 shrink-0" />
@@ -435,7 +444,7 @@ export default function Welcome({
                                 </li>
                                 <li className="flex items-center gap-2">
                                     <Globe2 className="w-4 h-4 text-purple-400 shrink-0" />
-                                    <span>بوابة الجمهورية الرسمية</span>
+                                    <span>{t('welcome.footerPortal')}</span>
                                 </li>
                             </ul>
                         </div>
@@ -443,17 +452,17 @@ export default function Welcome({
 
                     {/* Bottom Sub-ribbon */}
                     <div className="flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-zinc-400 pt-2">
-                        <div className="flex items-center gap-2 text-center md:text-right">
+                        <div className="flex items-center gap-2 text-center md:text-start">
                             <p className="text-[11px]">
-                                جميع الحقوق محفوظة © {new Date().getFullYear()} — الجمهورية الجزائرية الديمقراطية الشعبية | وزارة التكوين والتعليم المهنيين
+                                {t('welcome.footerRights')}
                             </p>
                         </div>
                         <div className="flex items-center gap-4 text-[11px] text-zinc-400">
-                            <span className="hover:text-purple-300 transition-colors cursor-pointer">سياسة الخصوصية</span>
+                            <span className="hover:text-purple-300 transition-colors cursor-pointer">{t('welcome.footerPrivacy')}</span>
                             <span>•</span>
-                            <span className="hover:text-purple-300 transition-colors cursor-pointer">ميثاق الأمان الرقمي</span>
+                            <span className="hover:text-purple-300 transition-colors cursor-pointer">{t('welcome.footerSecurity')}</span>
                             <span>•</span>
-                            <span className="hover:text-purple-300 transition-colors cursor-pointer">الحوكمة والشفافية</span>
+                            <span className="hover:text-purple-300 transition-colors cursor-pointer">{t('welcome.footerGovernance')}</span>
                         </div>
                     </div>
                 </div>

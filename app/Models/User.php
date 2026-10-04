@@ -60,7 +60,7 @@ class User extends Authenticatable
         }
 
         if ($this->isTrainee() && $this->trainee && $this->trainee->photo_path) {
-            return route('trainees.document.photo', $this->trainee->id);
+            return route('trainees.document', ['trainee' => $this->trainee->id, 'type' => 'photo']);
         }
 
         return null;

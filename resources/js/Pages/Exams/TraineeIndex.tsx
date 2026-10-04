@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useLanguage } from '@/Contexts/LanguageContext';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import Card from '@/Components/Card';
 import Badge from '@/Components/Badge';
@@ -26,6 +27,7 @@ interface ExamItem {
     passing_score: number;
     questions_count: number;
     specialty: string;
+    specialty_fr?: string;
     attempt?: {
         id: number;
         status: string;
@@ -45,6 +47,7 @@ interface Props {
 }
 
 export default function TraineeIndex({ exams, trainee }: Props) {
+    const { isFr, isRtl } = useLanguage();
     const [showGuide, setShowGuide] = useState(true);
 
     return (
@@ -116,8 +119,16 @@ export default function TraineeIndex({ exams, trainee }: Props) {
                     </h2>
 
                     {exams.length === 0 ? (
-                        <div className="p-12 text-center bg-white dark:bg-[#171226] rounded-3xl border border-zinc-200/80 dark:border-white/10 text-zinc-400 text-xs">
-                            لا توجد امتحانات مقررة حالياً لتخصصك
+                        <div className="p-12 text-center bg-white dark:bg-[#171226] rounded-3xl border border-dashed border-zinc-200 dark:border-white/10 text-zinc-400 text-xs space-y-2">
+                            <div className="w-12 h-12 rounded-2xl bg-purple-100 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400 flex items-center justify-center mx-auto mb-2">
+                                <GraduationCap className="w-6 h-6" />
+                            </div>
+                            <p className="font-bold text-zinc-800 dark:text-zinc-200 text-sm">
+                                {isFr ? "Aucun examen programmé pour votre filière pour l'instant" : "لا توجد امتحانات مقررة حالياً لتخصصك المهني"}
+                            </p>
+                            <p className="text-zinc-400 text-xs">
+                                {isFr ? "Les examens sont strictement filtrés selon votre spécialité d'inscription." : "يتم حصر الامتحانات تلقائياً وفق التخصص المعتمد في بطاقتك التدريبية."}
+                            </p>
                         </div>
                     ) : (
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -133,7 +144,7 @@ export default function TraineeIndex({ exams, trainee }: Props) {
                                         <div className="space-y-3">
                                             <div className="flex items-center justify-between gap-2">
                                                 <span className="text-[10px] font-bold px-2.5 py-1 rounded-lg bg-purple-100 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 font-mono">
-                                                    {exam.specialty}
+                                                    {isFr ? (exam.specialty_fr || exam.specialty) : exam.specialty}
                                                 </span>
                                                 {isCompleted ? (
                                                     <Badge variant={hasPassed ? 'success' : 'danger'}>

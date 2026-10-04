@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
+import { useLanguage } from '@/Contexts/LanguageContext';
 import TraineeDrawer, { TraineeDetail } from '@/Components/TraineeDrawer';
 import Badge from '@/Components/Badge';
 import { 
@@ -12,7 +13,8 @@ import {
     ChevronLeft, 
     ChevronRight, 
     Building2, 
-    ShieldCheck, 
+    ShieldCheck,
+    BadgeCheck, 
     X,
     User,
     Sparkles,
@@ -76,6 +78,7 @@ interface Props {
 }
 
 export default function Index({ trainees, filters, wilayas, etablissements, specialties, canCreate }: Props) {
+    const { isFr, isRtl, l, t, locale } = useLanguage();
     const [searchTerm, setSearchTerm] = useState(filters.search || '');
     const [selectedWilaya, setSelectedWilaya] = useState(filters.wilaya_id || '');
     const [selectedEtablissement, setSelectedEtablissement] = useState(filters.etablissement_id || '');
@@ -153,9 +156,9 @@ export default function Index({ trainees, filters, wilayas, etablissements, spec
 
     return (
         <AuthenticatedLayout>
-            <Head title="سجل المتربصين — دولة النيجر" />
+            <Head title={isFr ? "Registre des Stagiaires — République du Niger" : "سجل المتربصين — دولة النيجر"} />
 
-            <div className="space-y-6">
+            <div className="space-y-6" dir={isRtl ? "rtl" : "ltr"}>
                 
                 {/* 1. Disera Top Royal Purple Hero Banner */}
                 <div className="rounded-3xl bg-gradient-to-r from-brand-950 via-purple-900 to-indigo-950 p-6 sm:p-8 text-white relative overflow-hidden shadow-xl border border-white/10 animate-fade-in-up">
@@ -166,13 +169,13 @@ export default function Index({ trainees, filters, wilayas, etablissements, spec
                         <div className="max-w-2xl text-right">
                             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-white/10 border border-white/15 text-purple-200 mb-3 backdrop-blur-md">
                                 <Sparkles className="w-3.5 h-3.5 text-brand-300" />
-                                <span>السجل الوطني الرسمي لمتربصي دولة النيجر</span>
+                                <span>{isFr ? "Registre National Officiel des Stagiaires du Niger" : "السجل الوطني الرسمي لمتربصي دولة النيجر"}</span>
                             </div>
                             <h1 className="text-2xl sm:text-3xl font-black tracking-tight leading-snug">
-                                إدارة وفحص سجلات المتربصين الدوليين
+                                {isFr ? "Gestion & Examen des Dossiers des Stagiaires Internationaux" : "إدارة وفحص سجلات المتربصين الدوليين"}
                             </h1>
                             <p className="mt-2 text-xs sm:text-sm text-purple-100/90 leading-relaxed font-normal">
-                                قاعدة بيانات موحدة ومعتمدة تشمل كافة المتربصين المسجلين، مع إمكانية الفحص الفوري للوثائق، معاينة جوازات السفر، وطباعة وصولات التسجيل الرسمية المزودة برمز QR.
+                                {isFr ? "Base de données unifiée et certifiée de l'ensemble des stagiaires enregistrés, avec vérification instantanée des documents, passeports et impression des récépissés officiels dotés de code QR." : "قاعدة بيانات موحدة ومعتمدة تشمل كافة المتربصين المسجلين، مع إمكانية الفحص الفوري للوثائق، معاينة جوازات السفر، وطباعة وصولات التسجيل الرسمية المزودة برمز QR."}
                             </p>
                         </div>
 
@@ -183,7 +186,7 @@ export default function Index({ trainees, filters, wilayas, etablissements, spec
                                     className="inline-flex items-center gap-2.5 px-6 py-3 rounded-2xl bg-white hover:bg-purple-50 text-brand-950 font-black text-xs sm:text-sm shadow-xl hover:scale-105 active:scale-95 transition-all"
                                 >
                                     <UserPlus className="w-4 h-4 text-brand-600" />
-                                    <span>تسجيل متربص جديد</span>
+                                    <span>{isFr ? "Nouvelle Inscription" : "تسجيل متربص جديد"}</span>
                                 </Link>
                             </div>
                         )}
@@ -198,7 +201,7 @@ export default function Index({ trainees, filters, wilayas, etablissements, spec
                         <div className="sm:col-span-2 lg:col-span-4 relative">
                             <input
                                 type="text"
-                                placeholder="بحث بالاسم، رقم الجواز أو رمز التسجيل..."
+                                placeholder={isFr ? "Rechercher par nom, passeport ou code..." : "بحث بالاسم، رقم الجواز أو رمز التسجيل..."}
                                 value={searchTerm}
                                 onChange={(e) => setSearchTerm(e.target.value)}
                                 className="w-full ps-9 pe-3 py-2.5 text-xs rounded-xl border border-zinc-300 dark:border-white/10 bg-zinc-50 dark:bg-white/5 text-zinc-900 dark:text-white placeholder-zinc-400 focus:outline-hidden focus:ring-2 focus:ring-brand-500"
@@ -217,7 +220,7 @@ export default function Index({ trainees, filters, wilayas, etablissements, spec
                                     }}
                                     className="w-full py-2.5 px-3 text-xs rounded-xl border border-zinc-300 dark:border-white/10 bg-zinc-50 dark:bg-white/5 text-zinc-800 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-brand-500"
                                 >
-                                    <option value="">جميع الولايات (59)</option>
+                                    <option value="">{isFr ? "Toutes les Wilayas (59)" : "جميع الولايات (59)"}</option>
                                     {wilayas.map((w) => (
                                         <option key={w.IDWilayaa} value={w.IDWilayaa}>
                                             {w.IDWilayaa} - {w.Wilayaa}
@@ -238,7 +241,7 @@ export default function Index({ trainees, filters, wilayas, etablissements, spec
                                     }}
                                     className="w-full py-2.5 px-3 text-xs rounded-xl border border-zinc-300 dark:border-white/10 bg-zinc-50 dark:bg-white/5 text-zinc-800 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-brand-500"
                                 >
-                                    <option value="">جميع المؤسسات والمراكز</option>
+                                    <option value="">{isFr ? "Tous les Établissements & Centres" : "جميع المؤسسات والمراكز"}</option>
                                     {etablissements.map((etab) => (
                                         <option key={etab.IDetablissement} value={etab.IDetablissement}>
                                             {etab.NomAr || etab.NomFr}
@@ -258,7 +261,7 @@ export default function Index({ trainees, filters, wilayas, etablissements, spec
                                 }}
                                 className="w-full py-2.5 px-3 text-xs rounded-xl border border-zinc-300 dark:border-white/10 bg-zinc-50 dark:bg-white/5 text-zinc-800 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-brand-500"
                             >
-                                <option value="">كافة التخصصات</option>
+                                <option value="">{isFr ? "Toutes les Spécialités / Filières" : "كافة التخصصات"}</option>
                                 {specialties.map((s) => (
                                     <option key={s.id} value={s.id}>
                                         {s.name_ar}
@@ -273,7 +276,7 @@ export default function Index({ trainees, filters, wilayas, etablissements, spec
                                 type="submit"
                                 className="w-full py-2.5 px-3 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-xs font-bold transition shadow-xs"
                             >
-                                تصفية
+                                {isFr ? "Filtrer" : "تصفية"}
                             </button>
                         </div>
                     </form>
@@ -283,14 +286,14 @@ export default function Index({ trainees, filters, wilayas, etablissements, spec
                         <div className="flex items-center justify-between pt-3 border-t border-zinc-100 dark:border-white/5 text-xs">
                             <div className="flex items-center gap-1.5 text-zinc-500 dark:text-zinc-400">
                                 <Filter className="w-3.5 h-3.5 text-brand-600" />
-                                <span>تم تطبيق معايير تصفية محددة ({trainees.total} نتيجة)</span>
+                                <span>{isFr ? `Filtres actifs appliqués (${trainees.total} résultat(s))` : `تم تطبيق معايير تصفية محددة (${trainees.total} نتيجة)`}</span>
                             </div>
                             <button
                                 onClick={clearFilters}
                                 className="inline-flex items-center gap-1 text-xs text-rose-600 hover:underline font-bold"
                             >
                                 <X className="w-3 h-3" />
-                                إلغاء التصفية
+                                {isFr ? "Réinitialiser les filtres" : "إلغاء التصفية"}
                             </button>
                         </div>
                     )}
@@ -301,7 +304,7 @@ export default function Index({ trainees, filters, wilayas, etablissements, spec
                     <div>
                         <h2 className="text-sm sm:text-base font-black text-zinc-900 dark:text-white flex items-center gap-2">
                             <Building2 className="w-5 h-5 text-brand-600" />
-                            <span>قائمة المتربصين ({trainees.total})</span>
+                            <span>{isFr ? `Liste des Stagiaires (${trainees.total})` : `قائمة المتربصين (${trainees.total})`}</span>
                         </h2>
                     </div>
 
@@ -317,7 +320,7 @@ export default function Index({ trainees, filters, wilayas, etablissements, spec
                             }`}
                         >
                             <TableIcon className="w-3.5 h-3.5" />
-                            <span className="hidden sm:inline">عرض جدول</span>
+                            <span className="hidden sm:inline">{isFr ? "Tableau" : "عرض جدول"}</span>
                         </button>
 
                         <button
@@ -330,7 +333,7 @@ export default function Index({ trainees, filters, wilayas, etablissements, spec
                             }`}
                         >
                             <LayoutGrid className="w-3.5 h-3.5" />
-                            <span className="hidden sm:inline">عرض بطاقات</span>
+                            <span className="hidden sm:inline">{isFr ? "Cartes" : "عرض بطاقات"}</span>
                         </button>
                     </div>
                 </div>
@@ -342,7 +345,7 @@ export default function Index({ trainees, filters, wilayas, etablissements, spec
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                         {trainees.data.length === 0 ? (
                             <div className="col-span-full p-12 bg-white dark:bg-[#171226] rounded-3xl text-center text-zinc-400 text-xs border border-zinc-200 dark:border-white/10">
-                                لا يوجد متربصون مطابقون لمعايير البحث
+                                {isFr ? "Aucun stagiaire ne correspond aux critères de recherche" : "لا يوجد متربصون مطابقون لمعايير البحث"}
                             </div>
                         ) : (
                             trainees.data.map((trainee) => (
@@ -365,27 +368,27 @@ export default function Index({ trainees, filters, wilayas, etablissements, spec
                                                         {trainee.first_name} {trainee.last_name}
                                                     </h3>
                                                     <span className="text-[10px] text-zinc-400 font-mono block mt-0.5">
-                                                        جواز: {trainee.passport_number}
+                                                        {isFr ? "Passeport : " : "جواز: "}{trainee.passport_number}
                                                     </span>
                                                 </div>
                                             </div>
                                             <Badge variant="success" className="text-[10px]">
-                                                {trainee.status || 'مسجل'}
+                                                {trainee.status === "CERTIFIED" ? (isFr ? "Homologué" : "معتمد") : (isFr ? "Inscrit" : "مسجل")}
                                             </Badge>
                                         </div>
 
                                         <div className="text-xs text-zinc-600 dark:text-zinc-400 space-y-1.5 pt-2 border-t border-zinc-100 dark:border-white/5">
                                             <p className="flex items-center gap-1.5">
                                                 <GraduationCap className="w-4 h-4 text-brand-600 shrink-0" />
-                                                <span className="font-bold text-zinc-800 dark:text-zinc-200">{trainee.specialty?.name_ar || 'تخصص مهني'}</span>
+                                                <span className="font-bold text-zinc-800 dark:text-zinc-200">{isFr ? (trainee.specialty?.name_fr || trainee.specialty?.name_ar || "Formation") : (trainee.specialty?.name_ar || "تخصص مهني")}</span>
                                             </p>
                                             <p className="flex items-center gap-1.5 text-[11px]">
                                                 <Building2 className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
-                                                <span className="truncate">{trainee.etablissement?.NomAr || trainee.etablissement?.NomFr || 'معهد تكويني'}</span>
+                                                <span className="truncate">{isFr ? (trainee.etablissement?.NomFr || trainee.etablissement?.NomAr || "Établissement") : (trainee.etablissement?.NomAr || trainee.etablissement?.NomFr || "معهد تكويني")}</span>
                                             </p>
                                             <p className="flex items-center gap-1.5 text-[11px]">
                                                 <MapPin className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
-                                                <span>ولاية {trainee.wilaya?.Wilayaa || 'الجزائر'}</span>
+                                                <span>{isFr ? `Wilaya : ${trainee.wilaya?.Wilayaa || "Algérie"}` : `ولاية ${trainee.wilaya?.Wilayaa || "الجزائر"}`}</span>
                                             </p>
                                         </div>
                                     </div>
@@ -397,16 +400,24 @@ export default function Index({ trainees, filters, wilayas, etablissements, spec
                                             className="flex-1 py-2.5 px-3 rounded-xl bg-purple-50 hover:bg-purple-100 dark:bg-purple-950/60 dark:hover:bg-purple-900/60 text-purple-700 dark:text-purple-300 font-bold text-xs text-center flex items-center justify-center gap-1.5 transition"
                                         >
                                             <Eye className="w-3.5 h-3.5" />
-                                            <span>معاينة الملف</span>
+                                            <span>{isFr ? "Voir Dossier" : "معاينة الملف"}</span>
                                         </button>
+                                        <Link
+                                            href={`/trainees/${trainee.id}/id-card`}
+                                            className="py-2.5 px-3 rounded-xl border border-blue-200 dark:border-blue-900/40 bg-blue-50/50 hover:bg-blue-100 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 font-bold text-xs flex items-center justify-center gap-1.5 transition"
+                                            title={isFr ? "Éditer et imprimer la carte officielle" : "استخراج وطباعة بطاقة المتربص الرسمية"}
+                                        >
+                                            <BadgeCheck className="w-3.5 h-3.5 text-blue-600" />
+                                            <span>{isFr ? "Carte" : "البطاقة"}</span>
+                                        </Link>
                                         <Link
                                             href={`/trainees/${trainee.id}/receipt`}
                                             target="_blank"
                                             className="py-2.5 px-3 rounded-xl border border-zinc-200 dark:border-white/10 hover:bg-zinc-100 dark:hover:bg-white/5 text-zinc-700 dark:text-zinc-300 font-bold text-xs flex items-center justify-center gap-1.5 transition"
-                                            title="طباعة وصل التسجيل"
+                                            title={isFr ? "Imprimer le récépissé" : "طباعة وصل التسجيل"}
                                         >
                                             <Printer className="w-3.5 h-3.5" />
-                                            <span>الوصل</span>
+                                            <span>{isFr ? "Récépissé" : "الوصل"}</span>
                                         </Link>
                                     </div>
                                 </div>
@@ -423,20 +434,20 @@ export default function Index({ trainees, filters, wilayas, etablissements, spec
                                 <thead className="bg-zinc-50 dark:bg-white/[0.02] text-zinc-600 dark:text-zinc-400 font-bold border-b border-zinc-100 dark:border-white/5">
                                     <tr>
                                         <th className="py-3.5 px-4 w-12 text-center">#</th>
-                                        <th className="py-3.5 px-4">المتربص</th>
-                                        <th className="py-3.5 px-4">رقم الجواز</th>
-                                        <th className="py-3.5 px-4">رمز التسجيل</th>
-                                        <th className="py-3.5 px-4">الولاية والمؤسسة</th>
-                                        <th className="py-3.5 px-4">التخصص</th>
-                                        <th className="py-3.5 px-4">الحالة</th>
-                                        <th className="py-3.5 px-4 text-center">الإجراءات</th>
+                                        <th className="py-3.5 px-4">{isFr ? "Stagiaire" : "المتربص"}</th>
+                                        <th className="py-3.5 px-4">{isFr ? "N° Passeport" : "رقم الجواز"}</th>
+                                        <th className="py-3.5 px-4">{isFr ? "Code Inscription" : "رمز التسجيل"}</th>
+                                        <th className="py-3.5 px-4">{isFr ? "Wilaya & Établissement" : "الولاية والمؤسسة"}</th>
+                                        <th className="py-3.5 px-4">{isFr ? "Spécialité / Métier" : "التخصص"}</th>
+                                        <th className="py-3.5 px-4">{isFr ? "Statut" : "الحالة"}</th>
+                                        <th className="py-3.5 px-4 text-center">{isFr ? "Actions" : "الإجراءات"}</th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-zinc-100 dark:divide-white/5">
                                     {trainees.data.length === 0 ? (
                                         <tr>
                                             <td colSpan={8} className="py-12 text-center text-zinc-400">
-                                                لا توجد سجلات مطابقة لمعايير البحث الحالية
+                                                {isFr ? "Aucun enregistrement ne correspond aux critères de recherche actuels" : "لا توجد سجلات مطابقة لمعايير البحث الحالية"}
                                             </td>
                                         </tr>
                                     ) : (
@@ -459,7 +470,7 @@ export default function Index({ trainees, filters, wilayas, etablissements, spec
                                                                 {trainee.first_name} {trainee.last_name}
                                                             </p>
                                                             <span className="text-[10px] text-zinc-400">
-                                                                {trainee.gender === 'MALE' ? 'ذكر' : 'أنثى'}
+                                                                {trainee.gender === 'MALE' ? (isFr ? 'Masculin' : 'ذكر') : (isFr ? 'Féminin' : 'أنثى')}
                                                             </span>
                                                         </div>
                                                     </div>
@@ -474,18 +485,18 @@ export default function Index({ trainees, filters, wilayas, etablissements, spec
                                                 </td>
                                                 <td className="py-3.5 px-4">
                                                     <p className="font-bold text-zinc-800 dark:text-zinc-200">
-                                                        {trainee.wilaya?.Wilayaa || 'ولاية'}
+                                                        {trainee.wilaya?.Wilayaa || (isFr ? 'Wilaya' : 'ولاية')}
                                                     </p>
                                                     <p className="text-[10px] text-zinc-400 truncate max-w-xs">
                                                         {trainee.etablissement?.NomAr || trainee.etablissement?.NomFr || 'مؤسسة تكوينية'}
                                                     </p>
                                                 </td>
                                                 <td className="py-3.5 px-4 font-medium text-zinc-700 dark:text-zinc-300">
-                                                    {trainee.specialty?.name_ar || 'تكوين عام'}
+                                                    {isFr ? (trainee.specialty?.name_fr || trainee.specialty?.name_ar || 'Formation générale') : (trainee.specialty?.name_ar || 'تكوين عام')}
                                                 </td>
                                                 <td className="py-3.5 px-4">
                                                     <Badge variant="success" className="text-[10px]">
-                                                        {trainee.status || 'مسجل'}
+                                                        {trainee.status === "CERTIFIED" ? (isFr ? "Homologué" : "معتمد") : (isFr ? "Inscrit" : "مسجل")}
                                                     </Badge>
                                                 </td>
                                                 <td className="py-3.5 px-4 text-center">
@@ -494,15 +505,22 @@ export default function Index({ trainees, filters, wilayas, etablissements, spec
                                                             type="button"
                                                             onClick={() => handleOpenDrawer(trainee)}
                                                             className="p-1.5 rounded-lg text-purple-600 hover:bg-purple-50 dark:hover:bg-purple-950/50 transition"
-                                                            title="فحص ومعاينة الملف"
+                                                            title={isFr ? "Consulter le dossier complet" : "فحص ومعاينة الملف"}
                                                         >
                                                             <Eye className="w-4 h-4" />
                                                         </button>
                                                         <Link
+                                                            href={`/trainees/${trainee.id}/id-card`}
+                                                            className="p-1.5 rounded-lg text-zinc-400 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950/40 transition"
+                                                            title={isFr ? "Générer la carte officielle" : "استخراج بطاقة المتربص الرسمية"}
+                                                        >
+                                                            <BadgeCheck className="w-4 h-4 text-blue-600" />
+                                                        </Link>
+                                                        <Link
                                                             href={`/trainees/${trainee.id}/receipt`}
                                                             target="_blank"
                                                             className="p-1.5 rounded-lg text-zinc-400 hover:text-brand-600 hover:bg-zinc-100 dark:hover:bg-white/5 transition"
-                                                            title="طباعة وصل التسجيل والـ QR"
+                                                            title={isFr ? "Imprimer le récépissé officiel avec QR" : "طباعة وصل التسجيل والـ QR"}
                                                         >
                                                             <Printer className="w-4 h-4" />
                                                         </Link>

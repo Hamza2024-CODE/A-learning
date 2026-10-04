@@ -1,3 +1,4 @@
+import { useLanguage } from '@/Contexts/LanguageContext';
 import React, { useState } from 'react';
 import { ChevronRight, ChevronLeft, Calendar as CalendarIcon, Clock, CheckCircle2 } from 'lucide-react';
 
@@ -12,11 +13,17 @@ interface CalendarProps {
 }
 
 export default function DashboardCalendar({ className = '', events }: CalendarProps) {
+    const { isFr, isRtl } = useLanguage();
     const today = new Date();
     const [currentDate, setCurrentDate] = useState(new Date(2026, 9, 3)); // Oct 2026
     const [selectedDay, setSelectedDay] = useState(today.getDate());
 
-    const monthNamesAr = [
+    const monthNamesFr = [
+    'Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin',
+    'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'
+];
+const weekDaysFr = ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'];
+const monthNamesAr = [
         'جانفي', 'فيفري', 'مارس', 'أفريل', 'ماي', 'جوان',
         'جويلية', 'أوت', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'
     ];
@@ -62,13 +69,13 @@ export default function DashboardCalendar({ className = '', events }: CalendarPr
                         <CalendarIcon className="w-4 h-4" />
                     </div>
                     <h3 className="font-extrabold text-sm text-zinc-900 dark:text-white">
-                        التقويم الأكاديمي والمواعيد
+                        {isFr ? "Calendrier Pédagogique & Échéances" : "التقويم الأكاديمي والمواعيد"}
                     </h3>
                 </div>
 
                 <div className="flex items-center gap-1">
                     <span className="text-xs font-bold text-zinc-600 dark:text-zinc-300 px-2 font-sans">
-                        {monthNamesAr[month]} {year}
+                        {isFr ? monthNamesFr[month] : monthNamesAr[month]} {year}
                     </span>
                     <button
                         type="button"
@@ -91,7 +98,7 @@ export default function DashboardCalendar({ className = '', events }: CalendarPr
 
             {/* Days of Week */}
             <div className="grid grid-cols-7 gap-1 text-center mb-2">
-                {weekDaysAr.map((day, idx) => (
+                {(isFr ? weekDaysFr : weekDaysAr).map((day, idx) => (
                     <span key={idx} className="text-[10px] font-bold text-zinc-400 py-1">
                         {day}
                     </span>
@@ -134,8 +141,8 @@ export default function DashboardCalendar({ className = '', events }: CalendarPr
             {/* Upcoming Milestones List (Disera style) */}
             <div className="mt-5 pt-4 border-t border-zinc-100 dark:border-white/10 space-y-2.5">
                 <div className="flex items-center justify-between text-[11px] font-bold text-zinc-500 dark:text-zinc-400">
-                    <span>المواعيد والأنشطة المقررة</span>
-                    <span className="text-[10px] text-purple-600 dark:text-purple-400">يوم {selectedDay} {monthNamesAr[month]}</span>
+                    <span>{isFr ? "Activités & Séances Prévues" : "المواعيد والأنشطة المقررة"}</span>
+                    <span className="text-[10px] text-purple-600 dark:text-purple-400">{isFr ? `${selectedDay} ${monthNamesFr[month]}` : `يوم ${selectedDay} ${monthNamesAr[month]}`}</span>
                 </div>
 
                 {defaultEvents.map((evt) => (

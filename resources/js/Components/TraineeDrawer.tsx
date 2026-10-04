@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { useLanguage } from '@/Contexts/LanguageContext';
 import { 
     X, 
     User, 
@@ -89,9 +90,15 @@ interface TraineeDrawerProps {
 }
 
 export default function TraineeDrawer({ trainee, isOpen, onClose }: TraineeDrawerProps) {
+    const { isFr, isRtl } = useLanguage();
     const [activeTab, setActiveTab] = useState<'info' | 'documents' | 'exams' | 'results' | 'history'>('info');
     const [passportZoom, setPassportZoom] = useState(false);
     const [isExpanded, setIsExpanded] = useState(false);
+    const [imgError, setImgError] = useState(false);
+
+    useEffect(() => {
+        setImgError(false);
+    }, [trainee?.id]);
 
     if (!isOpen || !trainee) return null;
 
@@ -137,20 +144,20 @@ export default function TraineeDrawer({ trainee, isOpen, onClose }: TraineeDrawe
                 return (
                     <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800">
                         <ShieldCheck className="w-3.5 h-3.5" />
-                        مصادق عليه ومعتمد
+                        {isFr ? "Homologué & Certifié" : "مصادق عليه ومعتمد"}
                     </span>
                 );
             case 'ACTIVE':
                 return (
                     <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800">
                         <Sparkles className="w-3.5 h-3.5" />
-                        قيد التكوين النشط
+                        {isFr ? "En Formation Active" : "قيد التكوين النشط"}
                     </span>
                 );
             case 'DRAFT':
                 return (
                     <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-300 dark:border-amber-800">
-                        مسودة
+                        {isFr ? "Brouillon" : "مسودة"}
                     </span>
                 );
             default:
@@ -163,7 +170,7 @@ export default function TraineeDrawer({ trainee, isOpen, onClose }: TraineeDrawe
     };
 
     return (
-        <div className="fixed inset-0 z-50 overflow-y-auto p-2 sm:p-4 md:p-6 flex items-center justify-center" dir="rtl">
+        <div className="fixed inset-0 z-50 overflow-y-auto p-2 sm:p-4 md:p-6 flex items-center justify-center" dir={isRtl ? "rtl" : "ltr"}>
             
             {/* Backdrop Blur */}
             <div 
@@ -184,17 +191,18 @@ export default function TraineeDrawer({ trainee, isOpen, onClose }: TraineeDrawe
                 <div className="px-5 sm:px-7 py-5 bg-gradient-to-r from-brand-950 via-purple-900 to-indigo-950 text-white flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-white/10 shrink-0">
                     <div className="flex items-center gap-4">
                         <div className="relative">
-                            <img
-                                src={photoUrl}
-                                alt={`${trainee.first_name} ${trainee.last_name}`}
-                                className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl object-cover border-2 border-white/40 shadow-lg bg-white/10 shrink-0"
-                                onError={(e) => {
-                                    (e.target as HTMLElement).style.display = 'none';
-                                }}
-                            />
-                            <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-white/10 border-2 border-white/20 items-center justify-center flex text-purple-200 -z-10 absolute inset-0">
-                                <User className="w-8 h-8" />
-                            </div>
+                            {!imgError ? (
+                                <img
+                                    src={photoUrl}
+                                    alt={`${trainee.first_name} ${trainee.last_name}`}
+                                    className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl object-cover border-2 border-white/40 shadow-lg bg-white/10 shrink-0"
+                                    onError={() => setImgError(true)}
+                                />
+                            ) : (
+                                <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-white/10 border-2 border-white/20 items-center justify-center flex text-purple-200 shadow-lg shrink-0">
+                                    <User className="w-8 h-8" />
+                                </div>
+                            )}
                         </div>
 
                         <div className="min-w-0">
@@ -210,9 +218,9 @@ export default function TraineeDrawer({ trainee, isOpen, onClose }: TraineeDrawe
                                     {trainee.registration_code}
                                 </span>
                                 <span>•</span>
-                                <span>جواز السفر: <strong className="font-mono text-white">{trainee.passport_number}</strong></span>
+                                <span>{isFr ? "Passeport : " : "جواز السفر: "}<strong className="font-mono text-white">{trainee.passport_number}</strong></span>
                                 <span>•</span>
-                                <span>{trainee.gender === 'MALE' ? 'ذكر' : 'أنثى'}</span>
+                                <span>{trainee.gender === 'MALE' ? (isFr ? 'Masculin' : 'ذكر') : (isFr ? 'Féminin' : 'أنثى')}</span>
                             </div>
                         </div>
                     </div>
@@ -223,7 +231,7 @@ export default function TraineeDrawer({ trainee, isOpen, onClose }: TraineeDrawe
                             type="button"
                             onClick={() => setIsExpanded(!isExpanded)}
                             className="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition"
-                            title={isExpanded ? 'تصغير النافذة' : 'توسيع لعرض الشاشة الكامل'}
+                            title={isExpanded ? (isFr ? 'Réduire' : 'تصغير النافذة') : (isFr ? 'Plein écran' : 'توسيع لعرض الشاشة الكامل')}
                         >
                             {isExpanded ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
                         </button>
@@ -232,7 +240,7 @@ export default function TraineeDrawer({ trainee, isOpen, onClose }: TraineeDrawe
                             type="button"
                             onClick={onClose}
                             className="p-2 rounded-xl bg-white/10 hover:bg-rose-500/80 text-white transition"
-                            title="إغلاق"
+                            title={isFr ? "Fermer" : "إغلاق"}
                         >
                             <X className="w-4 h-4" />
                         </button>
@@ -250,7 +258,7 @@ export default function TraineeDrawer({ trainee, isOpen, onClose }: TraineeDrawe
                         }`}
                     >
                         <User className="w-4 h-4" />
-                        <span>المعلومات الشخصية والأكاديمية</span>
+                        <span>{isFr ? "Informations Personnelles & Formation" : "المعلومات الشخصية والأكاديمية"}</span>
                     </button>
 
                     <button
@@ -262,7 +270,7 @@ export default function TraineeDrawer({ trainee, isOpen, onClose }: TraineeDrawe
                         }`}
                     >
                         <FileText className="w-4 h-4" />
-                        <span>الوثائق والجواز</span>
+                        <span>{isFr ? "Documents & Passeport" : "الوثائق والجواز"}</span>
                     </button>
 
                     <button
@@ -274,7 +282,7 @@ export default function TraineeDrawer({ trainee, isOpen, onClose }: TraineeDrawe
                         }`}
                     >
                         <GraduationCap className="w-4 h-4" />
-                        <span>الامتحانات والتقييم</span>
+                        <span>{isFr ? "Examens & Évaluations" : "الامتحانات والتقييم"}</span>
                     </button>
 
                     <button
@@ -286,7 +294,7 @@ export default function TraineeDrawer({ trainee, isOpen, onClose }: TraineeDrawe
                         }`}
                     >
                         <History className="w-4 h-4" />
-                        <span>المخطط الزمني وسجل العمليات</span>
+                        <span>{isFr ? "Historique & Traçabilité" : "المخطط الزمني وسجل العمليات"}</span>
                     </button>
                 </div>
 
@@ -301,27 +309,27 @@ export default function TraineeDrawer({ trainee, isOpen, onClose }: TraineeDrawe
                             <div className="p-5 rounded-3xl bg-zinc-50 dark:bg-white/[0.03] border border-zinc-200/80 dark:border-white/5 space-y-4">
                                 <div className="flex items-center gap-2 text-brand-600 dark:text-brand-400 pb-3 border-b border-zinc-200/60 dark:border-white/5">
                                     <Building2 className="w-4 h-4" />
-                                    <h3 className="text-xs font-black">المؤسسة والتوجيه التكويني</h3>
+                                    <h3 className="text-xs font-black">{isFr ? "Établissement & Affectation Pédagogique" : "المؤسسة والتوجيه التكويني"}</h3>
                                 </div>
 
                                 <div className="space-y-3 text-xs">
                                     <div>
-                                        <span className="text-[11px] text-zinc-400 block mb-0.5">المؤسسة التكوينية المستقبلة:</span>
+                                        <span className="text-[11px] text-zinc-400 block mb-0.5">{isFr ? "Établissement de Formation d'Accueil :" : "المؤسسة التكوينية المستقبلة:"}</span>
                                         <p className="font-bold text-zinc-900 dark:text-white">
-                                            {trainee.etablissement?.NomAr || trainee.etablissement?.NomFr || 'غير محدد'}
+                                            {isFr ? (trainee.etablissement?.NomFr || trainee.etablissement?.NomAr || 'Non spécifié') : (trainee.etablissement?.NomAr || trainee.etablissement?.NomFr || 'غير محدد')}
                                         </p>
                                     </div>
 
                                     <div className="grid grid-cols-2 gap-3 pt-2">
                                         <div>
-                                            <span className="text-[11px] text-zinc-400 block mb-0.5">ولاية التكوين:</span>
+                                            <span className="text-[11px] text-zinc-400 block mb-0.5">{isFr ? "Wilaya de Formation :" : "ولاية التكوين:"}</span>
                                             <p className="font-bold text-zinc-800 dark:text-zinc-200 flex items-center gap-1">
                                                 <MapPin className="w-3.5 h-3.5 text-brand-600" />
-                                                <span>{trainee.wilaya?.Wilayaa || 'الجزائر'}</span>
+                                                <span>{trainee.wilaya?.Wilayaa || (isFr ? 'Algérie' : 'الجزائر')}</span>
                                             </p>
                                         </div>
                                         <div>
-                                            <span className="text-[11px] text-zinc-400 block mb-0.5">رمز التخصص:</span>
+                                            <span className="text-[11px] text-zinc-400 block mb-0.5">{isFr ? "Code Filière :" : "رمز التخصص:"}</span>
                                             <span className="font-mono font-bold text-purple-700 dark:text-purple-300 bg-purple-100 dark:bg-purple-950 px-2 py-0.5 rounded">
                                                 {trainee.specialty?.code || 'GEN-01'}
                                             </span>
@@ -329,9 +337,9 @@ export default function TraineeDrawer({ trainee, isOpen, onClose }: TraineeDrawe
                                     </div>
 
                                     <div className="pt-2">
-                                        <span className="text-[11px] text-zinc-400 block mb-0.5">الشعبة والتخصص المعتمد:</span>
+                                        <span className="text-[11px] text-zinc-400 block mb-0.5">{isFr ? "Filière & Spécialité Homologuée :" : "الشعبة والتخصص المعتمد:"}</span>
                                         <p className="font-bold text-zinc-900 dark:text-white">
-                                            {trainee.specialty?.name_ar || 'تكوين عام مهني'}
+                                            {isFr ? (trainee.specialty?.name_fr || trainee.specialty?.name_ar || 'Formation générale') : (trainee.specialty?.name_ar || 'تكوين عام مهني')}
                                         </p>
                                     </div>
                                 </div>
@@ -341,41 +349,41 @@ export default function TraineeDrawer({ trainee, isOpen, onClose }: TraineeDrawe
                             <div className="p-5 rounded-3xl bg-zinc-50 dark:bg-white/[0.03] border border-zinc-200/80 dark:border-white/5 space-y-4">
                                 <div className="flex items-center gap-2 text-brand-600 dark:text-brand-400 pb-3 border-b border-zinc-200/60 dark:border-white/5">
                                     <User className="w-4 h-4" />
-                                    <h3 className="text-xs font-black">البيانات الديموغرافية والمدنية</h3>
+                                    <h3 className="text-xs font-black">{isFr ? "État Civil & Identité" : "البيانات الديموغرافية والمدنية"}</h3>
                                 </div>
 
                                 <div className="grid grid-cols-2 gap-3.5 text-xs">
                                     <div>
-                                        <span className="text-[11px] text-zinc-400 block mb-0.5">الاسم:</span>
+                                        <span className="text-[11px] text-zinc-400 block mb-0.5">{isFr ? "Prénom :" : "الاسم:"}</span>
                                         <p className="font-bold text-zinc-900 dark:text-white">{trainee.first_name}</p>
                                     </div>
 
                                     <div>
-                                        <span className="text-[11px] text-zinc-400 block mb-0.5">اللقب العائلي:</span>
+                                        <span className="text-[11px] text-zinc-400 block mb-0.5">{isFr ? "Nom de Famille :" : "اللقب العائلي:"}</span>
                                         <p className="font-bold text-zinc-900 dark:text-white">{trainee.last_name}</p>
                                     </div>
 
                                     <div>
-                                        <span className="text-[11px] text-zinc-400 block mb-0.5">الجنس:</span>
+                                        <span className="text-[11px] text-zinc-400 block mb-0.5">{isFr ? "Genre :" : "الجنس:"}</span>
                                         <p className="font-bold text-zinc-800 dark:text-zinc-200">
-                                            {trainee.gender === 'MALE' ? 'ذكر (Masculin)' : 'أنثى (Féminin)'}
+                                            {trainee.gender === 'MALE' ? (isFr ? 'Masculin (Homme)' : 'ذكر (Masculin)') : (isFr ? 'Féminin (Femme)' : 'أنثى (Féminin)')}
                                         </p>
                                     </div>
 
                                     <div>
-                                        <span className="text-[11px] text-zinc-400 block mb-0.5">تاريخ الميلاد:</span>
+                                        <span className="text-[11px] text-zinc-400 block mb-0.5">{isFr ? "Date de Naissance :" : "تاريخ الميلاد:"}</span>
                                         <p className="font-bold text-zinc-900 dark:text-white">
                                             {formatDate(trainee.birth_date)}
                                         </p>
                                     </div>
 
                                     <div>
-                                        <span className="text-[11px] text-zinc-400 block mb-0.5">مكان الميلاد:</span>
+                                        <span className="text-[11px] text-zinc-400 block mb-0.5">{isFr ? "Lieu de Naissance :" : "مكان الميلاد:"}</span>
                                         <p className="font-bold text-zinc-800 dark:text-zinc-200">{trainee.birth_place || 'نيامي، النيجر'}</p>
                                     </div>
 
                                     <div>
-                                        <span className="text-[11px] text-zinc-400 block mb-0.5">رقم جواز السفر:</span>
+                                        <span className="text-[11px] text-zinc-400 block mb-0.5">{isFr ? "N° de Passeport :" : "رقم جواز السفر:"}</span>
                                         <p className="font-mono font-black text-brand-600 dark:text-brand-400">{trainee.passport_number}</p>
                                     </div>
                                 </div>
@@ -385,21 +393,21 @@ export default function TraineeDrawer({ trainee, isOpen, onClose }: TraineeDrawe
                             <div className="p-5 rounded-3xl bg-zinc-50 dark:bg-white/[0.03] border border-zinc-200/80 dark:border-white/5 space-y-3">
                                 <div className="flex items-center gap-2 text-brand-600 dark:text-brand-400 pb-3 border-b border-zinc-200/60 dark:border-white/5">
                                     <CreditCard className="w-4 h-4" />
-                                    <h3 className="text-xs font-black">بيانات الدخول الرقمي للمنظومة</h3>
+                                    <h3 className="text-xs font-black">{isFr ? "Identifiants Numériques d'Accès" : "بيانات الدخول الرقمي للمنظومة"}</h3>
                                 </div>
 
                                 <div className="grid grid-cols-2 gap-3 text-xs">
                                     <div>
-                                        <span className="text-[11px] text-zinc-400 block mb-0.5">اسم المستخدم (المعرف):</span>
+                                        <span className="text-[11px] text-zinc-400 block mb-0.5">{isFr ? "Identifiant Numérique :" : "اسم المستخدم (المعرف):"}</span>
                                         <span className="font-mono font-bold text-zinc-900 dark:text-white bg-white dark:bg-white/5 px-2.5 py-1 rounded-lg border border-zinc-200 dark:border-white/10 inline-block">
                                             {trainee.user?.username || trainee.passport_number}
                                         </span>
                                     </div>
                                     <div>
-                                        <span className="text-[11px] text-zinc-400 block mb-0.5">حالة الحساب:</span>
+                                        <span className="text-[11px] text-zinc-400 block mb-0.5">{isFr ? "État du Compte :" : "حالة الحساب:"}</span>
                                         <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-bold">
                                             <CheckCircle2 className="w-3.5 h-3.5" />
-                                            <span>مفعل ومحمي بكلمة مرور</span>
+                                            <span>{isFr ? "Actif & Protégé" : "مفعل ومحمي بكلمة مرور"}</span>
                                         </span>
                                     </div>
                                 </div>
@@ -409,7 +417,7 @@ export default function TraineeDrawer({ trainee, isOpen, onClose }: TraineeDrawe
                             <div className="p-5 rounded-3xl bg-zinc-50 dark:bg-white/[0.03] border border-zinc-200/80 dark:border-white/5 space-y-3">
                                 <div className="flex items-center gap-2 text-brand-600 dark:text-brand-400 pb-3 border-b border-zinc-200/60 dark:border-white/5">
                                     <ShieldCheck className="w-4 h-4" />
-                                    <h3 className="text-xs font-black">المصادقة والاعتماد المؤسساتي</h3>
+                                    <h3 className="text-xs font-black">{isFr ? "Homologation & Certification Officielle" : "المصادقة والاعتماد المؤسساتي"}</h3>
                                 </div>
 
                                 <div className="text-xs space-y-2">
@@ -417,7 +425,7 @@ export default function TraineeDrawer({ trainee, isOpen, onClose }: TraineeDrawe
                                         «{trainee.certification_statement || 'تمت مطابقة وتأكيد صحة الوثائق الثبوتية وجواز السفر الرسمي من طرف إدارة المؤسسة التكوينية'}»
                                     </p>
                                     <p className="text-[11px] text-zinc-400 pt-1 border-t border-zinc-200/60 dark:border-white/5">
-                                        تاريخ التسجيل: <strong className="text-zinc-700 dark:text-zinc-300 font-mono">{formatDateTime(trainee.created_at)}</strong>
+                                        {isFr ? 'Date d\'inscription : ' : 'تاريخ التسجيل: '}<strong className="text-zinc-700 dark:text-zinc-300 font-mono">{formatDateTime(trainee.created_at)}</strong>
                                     </p>
                                 </div>
                             </div>
@@ -431,24 +439,29 @@ export default function TraineeDrawer({ trainee, isOpen, onClose }: TraineeDrawe
                             
                             {/* Official Photo Card */}
                             <div className="p-6 rounded-3xl bg-zinc-50 dark:bg-white/[0.03] border border-zinc-200/80 dark:border-white/5 space-y-4 text-center">
-                                <h3 className="text-xs font-black text-zinc-800 dark:text-white">الصورة الشخصية الرسمية</h3>
+                                <h3 className="text-xs font-black text-zinc-800 dark:text-white">{isFr ? "Photo d'Identité Officielle" : "الصورة الشخصية الرسمية"}</h3>
                                 <div className="flex justify-center">
-                                    <img
-                                        src={photoUrl}
-                                        alt="الصورة الشخصية"
-                                        className="w-44 h-56 rounded-2xl object-cover shadow-md border-2 border-brand-500/30 bg-white"
-                                        onError={(e) => {
-                                            (e.target as HTMLImageElement).src = '/images/ministry-logo-trimmed.png';
-                                        }}
-                                    />
+                                    {!imgError ? (
+                                        <img
+                                            src={photoUrl}
+                                            alt="الصورة الشخصية"
+                                            className="w-44 h-56 rounded-2xl object-cover shadow-md border-2 border-brand-500/30 bg-white"
+                                            onError={() => setImgError(true)}
+                                        />
+                                    ) : (
+                                        <div className="w-44 h-56 rounded-2xl bg-zinc-100 dark:bg-white/5 border-2 border-dashed border-zinc-300 dark:border-white/10 flex flex-col items-center justify-center text-zinc-400 gap-2">
+                                            <User className="w-12 h-12 text-zinc-400" />
+                                            <span className="text-xs">{isFr ? "Aucune photo enregistrée" : "لا توجد صورة مسجلة"}</span>
+                                        </div>
+                                    )}
                                 </div>
-                                <span className="text-[11px] text-zinc-400 block">الصورة المعتمدة في وصل التسجيل الرقمي</span>
+                                <span className="text-[11px] text-zinc-400 block">{isFr ? "Photo homologuée pour récépissé officiel et carte" : "الصورة المعتمدة في وصل التسجيل الرقمي"}</span>
                             </div>
 
                             {/* Passport Scan Card */}
                             <div className="p-6 rounded-3xl bg-zinc-50 dark:bg-white/[0.03] border border-zinc-200/80 dark:border-white/5 space-y-4 text-center">
                                 <h3 className="text-xs font-black text-zinc-800 dark:text-white">
-                                    جواز السفر البيومتري ({trainee.passport_number})
+                                    {isFr ? "Passeport Biométrique Officiel (" : "جواز السفر البيومتري ("}{trainee.passport_number})
                                 </h3>
                                 
                                 <div 
@@ -465,7 +478,7 @@ export default function TraineeDrawer({ trainee, isOpen, onClose }: TraineeDrawe
                                     />
                                     <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white text-xs font-bold gap-1.5 rounded-xl">
                                         <Eye className="w-4 h-4" />
-                                        <span>انقر للتكبير بالحجم الكامل</span>
+                                        <span>{isFr ? "Agrandir en haute définition" : "انقر للتكبير بالحجم الكامل"}</span>
                                     </div>
                                 </div>
 
@@ -475,7 +488,7 @@ export default function TraineeDrawer({ trainee, isOpen, onClose }: TraineeDrawe
                                     className="px-4 py-2 rounded-xl bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 font-bold text-xs inline-flex items-center gap-1.5 hover:bg-purple-100 transition"
                                 >
                                     <Maximize2 className="w-3.5 h-3.5" />
-                                    <span>معاينة جواز السفر بدقة عالية</span>
+                                    <span>{isFr ? "Aperçu Haute Définition" : "معاينة جواز السفر بدقة عالية"}</span>
                                 </button>
                             </div>
 
@@ -487,7 +500,7 @@ export default function TraineeDrawer({ trainee, isOpen, onClose }: TraineeDrawe
                         <div className="space-y-4">
                             <h3 className="text-xs font-black text-zinc-900 dark:text-white flex items-center gap-2">
                                 <GraduationCap className="w-4 h-4 text-brand-600" />
-                                <span>سجل الامتحانات والاختبارات التقييمية المجتازة</span>
+                                <span>{isFr ? "Historique des Évaluations & Examens Réalisés" : "سجل الامتحانات والاختبارات التقييمية المجتازة"}</span>
                             </h3>
 
                             {trainee.exam_attempts && trainee.exam_attempts.length > 0 ? (
@@ -502,7 +515,7 @@ export default function TraineeDrawer({ trainee, isOpen, onClose }: TraineeDrawe
                                                     {attempt.exam?.title || 'امتحان تقييمي'}
                                                 </h4>
                                                 <p className="text-[11px] text-zinc-400 mt-1">
-                                                    التاريخ: {formatDateTime(attempt.completed_at)}
+                                                    {isFr ? "Date : " : "التاريخ: "}{formatDateTime(attempt.completed_at)}
                                                 </p>
                                             </div>
                                             <div className="text-left">
@@ -519,7 +532,7 @@ export default function TraineeDrawer({ trainee, isOpen, onClose }: TraineeDrawe
                                 </div>
                             ) : (
                                 <div className="p-8 text-center bg-zinc-50 dark:bg-white/[0.02] rounded-2xl border border-zinc-200 dark:border-white/5 text-zinc-400 text-xs">
-                                    لم يقم المتربص باجتياز أي امتحانات مسجلة حتى الآن.
+                                    {isFr ? "Aucun examen enregistré pour ce stagiaire jusqu'à présent." : "لم يقم المتربص باجتياز أي امتحانات مسجلة حتى الآن."}
                                 </div>
                             )}
                         </div>
@@ -530,20 +543,20 @@ export default function TraineeDrawer({ trainee, isOpen, onClose }: TraineeDrawe
                         <div className="p-5 rounded-3xl bg-zinc-50 dark:bg-white/[0.03] border border-zinc-200/80 dark:border-white/5 space-y-4">
                             <h3 className="text-xs font-black text-zinc-900 dark:text-white flex items-center gap-2">
                                 <History className="w-4 h-4 text-brand-600" />
-                                <span>المخطط الزمني للعمليات الموثقة بقاعدة البيانات</span>
+                                <span>{isFr ? "Chronologie des Événements & Traçabilité" : "المخطط الزمني للعمليات الموثقة بقاعدة البيانات"}</span>
                             </h3>
 
                             <div className="relative border-r-2 border-brand-500/30 mr-3 space-y-6 pt-2">
                                 <div className="relative pr-6">
                                     <div className="absolute -right-2 top-0.5 w-3.5 h-3.5 rounded-full bg-brand-600 border-2 border-white dark:border-[#151028]" />
-                                    <p className="text-xs font-black text-zinc-900 dark:text-white">تسجيل واستيراد ملف المتربص</p>
+                                    <p className="text-xs font-black text-zinc-900 dark:text-white">{isFr ? "Inscription & Création du Dossier" : "تسجيل واستيراد ملف المتربص"}</p>
                                     <p className="text-[11px] text-zinc-400 font-mono mt-0.5">{formatDateTime(trainee.created_at)}</p>
                                 </div>
 
                                 {trainee.certified_at && (
                                     <div className="relative pr-6">
                                         <div className="absolute -right-2 top-0.5 w-3.5 h-3.5 rounded-full bg-emerald-500 border-2 border-white dark:border-[#151028]" />
-                                        <p className="text-xs font-black text-emerald-600 dark:text-emerald-400">المصادقة الرسمية والاعتماد من طرف المؤسسة</p>
+                                        <p className="text-xs font-black text-emerald-600 dark:text-emerald-400">{isFr ? "Homologation & Validation Officielle par l'Établissement" : "المصادقة الرسمية والاعتماد من طرف المؤسسة"}</p>
                                         <p className="text-[11px] text-zinc-400 font-mono mt-0.5">{formatDateTime(trainee.certified_at)}</p>
                                     </div>
                                 )}
@@ -562,14 +575,14 @@ export default function TraineeDrawer({ trainee, isOpen, onClose }: TraineeDrawe
                         className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 bg-brand-600 hover:bg-brand-700 active:bg-brand-800 text-white rounded-xl text-xs font-black shadow-md hover:scale-102 active:scale-98 transition"
                     >
                         <Printer className="w-4 h-4" />
-                        <span>طباعة وصل التسجيل الرسمي (مع الباركود والـ QR)</span>
+                        <span>{isFr ? "Imprimer le Récépissé Officiel (avec QR Code)" : "طباعة وصل التسجيل الرسمي (مع الباركود والـ QR)"}</span>
                     </a>
 
                     <button
                         onClick={onClose}
                         className="w-full sm:w-auto px-5 py-2.5 rounded-xl border border-zinc-300 dark:border-white/10 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200/50 dark:hover:bg-white/5 text-xs font-bold transition"
                     >
-                        إغلاق الملف
+                        {isFr ? "Fermer le Dossier" : "إغلاق الملف"}
                     </button>
                 </div>
 

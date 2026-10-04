@@ -21,7 +21,7 @@
         <!-- Google Fonts: Cairo & Tajawal for High-End Arabic Typography -->
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+        <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Tajawal:wght@400;500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
         <!-- Scripts & Styles -->
         @routes
@@ -30,10 +30,24 @@
         @inertiaHead
 
         <script>
+            // Sync initial direction and locale immediately before render
+            try {
+                var savedLoc = localStorage.getItem('mfep_locale');
+                if (savedLoc === 'fr') {
+                    document.documentElement.lang = 'fr';
+                    document.documentElement.dir = 'ltr';
+                } else if (savedLoc === 'ar') {
+                    document.documentElement.lang = 'ar';
+                    document.documentElement.dir = 'rtl';
+                }
+            } catch(e) {}
+
             if ('serviceWorker' in navigator) {
                 window.addEventListener('load', () => {
-                    navigator.serviceWorker.register('/sw.js').catch(err => {
-                        console.log('ServiceWorker registration skipped or failed:', err);
+                    navigator.serviceWorker.register('/sw.js').then(reg => {
+                        reg.update();
+                    }).catch(err => {
+                        console.log('SW registration error:', err);
                     });
                 });
             }

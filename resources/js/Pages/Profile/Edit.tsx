@@ -1,5 +1,6 @@
 import React, { useState, useRef } from 'react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
+import { useLanguage } from '@/Contexts/LanguageContext';
 import { PageProps } from '@/Types';
 import { Head, usePage, router } from '@inertiajs/react';
 import UpdatePasswordForm from './Partials/UpdatePasswordForm';
@@ -26,7 +27,9 @@ export default function Edit({
     mustVerifyEmail,
     status,
 }: PageProps<{ mustVerifyEmail: boolean; status?: string }>) {
+    const { isFr, isRtl, l } = useLanguage();
     const user = usePage<PageProps>().props.auth.user;
+    
     const fileInputRef = useRef<HTMLInputElement>(null);
 
     const [selectedFile, setSelectedFile] = useState<File | null>(null);
@@ -112,7 +115,7 @@ export default function Edit({
         <AuthenticatedLayout>
             <Head title="الملف الشخصي وإعدادات الحساب" />
 
-            <div className="space-y-6">
+            <div className="space-y-6" dir={isRtl ? "rtl" : "ltr"}>
                 
                 {/* 1. Top Royal Purple Hero Banner */}
                 <div className="rounded-3xl bg-gradient-to-r from-brand-950 via-purple-900 to-indigo-950 p-6 sm:p-8 text-white relative overflow-hidden shadow-xl border border-white/10 animate-fade-in-up">
@@ -224,7 +227,7 @@ export default function Edit({
                                         )}
                                         {selectedFile && (
                                             <div className="absolute top-1 right-1 px-1.5 py-0.5 rounded-full bg-amber-500 text-white text-[9px] font-bold">
-                                                معاينة
+                                                {isFr ? "Aperçu" : "معاينة"}
                                             </div>
                                         )}
                                     </div>
@@ -262,7 +265,7 @@ export default function Edit({
                                                         disabled={uploading}
                                                         className="px-3 py-2 text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300 text-xs font-medium"
                                                     >
-                                                        إلغاء
+                                                        {isFr ? "Annuler" : "إلغاء"}
                                                     </button>
                                                 </>
                                             )}

@@ -1,4 +1,5 @@
 import React from 'react';
+import { useLanguage } from '@/Contexts/LanguageContext';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import DashboardCalendar from '@/Components/DashboardCalendar';
 import { Head, Link, usePage } from '@inertiajs/react';
@@ -15,12 +16,13 @@ interface Props {
 
 export default function MinistryDashboard({ stats }: Props) {
     const user = usePage<PageProps>().props.auth.user;
+    const { isFr, isRtl } = useLanguage();
 
     return (
         <AuthenticatedLayout>
             <Head title="لوحة الإدارة المركزية — وزارة التكوين المهني" />
 
-            <div className="space-y-6">
+            <div className="space-y-6" dir={isRtl ? "rtl" : "ltr"}>
                 
                 {/* 1. Top Disera Royal Purple Banner */}
                 <div className="rounded-3xl bg-gradient-to-r from-brand-950 via-purple-900 to-indigo-950 p-6 sm:p-8 text-white relative overflow-hidden shadow-xl border border-white/10">
@@ -31,10 +33,10 @@ export default function MinistryDashboard({ stats }: Props) {
                         <div className="max-w-xl text-right">
                             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-white/10 border border-white/15 text-purple-200 mb-3 backdrop-blur-md">
                                 <Sparkles className="w-3.5 h-3.5 text-brand-300" />
-                                <span>لوحة قيادة الإدارة المركزية بالوزارة (Ministry Admin)</span>
+                                <span>{isFr ? "Administration Centrale Ministérielle (Ministry Admin)" : "لوحة قيادة الإدارة المركزية بالوزارة (Ministry Admin)"}</span>
                             </div>
                             <h1 className="text-2xl sm:text-3xl font-black tracking-tight leading-snug">
-                                مرحباً بعودتك، {user.name}!
+                                {isFr ? `Bienvenue, ${user.name} !` : `مرحباً بعودتك، ${user.name}!`}
                             </h1>
                             <p className="mt-2 text-xs sm:text-sm text-purple-100/90 leading-relaxed font-normal">
                                 إشراف ومتابعة تنفيذ برنامج التعاون والشراكة مع جمهورية النيجر عبر كافة مديريات ومعاهد التكوين المهني الوطنية.
@@ -47,7 +49,7 @@ export default function MinistryDashboard({ stats }: Props) {
                                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-white hover:bg-purple-50 text-brand-950 font-black text-xs shadow-lg transition-all hover:scale-105"
                             >
                                 <Users className="w-4 h-4 text-brand-600" />
-                                <span>السجل الوطني للمتربصين</span>
+                                <span>{isFr ? "Registre National des Stagiaires" : "السجل الوطني للمتربصين"}</span>
                             </Link>
 
                             <Link
@@ -55,7 +57,7 @@ export default function MinistryDashboard({ stats }: Props) {
                                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-white/15 hover:bg-white/25 border border-white/20 text-white font-bold text-xs backdrop-blur-md transition-all hover:scale-105"
                             >
                                 <BarChart3 className="w-4 h-4 text-purple-200" />
-                                <span>المؤشرات والتقارير</span>
+                                <span>{isFr ? "Indicateurs & Statistiques" : "المؤشرات والتقارير"}</span>
                             </Link>
                         </div>
                     </div>
@@ -65,7 +67,7 @@ export default function MinistryDashboard({ stats }: Props) {
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div className="p-5 rounded-3xl bg-white dark:bg-[#171226] border border-zinc-200/80 dark:border-white/10 shadow-xs">
                         <div className="flex items-center justify-between">
-                            <span className="text-xs font-bold text-zinc-500 dark:text-zinc-400">إجمالي المتربصين وطنياً</span>
+                            <span className="text-xs font-bold text-zinc-500 dark:text-zinc-400">{isFr ? "Total National des Stagiaires" : "إجمالي المتربصين وطنياً"}</span>
                             <div className="p-2 rounded-xl bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-300">
                                 <Users className="w-4 h-4" />
                             </div>
@@ -76,7 +78,7 @@ export default function MinistryDashboard({ stats }: Props) {
 
                     <div className="p-5 rounded-3xl bg-white dark:bg-[#171226] border border-zinc-200/80 dark:border-white/10 shadow-xs">
                         <div className="flex items-center justify-between">
-                            <span className="text-xs font-bold text-zinc-500 dark:text-zinc-400">المؤسسات والمراكز المعتمدة</span>
+                            <span className="text-xs font-bold text-zinc-500 dark:text-zinc-400">{isFr ? "Établissements & Centres Agréés" : "المؤسسات والمراكز المعتمدة"}</span>
                             <div className="p-2 rounded-xl bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-300">
                                 <Building2 className="w-4 h-4" />
                             </div>
@@ -87,7 +89,7 @@ export default function MinistryDashboard({ stats }: Props) {
 
                     <div className="p-5 rounded-3xl bg-white dark:bg-[#171226] border border-zinc-200/80 dark:border-white/10 shadow-xs">
                         <div className="flex items-center justify-between">
-                            <span className="text-xs font-bold text-zinc-500 dark:text-zinc-400">الولايات المشمولة</span>
+                            <span className="text-xs font-bold text-zinc-500 dark:text-zinc-400">{isFr ? "Wilayas Couvertes" : "الولايات المشمولة"}</span>
                             <div className="p-2 rounded-xl bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-300">
                                 <MapPin className="w-4 h-4" />
                             </div>
